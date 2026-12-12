@@ -287,7 +287,8 @@
 .quiz-launch .quiz-launch-state { display: flex; align-items: center; gap: 9px; color: var(--text); font-weight: 700; }
 .quiz-modal { box-sizing: border-box; width: min(700px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 48px); padding: 0; border: 1px solid var(--border-2); border-radius: var(--r-lg); background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg); overflow: auto; overscroll-behavior: contain; }
 .quiz-modal[open] { animation: fade 0.15s var(--ease); }
-.quiz-modal::backdrop { background: color-mix(in srgb, var(--bg) 94%, transparent); } /* hides the lesson: focus mode */
+.quiz-modal::backdrop { background: color-mix(in srgb, var(--bg) 55%, transparent); -webkit-backdrop-filter: blur(14px) saturate(0.8); backdrop-filter: blur(14px) saturate(0.8); } /* focus mode: the lesson blurs away (the one allowed blur, CLAUDE.md §5) */
+@supports not (backdrop-filter: blur(1px)) { .quiz-modal::backdrop { background: color-mix(in srgb, var(--bg) 94%, transparent); } }
 .quiz-modal .quiz { margin: 0; border: 0; border-radius: 0; }
 .quiz-modal .quiz-head { position: sticky; top: 0; z-index: 1; background: var(--surface); padding: 14px 18px; }
 .quiz-modal .quiz-body { padding: 22px 24px 26px; }

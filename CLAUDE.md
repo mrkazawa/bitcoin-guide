@@ -134,7 +134,7 @@ Components and decoration
 - An icon above or beside every heading; generic line icons as decoration; emoji as icons.
 - Pill badges everywhere; every button styled as primary.
 - Decorative sparklines, fake charts, particles, confetti, sparkles.
-- Modals for things that can be inline. The one exception is the lesson quiz: it runs in a focus window (native `<dialog>`: Esc and the ✕ close it, focus stays inside, full screen on phones) opened from a "Check yourself" card in the lesson, so the learner answers without the lesson text in view.
+- Modals for things that can be inline. The one exception is the lesson quiz: it runs in a focus window (native `<dialog>`: Esc and the ✕ close it, focus stays inside, full screen on phones) opened from a "Check yourself" card in the lesson, so the learner answers without the lesson text in view. Its backdrop blurs the page (`backdrop-filter`); that is the only allowed blur, never on panels or cards.
 
 Motion
 - Bounce/elastic/spring easing, hover-scale on every card, fade-up-on-scroll reveals, `transition: all`.
