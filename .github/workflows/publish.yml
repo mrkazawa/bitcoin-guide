@@ -30,6 +30,11 @@ jobs:
           cd site
           touch .nojekyll
           sed -i "s/^const VERSION = .dev.;/const VERSION = '${GITHUB_SHA::8}';/" sw.js
+          # Stamp every JS/CSS URL with the deploy id, so a browser's HTTP cache
+          # (Pages allows 10 min) can never mix files from two deploys.
+          V=${GITHUB_SHA::8}
+          find . \( -name '*.js' ! -name sw.js -o -name index.html \) -exec sed -i -E "s/\.(js|css)(['\"\`])/.\1?v=$V\2/g; s/sw\.js\?v=$V/sw.js/g" {} +
+          grep -q "app.js?v=$V" index.html
           git init -q -b gh-pages
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"

@@ -17,10 +17,11 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const hit = await cache.match(req, { ignoreSearch: true });
+    const hit = await cache.match(req); // exact URL: file URLs carry the deploy id (?v=)
     if (hit) return hit;
     // skip the HTTP cache so a file from an older deploy never enters this cache
-    const res = await fetch(req, { cache: 'no-cache' });
+    const res = await fetch(req, { cache: 'no-cache' }).catch(() => null);
+    if (!res) return (req.mode === 'navigate' && await cache.match('./', { ignoreSearch: true })) || Response.error();
     if (res.ok && res.type === 'basic') cache.put(req, res.clone());
     return res;
   })());
