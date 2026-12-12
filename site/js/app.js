@@ -360,36 +360,19 @@ addEventListener('scroll', hidePop, { passive: true });
 /* ---------------- home ---------------- */
 async function renderHome(main) {
   document.title = 'Bitcoin, Byte by Byte: how Bitcoin works, down to the bytes';
-  const p = progress.get();
   const last = store.get().last;
   const resume = last && lessonById(last);
-  const start = resume || LESSONS[0];
   const done = progress.doneCount();
-
-  // Live dashboard first (lazy, so the course part paints at once); each figure links to its lesson.
+  // The dashboard is the page; the course is one button (Learn in the top bar lists every lesson).
+  const cta = h('a.btn.btn-primary', { href: `#/learn/${(resume || LESSONS[0]).id}` }, resume ? `Continue: ${resume.title}` : 'Start learning');
+  const progressNote = done ? h('span.dash-prog', `${done} of ${LESSONS.length} lessons passed`) : null;
   const dashSlot = h('div.dash-slot');
-  import('./dashboard.js').then((m) => dashSlot.replaceWith(m.dashboard())).catch(() => dashSlot.remove());
+  import('./dashboard.js').then((m) => dashSlot.replaceWith(m.dashboard({ cta: [progressNote, cta] }))).catch(() => dashSlot.replaceWith(h('div.dash-fallback', cta)));
 
-  const head = h('header.home-head',
-    h('h2', 'Learn how it works'),
-    h('p.lead', `${LESSONS.length} short lessons, from the shared ledger down to the bytes.`),
-    h('div.row',
-      h('a.btn.btn-primary.btn-lg', { href: `#/learn/${start.id}` }, resume ? `Continue: ${resume.title}` : 'Start lesson 1'),
-      done ? h('span.resume', `${done} of ${LESSONS.length} lessons passed`) : h('a', { href: '#/tools' }, 'or open the tools')));
-
-  const toc = h('section.toc-home', h('h2', 'Contents'), h('div.toc-chs', CHAPTERS.map((ch) =>
-    h('div.toc-ch',
-      h('h3', h('span.n', ch.n), ch.title, store.get().chDone?.[ch.id] && h('span.ch-done', { title: 'Every quiz in this chapter passed' }, h('span.dot.done', { 'aria-hidden': 'true' }), `Complete · ${fmtDay(store.get().chDone[ch.id])}`)), h('p', ch.blurb),
-      h('ol', ch.lessons.map((l, i) => h('li', h('a', { href: `#/learn/${l.id}` },
-        h('span.ln', `${ch.n}.${i + 1}`), h('span.t', l.title), l.deep && h('span.badge', 'deep dive'),
-        h('span.m', `${l.min} min`), statusDot(p[l.id])))))))));
-
-  main.replaceChildren(h('div.home', dashSlot, head, toc,
+  main.replaceChildren(h('div.home', dashSlot,
     h('footer.home-foot',
-      h('div', 'No account, no tracking. Lessons run in your browser and work offline once opened. The live figures on this page come from the public mempool.space API.'),
-      h('div', 'Run it on your own machine: ', h('code', 'docker run -p 8080:80 yoktian/bitcoin-guide')),
-      h('div', 'Teaching code only. Never paste a real private key or seed phrase into any website, including this one.'),
-      h('div', 'Made for students at Universitas Ciputra · ', h('a', { href: 'https://github.com/mrkazawa/bitcoin-guide' }, 'Source on GitHub')))));
+      h('div', 'Live data: ', h('a', { href: 'https://mempool.space', rel: 'noopener', target: '_blank' }, 'mempool.space'), ' · No account, no tracking · ', h('a', { href: 'https://github.com/mrkazawa/bitcoin-guide' }, 'Source on GitHub'), ' · ', h('code', 'docker run -p 8080:80 yoktian/bitcoin-guide')),
+      h('div', 'Teaching code only. Never paste a real private key or seed phrase into any website.'))));
 }
 
 /* ---------------- tools ---------------- */
