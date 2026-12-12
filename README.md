@@ -1,61 +1,39 @@
 # Bitcoin, Byte by Byte
 
-Interactive Bitcoin lessons for students at Universitas Ciputra. The course has 30 short lessons in 6 chapters, each with animated, clickable widgets: mine a block, step through SHA-256, sign and verify with secp256k1, run Script one opcode at a time, and decode real transactions from 2009.
+How Bitcoin works, from the shared ledger down to the bytes. 30 short lessons in 6 chapters, each with something to click, change and break: mine a block, step through SHA-256, sign with secp256k1, run Script one opcode at a time, decode real transactions from 2009. A lesson counts as complete only when its quiz is passed.
 
-Published two ways:
-
-- **Docker image** `yoktian/uco-bitcoin`, like `docker/getting-started`:
+- **Website:** https://mrkazawa.github.io/bitcoin-guide/
+- **Docker image** (works offline once pulled):
 
   ```bash
-  docker run -d -p 8080:80 --name bitcoin yoktian/uco-bitcoin
+  docker run -d -p 8080:80 --name bitcoin yoktian/bitcoin-guide
   ```
 
-  Then open http://localhost:8080. Works fully offline once pulled.
-- **Website** on GitHub Pages: https://mrkazawa.github.io/uco-bitcoin/
+  Then open http://localhost:8080.
 
 ## How it's built
 
-- No build step and no dependencies. Plain HTML, CSS and JavaScript modules in `site/`.
-- All the cryptography is written from scratch in `site/js/lib/`, so students can read it: SHA-256, SHA-512, RIPEMD-160, HMAC, PBKDF2, secp256k1, ECDSA (RFC 6979), Schnorr (BIP 340), Base58Check, Bech32/Bech32m, BIP 32, Script and transactions.
-- `tests/` checks the library against Node's crypto and against known vectors and real chain data: the genesis block hash, the block 170 txid, Satoshi's real signature, and BIP 32/173/340/350 vectors. The Docker build runs these tests and fails if any test fails.
+- Plain HTML, CSS and JavaScript modules in `site/`. No build step, no dependencies, no web fonts, no trackers.
+- The cryptography is written from scratch in `site/js/lib/` so students can read it: SHA-256, SHA-512, RIPEMD-160, HMAC, PBKDF2, secp256k1, ECDSA (RFC 6979), Schnorr (BIP 340), Base58Check, Bech32/Bech32m, BIP 32/39, Script and transactions.
+- `tests/` checks the library against known vectors and real chain data (genesis block, block 170, Satoshi's signature, BIP 32/173/340/350), validates every quiz pool, and enforces size budgets. The Docker build and CI run them.
 
-```
-site/
-  index.html         app entry
-  css/               design system (dark + light themes)
-  js/app.js          router, sidebar, search (Ctrl K), progress, glossary popovers
-  js/lessons.js      course map: chapters, lessons, tools
-  js/glossary.js     glossary terms
-  js/lib/            crypto + Bitcoin library (tested)
-  js/ui/             DOM helpers, hex viewer
-  js/widgets/        one file per interactive widget
-  lessons/           one HTML fragment per lesson
-tests/               library tests (node)
-AUTHORING.md         how to write lessons and widgets
-```
+Rules for contributors (writing, design, performance): [CLAUDE.md](CLAUDE.md). Markup and quiz reference: [AUTHORING.md](AUTHORING.md).
 
-## Run and edit locally (no Node or Python needed)
+## Run locally (Docker only, no Node needed)
 
 ```bash
-# live preview of the files in site/
 docker run --rm -p 8890:80 -v "$PWD/site":/usr/share/nginx/html:ro nginx:1.31.10-alpine
-# library tests
 docker run --rm -v "$PWD":/w -w /w node:24-alpine sh -c 'for t in tests/*.test.mjs; do node $t || exit 1; done'
 ```
 
-## Update the image manually
+## Publishing
+
+Every push to `main` runs the tests, deploys `site/` to the `gh-pages` branch (GitHub Pages), and, if the repository variable `DOCKERHUB_USERNAME` and secret `DOCKERHUB_TOKEN` are set, pushes the image. Manual image build:
 
 ```bash
-docker build -t yoktian/uco-bitcoin:latest .
-docker push yoktian/uco-bitcoin:latest
+docker build -t yoktian/bitcoin-guide:latest . && docker push yoktian/bitcoin-guide:latest
 ```
-
-## Publish (one time)
-
-1. Create a public GitHub repo `uco-bitcoin` and push this folder to `main`.
-2. Repo → **Settings → Pages** → Source: *Deploy from a branch* → `gh-pages` / `(root)`.
-3. Optional, auto-push the image on every commit: add repository variable `DOCKERHUB_USERNAME` and secret `DOCKERHUB_TOKEN`.
 
 ## Safety
 
-The crypto code is for teaching. It is readable, not constant-time. Never use it for real funds, and never type a real private key or seed phrase into any website.
+The crypto code is for teaching: readable, not constant-time. Never use it for real funds, and never type a real private key or seed phrase into any website.

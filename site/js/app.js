@@ -1,7 +1,7 @@
 // App shell: routing, sidebar, lesson loading, widgets, progress, search.
 import { CHAPTERS, LESSONS, TOOLS, lessonById, lessonIndex } from './lessons.js';
 import { GLOSSARY, lookup } from './glossary.js';
-import { h, $, $$, icon, store, readOpts, debounce, toast, confetti } from './ui/dom.js';
+import { h, $, $$, icon, store, readOpts } from './ui/dom.js';
 
 const app = $('#app');
 let cleanups = [];
@@ -41,23 +41,23 @@ function applyTheme(t) {
   document.documentElement.dataset.theme = t;
   const b = $('#theme-btn');
   if (b) b.replaceChildren(icon(t === 'light' ? 'moon' : 'sun'));
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'light' ? '#f7f6f2' : '#0a0c11');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'light' ? '#f4f1ea' : '#171613');
 }
-const theme = store.get().theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+const theme = store.get().theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 applyTheme(theme);
 
 /* ---------------- shell ---------------- */
 function shell() {
   const topbar = h('header.topbar',
     h('button.icon-btn.menu-btn', { 'aria-label': 'Menu', on: { click: () => $('.shell').classList.toggle('side-open') } }, icon('menu')),
-    h('a.brand', { href: '#/' }, h('span.brand-mark', '₿'), h('span', 'Bitcoin, Byte by Byte'), h('small', '· UCO')),
+    h('a.brand', { href: '#/' }, h('span.brand-mark', '₿'), h('span', 'Bitcoin, Byte by Byte')),
     h('nav.top-links',
       h('a', { href: '#/learn/what-is-bitcoin', 'data-nav': 'learn' }, 'Learn'),
       h('a', { href: '#/tools', 'data-nav': 'tools' }, 'Tools'),
       h('a', { href: '#/glossary', 'data-nav': 'glossary' }, 'Glossary')),
     h('div.spacer'),
     h('button.search-btn', { on: { click: openPalette } }, icon('search', 16), h('span', 'Search lessons, tools, terms'), h('kbd', 'Ctrl K')),
-    h('div.progress-pill', { title: 'Lessons completed' }, ring(), h('span#prog-text')),
+    h('div.progress-pill', { title: 'Lessons passed' }, h('span#prog-text')),
     h('button.icon-btn#theme-btn', {
       'aria-label': 'Toggle theme',
       on: { click: () => { const t = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'; store.set({ theme: t }); applyTheme(t); } },
@@ -69,17 +69,11 @@ function shell() {
   renderSidebarState();
 }
 
-function ring() {
-  const t = document.createElement("div");
-  t.innerHTML = `<svg viewBox="0 0 22 22" width="22" height="22">${'<circle cx="11" cy="11" r="8.5" fill="none" stroke="var(--surface-3)" stroke-width="3"/><circle id="ring-fg" cx="11" cy="11" r="8.5" fill="none" stroke="var(--good)" stroke-width="3" stroke-linecap="round" stroke-dasharray="53.4" stroke-dashoffset="53.4" transform="rotate(-90 11 11)" style="transition:stroke-dashoffset .8s var(--ease)"/>'}</svg>`;
-  return t.firstChild;
-}
-
 function sidebar() {
   const closed = store.get().closedCh || [];
   const frag = document.createDocumentFragment();
   for (const ch of CHAPTERS) {
-    const sec = h(`div.side-ch${closed.includes(ch.id) ? '.closed' : ''}`, { style: { '--c': ch.color }, 'data-ch': ch.id });
+    const sec = h(`div.side-ch${closed.includes(ch.id) ? '.closed' : ''}`, { 'data-ch': ch.id });
     sec.append(
       h('button.side-ch-head', {
         on: {
@@ -96,8 +90,8 @@ function sidebar() {
     frag.append(sec);
   }
   frag.append(h('div.side-foot',
-    h('a', { href: '#/tools' }, '🧰  All tools'),
-    h('a', { href: '#/glossary' }, '📖  Glossary'),
+    h('a', { href: '#/tools' }, 'All tools'),
+    h('a', { href: '#/glossary' }, 'Glossary'),
     h('div', { style: { marginTop: '8px' } }, 'Progress is saved in this browser.')));
   return frag;
 }
@@ -110,9 +104,7 @@ function renderSidebarState() {
   }
   const done = Object.values(p).filter((v) => v === 'done').length;
   const t = $('#prog-text');
-  if (t) t.textContent = `${done}/${LESSONS.length}`;
-  const fg = $('#ring-fg');
-  if (fg) fg.setAttribute('stroke-dashoffset', String(53.4 * (1 - done / LESSONS.length)));
+  if (t) t.textContent = `${done} of ${LESSONS.length} passed`;
 }
 
 function setActive(route) {
@@ -148,7 +140,7 @@ async function route() {
   };
   if (document.startViewTransition && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches && main.childElementCount) {
     const vt = document.startViewTransition(render);
-    vt.finished.catch(() => {});
+    vt.ready.catch(() => {}); vt.finished.catch(() => {});
     await vt.updateCallbackDone.catch(() => {});
   } else await render();
   setActive(kind === 'learn' ? 'learn' : kind);
@@ -169,8 +161,7 @@ async function fetchLesson(id) {
 async function renderLesson(main, lesson) {
   currentLesson = lesson;
   const ch = lesson.chapter;
-  document.documentElement.style.setProperty('--chapter', ch.color);
-  document.title = `${lesson.title} · Bitcoin, Byte by Byte`;
+    document.title = `${lesson.title} · Bitcoin, Byte by Byte`;
   const idx = lessonIndex(lesson.id);
   const prev = LESSONS[idx - 1], next = LESSONS[idx + 1];
 
@@ -182,7 +173,7 @@ async function renderLesson(main, lesson) {
   article.innerHTML = html;
   const tldr = article.querySelector('.tldr');
   const head = [
-    h('div.crumb', h('span', `Chapter ${ch.n} · ${ch.title}`), h('span.sep', '/'), h('span.meta', `${lesson.min} min`), lesson.deep && h('span.badge.deep', 'Deep dive')),
+    h('div.crumb', h('span', `${ch.n}. ${ch.title}`), h('span.sep', '·'), h('span.meta', `${lesson.min} min read`), lesson.deep && h('span.badge', 'Deep dive')),
     h('h1', lesson.title),
   ];
   if (tldr) tldr.before(...head); else article.prepend(...head);
@@ -191,7 +182,7 @@ async function renderLesson(main, lesson) {
   setDoneBanner(banner, progress.get()[lesson.id] === 'done');
   article.append(banner, h('nav.pager',
     prev ? h('a.prev', { href: `#/learn/${prev.id}` }, h('small', '← Previous'), h('b', prev.title)) : h('span'),
-    next ? h('a.next', { href: `#/learn/${next.id}` }, h('small', 'Next →'), h('b', next.title)) : h('a.next', { href: '#/tools' }, h('small', 'Finished! →'), h('b', 'Play with all the tools'))));
+    next ? h('a.next', { href: `#/learn/${next.id}` }, h('small', 'Next →'), h('b', next.title)) : h('a.next', { href: '#/tools' }, h('small', 'Last lesson. Next →'), h('b', 'All tools'))));
 
   const toc = h('aside.toc');
   main.replaceChildren(h('div.page', article, toc));
@@ -200,14 +191,32 @@ async function renderLesson(main, lesson) {
   progress.mark(lesson.id, 'seen');
   mountWidgets(article, { lesson });
   readBar(article);
+  if (next) (window.requestIdleCallback || setTimeout)(() => prefetch(next.id));
 }
+
+/* ---------------- prefetch: make the next click instant ---------------- */
+const prefetched = new Set();
+function prefetch(id) {
+  if (!lessonById(id) || prefetched.has(id)) return;
+  prefetched.add(id);
+  fetchLesson(id).then((html) => {
+    for (const [, n] of html.matchAll(/data-widget="([a-z0-9-]+)"/g))
+      document.head.append(h('link', { rel: 'modulepreload', href: `js/widgets/${n}.js` }));
+  }).catch(() => prefetched.delete(id));
+}
+const onIntent = (e) => {
+  const a = e.target.closest?.('a[href^="#/learn/"]');
+  if (a) prefetch(a.getAttribute('href').split('/')[2].split('#')[0]);
+};
+document.addEventListener('pointerover', onIntent, { passive: true });
+document.addEventListener('touchstart', onIntent, { passive: true });
 
 function setDoneBanner(b, done) {
   b.classList.toggle('is-done', done);
   b.replaceChildren(
-    h('span.dot', { class: done ? 'done' : '', style: { width: '22px', height: '22px', '--c': 'var(--good)' } }),
+    h('span.dot', { class: done ? 'done' : '' }),
     h('span.grow', done ? 'Lesson complete: you passed the quiz.' : 'Pass the quiz (every answer right) to complete this lesson.'),
-    !done && h('button.btn.btn-sm', { on: { click: () => $('.quiz, [data-widget="quiz"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) } }, icon('check'), 'Go to quiz'),
+    !done && h('button.btn.btn-sm', { on: { click: () => $('.quiz, [data-widget="quiz"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) } }, 'Go to quiz'),
   );
 }
 
@@ -311,65 +320,66 @@ addEventListener('scroll', hidePop, { passive: true });
 
 /* ---------------- home ---------------- */
 async function renderHome(main) {
-  document.title = 'Bitcoin, Byte by Byte · Learn how Bitcoin really works';
+  document.title = 'Bitcoin, Byte by Byte: how Bitcoin works, down to the bytes';
   const p = progress.get();
   const last = store.get().last;
-  const startId = last && lessonById(last) ? last : LESSONS[0].id;
-  const hasStarted = Object.keys(p).length > 0;
-  const hero = h('section.hero',
-    h('div.hero-glow'),
-    h('div',
-      h('h1', 'Learn Bitcoin', h('br'), h('span.hl', 'byte by byte.')),
-      h('p.lead', 'Short lessons. Real data. Every concept comes with something you can click, change and break: hashes, keys, signatures, scripts and blocks, all running live in your browser.'),
-      h('div.row',
-        h('a.btn.btn-primary.btn-lg', { href: `#/learn/${startId}` }, hasStarted ? 'Continue learning' : 'Start learning', icon('right')),
-        h('a.btn.btn-lg', { href: '#/tools' }, icon('tool'), 'Open the toolbox')),
-      h('div.stats',
-        h('div', h('b', CHAPTERS.length), 'chapters'),
-        h('div', h('b', LESSONS.length), 'short lessons'),
-        h('div', h('b', '30+'), 'live widgets'),
-        h('div', h('b', '0'), 'trackers or servers'))),
-    h('div', { 'data-widget': 'hero-chain' }),
-  );
-  const chapters = h('div.chapters', CHAPTERS.map((ch) => {
-    const done = ch.lessons.filter((l) => p[l.id] === 'done').length;
-    return h('div.ch-card', { style: { '--c': ch.color } },
-      h('div.ch-n', `CHAPTER ${ch.n}`),
-      h('h3', ch.title), h('p', ch.blurb),
+  const resume = last && lessonById(last);
+  const start = resume || LESSONS[0];
+  const done = progress.doneCount();
+
+  const head = h('header.home-head',
+    h('h1', 'Bitcoin, Byte by Byte'),
+    h('p.lead', `How Bitcoin works, from the shared ledger down to the bytes. ${LESSONS.length} short lessons; each one has something to click, change and break.`),
+    h('div.row',
+      h('a.btn.btn-primary.btn-lg', { href: `#/learn/${start.id}` }, resume ? `Continue: ${resume.title}` : 'Start lesson 1'),
+      done ? h('span.resume', `${done} of ${LESSONS.length} lessons passed`) : h('a', { href: '#/tools' }, 'or open the tools')));
+
+  // A real instrument on the front page: SHA-256 of whatever you type.
+  const FIRST = 'Hello, Bitcoin', FIRST_HASH = 'd8125d715a1f87012093af8dfd389e1d96d9c68ab58bf024a7a8d9e73056724b';
+  const input = h('input.input.mono', { value: FIRST, 'aria-label': 'Text to hash', spellcheck: 'false', autocomplete: 'off' });
+  const outEl = h('div.out', { 'aria-live': 'polite' }, FIRST_HASH);
+  let lib;
+  input.addEventListener('input', async () => {
+    lib ||= await Promise.all([import('./lib/hash.js'), import('./lib/bytes.js')]);
+    const hex = lib[1].bytesToHex(lib[0].sha256(lib[1].utf8(input.value)));
+    outEl.innerHTML = [...hex].map((c, i) => (c === FIRST_HASH[i] ? c : `<span class="hdiff">${c}</span>`)).join('');
+  });
+  const tryIt = h('section.try',
+    h('div', h('h2', 'Try it: a digital fingerprint'),
+      h('p', 'Edit the text. Its SHA-256 hash changes completely, even for one letter. Orange marks every digit that differs from the original. Bitcoin uses this to seal every block.'),
+      h('p', h('a', { href: '#/learn/hashing' }, 'Lesson 2.2: Hash functions'))),
+    h('div', h('label.label', { for: 'try-in' }, 'Text'), Object.assign(input, { id: 'try-in' }), h('div.label', { style: { marginTop: '10px' } }, 'SHA-256'), outEl));
+
+  const toc = h('section.toc-home', h('h2', 'Contents'), h('div.toc-chs', CHAPTERS.map((ch) =>
+    h('div.toc-ch',
+      h('h3', h('span.n', ch.n), ch.title), h('p', ch.blurb),
       h('ol', ch.lessons.map((l, i) => h('li', h('a', { href: `#/learn/${l.id}` },
-        h('span.dot', { class: p[l.id] || '', style: { '--c': ch.color } }), h('span.grow', l.title), l.deep && h('span.badge.deep', 'deep'))))),
-      h('div.ch-bar', h('i', { style: { width: `${(done / ch.lessons.length) * 100}%` } })));
-  }));
-  const features = h('div.features',
-    feature('zap', 'No yapping', 'Every lesson starts with one sentence that says it all. Then just the essentials, in plain words.'),
-    feature('eye', 'See it happen', 'Animated, interactive widgets for every idea. Mine a block, step through SHA-256, run Script one opcode at a time.'),
-    feature('shield', 'Real, verified bytes', 'Decode the genesis block and the first-ever payment, then verify Satoshi’s 2009 signature yourself. The crypto code is written from scratch and tested.'),
-  );
-  main.replaceChildren(h('div.home',
-    hero,
-    h('div.section-title', h('h2', 'The course'), h('p', 'Go in order, or jump to what you need.')), chapters,
-    h('div.section-title', h('h2', 'Why this site')), features,
-    h('p', { style: { textAlign: 'center', color: 'var(--muted)', fontSize: '13.5px', marginTop: '60px' } },
-      'Made for students at Universitas Ciputra. Teaching code only: never paste a real private key or seed into any website, including this one.')));
-  mountWidgets(main);
+        h('span.ln', `${ch.n}.${i + 1}`), h('span.t', l.title), l.deep && h('span.badge', 'deep dive'),
+        h('span.m', `${l.min} min`), h('span.dot', { class: p[l.id] || '', title: p[l.id] === 'done' ? 'Passed' : p[l.id] === 'seen' ? 'Opened' : 'Not started' })))))))));
+
+  main.replaceChildren(h('div.home', head, tryIt, toc,
+    h('footer.home-foot',
+      h('div', 'Everything runs in your browser: no account, no tracking. Pages you have opened also work offline.'),
+      h('div', 'Run it on your own machine: ', h('code', 'docker run -p 8080:80 yoktian/bitcoin-guide')),
+      h('div', 'Teaching code only. Never paste a real private key or seed phrase into any website, including this one.'),
+      h('div', 'Made for students at Universitas Ciputra · ', h('a', { href: 'https://github.com/mrkazawa/bitcoin-guide' }, 'Source on GitHub')))));
 }
-const feature = (ic, t, d) => h('div.feature', h('div.fi', icon(ic)), h('h3', t), h('p', d));
 
 /* ---------------- tools ---------------- */
 function renderTools(main) {
   document.title = 'Tools · Bitcoin, Byte by Byte';
   const groups = [...new Set(TOOLS.map((t) => t.group))];
   main.replaceChildren(h('div.page.wide', h('div.article',
-    h('div.crumb', 'Toolbox'), h('h1', 'All the tools'),
-    h('p.tldr', 'Every widget from the lessons, on its own page. Everything runs offline in your browser.'),
-    groups.map((g) => [h('h2', g), h('div.tools-grid', TOOLS.filter((t) => t.group === g).map((t) =>
-      h('a.tool-card', { href: `#/tool/${t.id}` }, h('div.tg', t.group), h('h3', t.title), h('p', t.desc))))]))));
+    h('h1', 'Tools'),
+    h('p.tldr', 'Every widget from the lessons, on its own page.'),
+    groups.map((g) => [h('h2', g), h('ul.tools-list', TOOLS.filter((t) => t.group === g).map((t) =>
+      h('li', h('a', { href: `#/tool/${t.id}` }, h('b', t.title), h('span', t.desc)))))]))));
 }
 async function renderTool(main, t) {
   document.title = `${t.title} · Tools`;
   const el = h('div', { 'data-widget': t.widget, 'data-full': '1' });
   main.replaceChildren(h('div.page.wide', h('div.article',
-    h('div.crumb', h('a', { href: '#/tools' }, 'Toolbox'), h('span.sep', '/'), h('span.meta', t.group)),
+    h('div.crumb', h('a', { href: '#/tools' }, 'Tools'), h('span.sep', '·'), h('span.meta', t.group)),
     h('h1', t.title), h('p', { style: { color: 'var(--muted)', marginTop: '-8px' } }, t.desc), el)));
   mountWidgets(main);
 }
@@ -388,7 +398,7 @@ function renderGlossary(main, anchor) {
   };
   input.addEventListener('input', draw);
   draw();
-  main.replaceChildren(h('div.page.wide', h('div.article', { style: { maxWidth: '820px' } }, h('div.crumb', 'Reference'), h('h1', 'Glossary'), input, list)));
+  main.replaceChildren(h('div.page.wide', h('div.article', { style: { maxWidth: '820px' } }, h('h1', 'Glossary'), input, list)));
 }
 
 /* ---------------- command palette ---------------- */
@@ -449,4 +459,7 @@ addEventListener('hashchange', (e) => {
   route();
 });
 route();
-export { confetti };
+
+// Offline + instant repeat visits. Not on localhost, so local edits show at once.
+if ('serviceWorker' in navigator && !/^(localhost|127\.|\[::1\])/.test(location.hostname))
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

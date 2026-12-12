@@ -15,23 +15,23 @@ css('weight-calc', `
 .wc-ctrl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 18px; }
 @media (max-width: 640px) { .wc-ctrl { grid-template-columns: 1fr; } }
 .wc-ctrl .field label { display: flex; justify-content: space-between; }
-.wc-ctrl .field label b { color: var(--text); font-family: var(--mono); letter-spacing: 0; text-transform: none; }
+.wc-ctrl .field label b { color: var(--text); font-family: var(--mono); }
 .wc-rows { display: grid; gap: 12px; }
 .wc-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) 150px; gap: 14px; align-items: center; }
 @media (max-width: 640px) { .wc-row { grid-template-columns: 1fr; gap: 6px; } }
 .wc-name b { display: block; color: var(--text); font-size: 14.5px; }
 .wc-name span { font: 12px var(--mono); color: var(--muted); }
-.wc-bar { height: 26px; border-radius: 8px; background: var(--bg-2); border: 1px solid var(--border); overflow: hidden; display: flex; }
-.wc-bar i { display: block; height: 100%; transition: width .7s var(--ease); }
-.wc-bar i.base { background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
-.wc-bar i.wit { background: repeating-linear-gradient(45deg, var(--f-witness), var(--f-witness) 6px, color-mix(in srgb, var(--f-witness) 70%, transparent) 6px, color-mix(in srgb, var(--f-witness) 70%, transparent) 12px); }
+.wc-bar { height: 26px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); overflow: hidden; display: flex; }
+.wc-bar i { display: block; height: 100%; transition: width .25s var(--ease); }
+.wc-bar i.base { background: var(--accent-fill); }
+.wc-bar i.wit { background: var(--f-witness); }
 .wc-num { text-align: right; font: 13px/1.35 var(--mono); color: var(--text-2); }
 .wc-num b { color: var(--text); font-size: 15px; }
 .wc-num .save { color: var(--good); font-size: 12px; }
 @media (max-width: 640px) { .wc-num { text-align: left; } }
 .wc-key { display: flex; gap: 16px; font-size: 12.5px; color: var(--muted); margin-top: 14px; flex-wrap: wrap; }
-.wc-key span::before { content: ''; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -2px; }
-.wc-key .k1::before { background: var(--accent); } .wc-key .k2::before { background: var(--f-witness); }
+.wc-key span::before { content: ''; display: inline-block; width: 12px; height: 12px; border-radius: var(--r); margin-right: 6px; vertical-align: -2px; }
+.wc-key .k1::before { background: var(--accent-fill); } .wc-key .k2::before { background: var(--f-witness); }
 .wc-tx .hex .f.dim { opacity: .18; text-decoration: line-through; }
 .wc-tx .fields { max-height: 260px; overflow-y: auto; padding-right: 4px; }
 .wc-ids { display: grid; gap: 10px; margin-top: 16px; }
@@ -39,9 +39,9 @@ css('weight-calc', `
 .wc-ids .out.same { border-color: color-mix(in srgb, var(--good) 50%, var(--border)); }
 .wc-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
 @media (max-width: 560px) { .wc-stats { grid-template-columns: 1fr 1fr; } }
-.wc-stats div { padding: 10px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--border); text-align: center; }
-.wc-stats b { display: block; font: 700 1.25rem var(--mono); color: var(--text); }
-.wc-stats span { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.wc-stats div { padding: 10px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); text-align: center; }
+.wc-stats b { display: block; font: 600 1.25rem var(--mono); color: var(--text); }
+.wc-stats span { font-size: 13px; color: var(--muted); }
 `);
 
 // Typical sizes in bytes (72-byte DER signature incl. sighash byte, 33-byte compressed key).
@@ -62,7 +62,7 @@ export function sizeOf(t, nIn, nOut) {
 
 export default function weightCalc(el, opts) {
   if (opts.view === 'tx') return segwitTx(el);
-  const { body, setFoot } = frame(el, { title: 'Weight & fee calculator', sub: 'Same payment, four kinds of address', icon: 'layers' });
+  const { body, setFoot } = frame(el, { title: 'Weight & fee calculator', sub: 'Move the sliders to compare four address types.' });
   const st = { nIn: 1, nOut: 2, rate: 10 };
   const slider = (key, label, min, max, unit) => {
     const val = h('b');
@@ -104,7 +104,7 @@ export default function weightCalc(el, opts) {
 
 /* ---------------- real SegWit transaction ---------------- */
 function segwitTx(el) {
-  const { body } = frame(el, { title: 'A real SegWit transaction', sub: 'Built and signed in your browser (P2WPKH → 2 outputs)', icon: 'layers', tag: 'Live' });
+  const { body } = frame(el, { title: 'A real SegWit transaction', sub: 'Switch views, then malleate the signature.' });
   const d = bytesToBig(sha256('uco segwit demo key')) % N;
   const pub = pubFromPriv(d);
   const spk = templates.p2wpkh(hash160(pub));
@@ -150,7 +150,7 @@ function segwitTx(el) {
   };
 
   const view = seg([['all', 'All bytes'], ['txid', 'Bytes hashed for the TXID']], 'all', (v) => { mode = v; build(); });
-  const mall = btn('Malleate the signature', () => { malleated = !malleated; mall.lastChild.textContent = malleated ? 'Undo' : 'Malleate the signature'; build(); }, { icon: 'shuffle' });
+  const mall = btn('Malleate the signature', () => { malleated = !malleated; mall.lastChild.textContent = malleated ? 'Undo' : 'Malleate the signature'; build(); });
   body.append(
     h('div.row', { style: { marginBottom: '12px' } }, view, h('span.grow'), mall),
     legend(['version', 'segwit', 'count', 'input', 'output', 'script', 'witness', 'locktime']),

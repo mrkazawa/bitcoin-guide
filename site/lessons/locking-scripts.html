@@ -19,6 +19,15 @@
     <tr><td><g-t k="op_return">OP_RETURN</g-t></td><td><code>RETURN &lt;data&gt;</code></td><td>unspendable</td><td>none</td><td>2014</td></tr>
   </tbody>
 </table>
+<figure class="fig"><svg viewBox="0 0 480 198" role="img" aria-label="Locking script sizes with compressed keys: P2PK 35 bytes, P2PKH 25, P2MS 2-of-3 105, P2SH 23, P2WPKH 22, P2WSH 34, P2TR 34">
+<text x="0" y="22">P2PK</text><rect class="bx2" x="112" y="8" width="98" height="18" rx="2"/><text class="mono sm" x="218" y="22">35 B</text>
+<text x="0" y="50">P2PKH</text><rect class="bx2" x="112" y="36" width="70" height="18" rx="2"/><text class="mono sm" x="190" y="50">25 B</text>
+<text x="0" y="78">P2MS (2-of-3)</text><rect class="bx2" x="112" y="64" width="294" height="18" rx="2"/><text class="mono sm" x="414" y="78">105 B</text>
+<text class="b" x="0" y="106">P2SH</text><rect class="acs ac" x="112" y="92" width="64.4" height="18" rx="2" stroke-width="1.4"/><text class="mono sm" x="184.4" y="106">23 B</text>
+<text x="0" y="134">P2WPKH</text><rect class="bx2" x="112" y="120" width="61.6" height="18" rx="2"/><text class="mono sm" x="181.6" y="134">22 B</text>
+<text x="0" y="162">P2WSH</text><rect class="bx2" x="112" y="148" width="95.2" height="18" rx="2"/><text class="mono sm" x="215.2" y="162">34 B</text>
+<text x="0" y="190">P2TR</text><rect class="bx2" x="112" y="176" width="95.2" height="18" rx="2"/><text class="mono sm" x="215.2" y="190">34 B</text>
+</svg><figcaption>Locking-script sizes with compressed keys. A 2-of-3 multisig takes 105 bytes written out, but only 23 as a P2SH hash.</figcaption></figure>
 
 <h2>Hash instead of key</h2>
 <p>P2PK put the full public key in the output. <strong>P2PKH</strong> stores only its 20-byte <g-t>hash160</g-t>, which is shorter and keeps the key hidden until the coin is spent.</p>

@@ -8,26 +8,25 @@ import { N, ecdsaSign, ecdsaVerify, derEncode, pubFromPriv, pointFromBytes, vali
 css('ecdsa-lab', `
 .ec-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 @media (max-width: 760px) { .ec-cols { grid-template-columns: 1fr; } }
-.ec-side { border-radius: 14px; border: 1px solid var(--border); background: var(--bg-2); padding: 14px; display: grid; gap: 12px; align-content: start; position: relative; }
-.ec-side h4 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
-.ec-side h4 .who { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--font); color: var(--bg); }
+.ec-side { border-radius: var(--r-lg); border: 1px solid var(--border); background: var(--bg-2); padding: 14px; display: grid; gap: 12px; align-content: start; position: relative; min-width: 0; }
+.ec-side h4 { margin: 0; display: flex; align-items: center; gap: 8px; font: 600 14px var(--sans); color: var(--text); }
+.ec-side h4 .who { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 600 12px var(--sans); color: var(--bg); }
 .ec-steps { display: grid; gap: 6px; }
-.ec-step { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 7px 10px; border-radius: 9px; background: var(--surface); border: 1px solid var(--border); font-size: 13px; animation: rise .4s var(--ease) both; }
-.ec-step .k { font: 700 13px var(--mono); color: var(--chapter); }
+.ec-step { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 7px 10px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--border); font-size: 13px; animation: rise .2s var(--ease) both; }
+.ec-step .k { font: 600 13px var(--mono); color: var(--text-2); }
 .ec-step .v { font: 12px/1.45 var(--mono); color: var(--text); word-break: break-all; }
-.ec-step .v small { display: block; font: 11.5px var(--font); color: var(--muted); }
+.ec-step .v small { display: block; font: 12px var(--sans); color: var(--muted); }
 .ec-der { font: 12.5px/1.7 var(--mono); word-break: break-all; }
-.ec-der span { padding: 2px 1px; border-radius: 3px; }
+.ec-der span { padding: 2px 1px; border-radius: 2px; }
 .ec-der .t { color: var(--f-version); } .ec-der .l { color: var(--f-count); } .ec-der .r { color: var(--f-input); } .ec-der .s { color: var(--f-output); }
-.ec-pipe { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 2px 0; color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; }
-.ec-arrow { position: absolute; top: 50%; right: -26px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--border-2); z-index: 2; color: var(--chapter); transform: translateY(-50%); }
+.ec-pipe { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 2px 0; color: var(--muted); font-size: 13px; font-weight: 500; }
+.ec-arrow { position: absolute; top: 50%; right: -26px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--border-2); z-index: 2; color: var(--muted); transform: translateY(-50%); }
 @media (max-width: 760px) { .ec-arrow { display: none; } }
-.ec-verdict { transition: all .3s; }
 .ec-tamper { display: flex; flex-wrap: wrap; gap: 6px; }
 `);
 
 export default function ecdsaLab(el, opts) {
-  const { body, setFoot } = frame(el, { title: 'Sign & verify (ECDSA, secp256k1)', sub: 'Real Bitcoin signature math, running in your browser', icon: 'pen' });
+  const { body, setFoot } = frame(el, { title: 'Sign & verify', sub: 'Tamper with the message and watch verification fail', tag: 'ECDSA · secp256k1' });
 
   let d = 0n, sig = null, signedMsg = '';
   const privIn = h('input.input.mono', { spellcheck: false, 'aria-label': 'Private key (hex)' });
@@ -50,7 +49,7 @@ export default function ecdsaLab(el, opts) {
 
   const signer = h('div.ec-side',
     h('h4', h('span.who', { style: { background: 'var(--info)' } }, 'A'), 'Alice signs'),
-    h('div.field', h('label', 'Private key d (secret)'), h('div.row.tight', h('div.grow', privIn), btn('', () => newKey(), { cls: 'btn-sm', icon: 'dice', title: 'New random key' }))),
+    h('div.field', h('label', 'Private key d (secret)'), h('div.row.tight', h('div.grow', privIn), btn('New key', () => newKey(), { cls: 'btn-sm' }))),
     h('div.field', h('label', 'Public key Q = d·G (shared)'), pubOut),
     h('div.field', h('label', 'Message'), msgIn),
     h('div.field', h('label', 'z = SHA-256(message)'), zOut),
@@ -68,7 +67,7 @@ export default function ecdsaLab(el, opts) {
       btn('Change the message', () => { vMsg.value = vMsg.value.replace(/\d+/, (m) => String(Number(m) * 10)) || vMsg.value + '!'; if (vMsg.value === signedMsg) vMsg.value += '!'; verify(true); }, { cls: 'btn-sm' }),
       btn('Change one digit of s', () => { const v = vS.value; const i = v.length - 1; vS.value = v.slice(0, i) + (v[i] === '0' ? '1' : '0'); verify(true); }, { cls: 'btn-sm' }),
       btn('Wrong public key', () => { vPub.value = bytesToHex(pubFromPriv(bytesToBig(randomBytes(32)) % (N - 1n) + 1n)); verify(true); }, { cls: 'btn-sm' }),
-      btn('Reset', () => copyToVerifier(), { cls: 'btn-sm btn-ghost', icon: 'reset' }))));
+      btn('Reset', () => copyToVerifier(), { cls: 'btn-sm btn-ghost' }))));
   body.append(h('div.ec-cols', signer, verifier));
   setFoot(h('span', 'Never type a real private key into a website. These keys are for practice only.'));
 
@@ -107,7 +106,7 @@ export default function ecdsaLab(el, opts) {
     const rl = parseInt(derB.slice(6, 8), 16) * 2;
     const sOff = 8 + rl;
     der.innerHTML = `<span class="t">30</span><span class="l">${derB.slice(2, 4)}</span> <span class="t">02</span><span class="l">${derB.slice(6, 8)}</span><span class="r">${derB.slice(8, sOff)}</span> <span class="t">02</span><span class="l">${derB.slice(sOff + 2, sOff + 4)}</span><span class="s">${derB.slice(sOff + 4)}</span>` +
-      `<div style="font-family:var(--font);font-size:11.5px;color:var(--muted);margin-top:4px">${derB.length / 2} bytes: <span class="t">30</span> sequence, <span class="t">02</span> integer, <span class="l">lengths</span>, <span class="r">r</span>, <span class="s">s</span></div>`;
+      `<div style="font-family:var(--sans);font-size:12px;color:var(--muted);margin-top:4px">${derB.length / 2} bytes: <span class="t">30</span> sequence, <span class="t">02</span> integer, <span class="l">lengths</span>, <span class="r">r</span>, <span class="s">s</span></div>`;
     flash(der);
     copyToVerifier();
   };

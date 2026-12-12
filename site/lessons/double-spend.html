@@ -7,6 +7,25 @@
   <li>The merchant waits for some <g-t k="confirmation">confirmations</g-t>, then hands over the goods.</li>
   <li>If the secret chain ever gets longer than the public one, the attacker publishes it. Every node <g-t k="reorg">reorgs</g-t> to it, and the payment to the merchant disappears.</li>
 </ol>
+<figure class="fig"><svg viewBox="0 0 480 186" role="img" aria-label="Both chains branch from block 100. The public chain has blocks 101 to 103, with 101 paying the merchant. The attacker's secret chain has 101-prime to 104-prime, with 101-prime paying the coins back. Being longer, it wins.">
+  <text class="sm t2" x="96" y="20">public: #101 pays the merchant</text>
+  <rect class="bx2" x="10" y="75" width="52" height="36" rx="3"/>
+  <text class="mono sm" x="36" y="98" text-anchor="middle">#100</text>
+  <path class="ln" d="M62 93L96 48M62 93L96 138M144 48H156M204 48H216M144 138H156M204 138H216M264 138H276"/>
+  <rect class="bx" x="96" y="30" width="48" height="36" rx="3"/>
+  <rect class="bx" x="156" y="30" width="48" height="36" rx="3"/>
+  <rect class="bx" x="216" y="30" width="48" height="36" rx="3"/>
+  <g class="mono sm" text-anchor="middle"><text x="120" y="53">#101</text><text x="180" y="53">#102</text><text x="240" y="53">#103</text></g>
+  <text class="sm" x="276" y="53">3 confirmations</text>
+  <rect class="bx dash" x="96" y="120" width="48" height="36" rx="3"/>
+  <rect class="bx dash" x="156" y="120" width="48" height="36" rx="3"/>
+  <rect class="bx dash" x="216" y="120" width="48" height="36" rx="3"/>
+  <rect class="acs ac dash" x="276" y="120" width="48" height="36" rx="3" stroke-width="1.4"/>
+  <g class="mono sm" text-anchor="middle"><text x="120" y="143">#101′</text><text x="180" y="143">#102′</text><text x="240" y="143">#103′</text><text x="300" y="143">#104′</text></g>
+  <text class="sm" x="336" y="134">4 blocks: longer,</text>
+  <text class="sm" x="336" y="150">nodes switch to it</text>
+  <text class="sm t2" x="96" y="176">secret: #101′ pays the same coins back</text>
+</svg><figcaption>The secret chain branches before the payment; once it is longer, publishing it erases #101 and the payment with it.</figcaption></figure>
 <p>This is a <g-t>double spend</g-t>. No rules are broken: the attacker simply out-mines everyone else.</p>
 
 <h2>It’s a race</h2>

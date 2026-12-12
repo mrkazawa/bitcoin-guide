@@ -7,6 +7,30 @@
 <p>A <g-t>hash</g-t> is a short fingerprint of data. Feed in the same data and you always get the same hash; change one letter and you get a completely different one. You’ll see how this works in <a data-l="hashing"></a>.</p>
 <p>Every block stores the hash of the <strong>previous</strong> block. That link is what makes a <g-t>blockchain</g-t>.</p>
 
+<figure class="fig"><svg viewBox="0 0 468 136" role="img" aria-label="Bitcoin blocks 0, 1 and 2; each block stores the hash of the block before it">
+<defs><marker id="ah-prev" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<text x="72" y="22" text-anchor="middle" class="t2 sm b">Block 0 (genesis)</text>
+<rect x="4" y="32" width="136" height="96" rx="3" class="bx"/>
+<text x="16" y="52" text-anchor="start" class="mut sm">previous hash</text>
+<rect x="10" y="62" width="124" height="26" rx="3" class="bx acs"/>
+<text x="72" y="80" text-anchor="middle" class="mono sm">0000…0000</text>
+<text x="16" y="114" text-anchor="start" class="t2 sm">transactions</text>
+<text x="234" y="22" text-anchor="middle" class="t2 sm b">Block 1</text>
+<rect x="166" y="32" width="136" height="96" rx="3" class="bx"/>
+<text x="178" y="52" text-anchor="start" class="mut sm">previous hash</text>
+<rect x="172" y="62" width="124" height="26" rx="3" class="bx acs"/>
+<text x="234" y="80" text-anchor="middle" class="mono sm">000000000019d6…</text>
+<text x="178" y="114" text-anchor="start" class="t2 sm">transactions</text>
+<text x="396" y="22" text-anchor="middle" class="t2 sm b">Block 2</text>
+<rect x="328" y="32" width="136" height="96" rx="3" class="bx"/>
+<text x="340" y="52" text-anchor="start" class="mut sm">previous hash</text>
+<rect x="334" y="62" width="124" height="26" rx="3" class="bx acs"/>
+<text x="396" y="80" text-anchor="middle" class="mono sm">00000000839a8e…</text>
+<text x="340" y="114" text-anchor="start" class="t2 sm">transactions</text>
+<path d="M171 75H143" class="ln" marker-end="url(#ah-prev)"/>
+<path d="M333 75H305" class="ln" marker-end="url(#ah-prev)"/>
+</svg><figcaption>Block 1 stores the hash of block 0 (the real genesis hash), and block 2 stores the hash of block 1.</figcaption></figure>
+
 <h2>Try to rewrite history</h2>
 <p>In this toy chain a block is valid only if its hash starts with <code>000</code>. Finding such a hash takes thousands of guesses; that guessing is called mining, and it’s the next lesson.</p>
 

@@ -1,6 +1,6 @@
 // Script debugger: run unlocking + locking script one opcode at a time with an animated stack.
 // opts: {"preset":"p2pkh"} | {"unlock":"…","lock":"…"} | {"presets":"math,hash,p2pkh"} to limit the buttons
-import { h, frame, css, btn, icon, seg, status, short, reducedMotion } from '../ui/dom.js';
+import { h, frame, css, btn, seg, status, short, reducedMotion } from '../ui/dom.js';
 import { bytesToHex, hexToBytes, concat, utf8 } from '../lib/bytes.js';
 import { hash160, sha256 } from '../lib/hash.js';
 import { pubFromPriv, ecdsaSign, derEncode, derDecode, ecdsaVerify, pointFromBytes } from '../lib/secp256k1.js';
@@ -9,36 +9,36 @@ import { run, asmToScript, parseScript, classify, decodeNum, OP_INFO, templates 
 
 css('script-debugger', `
 .sd-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
-.sd-presets button.on { border-color: var(--chapter); color: var(--text); background: color-mix(in srgb, var(--chapter) 14%, transparent); }
+.sd-presets button.on { border-color: var(--text-2); color: var(--text); background: var(--surface-3); }
 .sd-ed { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 680px) { .sd-ed { grid-template-columns: 1fr; } }
-.sd-ed .textarea { min-height: 64px; font-size: 12.5px; }
+.sd-ed .textarea { min-height: 64px; }
 .sd-ed .lab-u { color: var(--f-input); } .sd-ed .lab-l { color: var(--f-output); }
 .sd-desc { font-size: 13.5px; color: var(--muted); margin: 8px 0 0; }
-.sd-ops { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px; border-radius: 12px; background: var(--bg-2); border: 1px solid var(--border); margin: 14px 0; }
-.sd-op { font: 600 12px/1 var(--mono); padding: 7px 9px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--oc) 40%, transparent); color: var(--oc); background: color-mix(in srgb, var(--oc) 8%, transparent); transition: all .25s var(--ease); cursor: default; }
+.sd-ops { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px; border-radius: var(--r-lg); background: var(--bg-2); border: 1px solid var(--border); margin: 14px 0; }
+.sd-op { font: 600 12px/1 var(--mono); padding: 7px 9px; border-radius: var(--r); border: 1px solid color-mix(in srgb, var(--oc) 40%, transparent); color: var(--oc); background: color-mix(in srgb, var(--oc) 8%, transparent); transition: background-color .2s var(--ease), color .2s var(--ease), opacity .2s var(--ease); cursor: default; }
 .sd-op.unlock { --oc: var(--f-input); } .sd-op.lock { --oc: var(--f-output); } .sd-op.redeem { --oc: var(--f-script); }
 .sd-op.done { opacity: .38; }
-.sd-op.cur { background: var(--oc); color: var(--bg); transform: translateY(-3px) scale(1.06); box-shadow: 0 8px 20px -8px var(--oc); opacity: 1; }
+.sd-op.cur { background: var(--oc); color: var(--bg); outline: 2px solid var(--accent-fill); outline-offset: 1px; opacity: 1; }
 .sd-op.skip { text-decoration: line-through; }
-.sd-op.err { --oc: var(--bad); background: var(--bad); color: var(--bg); animation: shake .45s; }
-.sd-phase { width: 100%; font: 650 10.5px/1 var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+.sd-op.err { --oc: var(--bad); background: var(--bad); color: var(--bg); animation: shake .3s; }
+.sd-phase { width: 100%; font: 500 12px/1 var(--sans); color: var(--muted); margin-top: 4px; }
 .sd-main { display: grid; grid-template-columns: 1fr 260px; gap: 14px; align-items: stretch; }
 @media (max-width: 720px) { .sd-main { grid-template-columns: 1fr; } }
-.sd-explain { padding: 14px; border-radius: 12px; background: var(--bg-2); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; min-height: 180px; }
-.sd-explain .opn { font: 700 15px var(--mono); color: var(--text); }
+.sd-explain { padding: 14px; border-radius: var(--r-lg); background: var(--bg-2); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; min-height: 180px; }
+.sd-explain .opn { font: 600 15px var(--mono); color: var(--text); }
 .sd-explain .opi { color: var(--text-2); font-size: 14px; }
-.sd-explain .note { font-size: 14px; color: var(--chapter); font-weight: 600; margin: 0; padding: 0; border: 0; background: none; }
+.sd-explain .note { font-size: 14px; color: var(--text); font-weight: 600; margin: 0; padding: 0; border: 0; background: none; }
 .sd-explain .note::before { content: none; }
 .sd-explain .counter { margin-top: auto; font: 12px var(--mono); color: var(--muted); }
-.sd-stackbox h4 { margin: 0 0 6px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); display: flex; justify-content: space-between; }
+.sd-stackbox h4 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--muted); display: flex; justify-content: space-between; }
 .sd-stack { min-height: 180px; }
 .sd-stack .stack-item { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
-.sd-stack .stack-item .tag { font: 650 10px var(--font); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); flex: none; }
-.sd-stack .stack-item.top { border-color: var(--chapter); }
+.sd-stack .stack-item .tag { font: 500 11px var(--sans); color: var(--muted); flex: none; }
+.sd-stack .stack-item.top { border-color: var(--accent-fill); }
 .sd-stack .stack-item.out { animation: sdOut .28s var(--ease) forwards; }
 .sd-stack .empty { margin: auto; color: var(--muted); font-size: 13px; }
-@keyframes sdOut { to { opacity: 0; transform: translateX(30px) scale(.9); } }
+@keyframes sdOut { to { opacity: 0; transform: translateX(16px); } }
 .sd-ctrl { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
 .sd-result { margin-top: 14px; }
 `);
@@ -117,7 +117,7 @@ export default function scriptDebugger(el, opts = {}) {
   const P = presets();
   const allowed = opts.presets ? String(opts.presets).split(',').map((x) => x.trim()).filter((k) => P[k]) : Object.keys(P);
   let presetKey = opts.preset && P[opts.preset] ? opts.preset : (opts.lock ? null : allowed[0]);
-  const { body, setFoot } = frame(el, { title: 'Script debugger', sub: 'Step through Bitcoin Script one opcode at a time', icon: 'code', tag: 'Runs real Script' });
+  const { body, setFoot } = frame(el, { title: 'Script debugger', sub: 'Step through the script one opcode at a time.', tag: 'Runs real Script' });
 
   const presetBtns = h('div.sd-presets', allowed.map((k) => h('button.btn.btn-sm', { type: 'button', 'data-k': k, on: { click: () => setPreset(k) } }, P[k].label)));
   const taU = h('textarea.textarea.mono', { spellcheck: false, rows: 3 });
@@ -130,8 +130,8 @@ export default function scriptDebugger(el, opts = {}) {
   const altInfo = h('span');
   const result = h('div.sd-result');
   const backB = btn('', () => go(idx - 1), { cls: 'btn-sm', icon: 'back', title: 'Step back' });
-  const playB = btn('Play', () => togglePlay(), { cls: 'btn-primary btn-sm', icon: 'play' });
-  const stepB = btn('Step', () => go(idx + 1), { cls: 'btn-sm', icon: 'step' });
+  const playB = btn('Play', () => togglePlay(), { cls: 'btn-primary btn-sm' });
+  const stepB = btn('Step', () => go(idx + 1), { cls: 'btn-sm' });
   const resetB = btn('', () => { stopPlay(); go(0); }, { cls: 'btn-sm', icon: 'reset', title: 'Reset' });
   let speed = 1;
   const speedSeg = seg([[0.5, '0.5×'], [1, '1×'], [2, '2×']], 1, (v) => { speed = Number(v); });
@@ -192,10 +192,10 @@ export default function scriptDebugger(el, opts = {}) {
   const drawOps = () => {
     ops.replaceChildren();
     tokens.forEach((t, i) => {
-      if (i === 0) ops.append(h('div.sd-phase', 'unlock'));
-      if (t.cls === 'lock' && tokens[i - 1]?.cls === 'unlock') ops.append(h('div.sd-phase', 'lock'));
-      if (t.cls === 'lock' && i === 0) ops.firstChild.textContent = 'lock';
-      if (t.cls === 'redeem' && tokens[i - 1]?.cls !== 'redeem') ops.append(h('div.sd-phase', 'redeem script (P2SH phase 2)'));
+      if (i === 0) ops.append(h('div.sd-phase', 'Unlock'));
+      if (t.cls === 'lock' && tokens[i - 1]?.cls === 'unlock') ops.append(h('div.sd-phase', 'Lock'));
+      if (t.cls === 'lock' && i === 0) ops.firstChild.textContent = 'Lock';
+      if (t.cls === 'redeem' && tokens[i - 1]?.cls !== 'redeem') ops.append(h('div.sd-phase', 'Redeem script (P2SH phase 2)'));
       const o = t.o;
       const label = o.data ? (o.data.length ? `<${short(bytesToHex(o.data), 4)}>` : 'OP_0') : o.name.replace(/^OP_/, '');
       t.el = h(`span.sd-op.${t.cls}`, { title: o.data ? `push ${o.data.length} bytes: ${bytesToHex(o.data)}` : o.name }, label);
@@ -253,11 +253,11 @@ export default function scriptDebugger(el, opts = {}) {
   };
 
   const go = (i) => { idx = i; paint(); };
-  const stopPlay = () => { clearInterval(timer); timer = null; playB.replaceChildren(icon('play'), 'Play'); };
+  const stopPlay = () => { clearInterval(timer); timer = null; playB.textContent = 'Play'; };
   const togglePlay = () => {
     if (timer) return stopPlay();
     if (idx >= trace.steps.length - 1) go(0);
-    playB.replaceChildren(icon('pause'), 'Pause');
+    playB.textContent = 'Pause';
     const tick = () => {
       if (idx >= trace.steps.length - 1) return stopPlay();
       go(idx + 1);

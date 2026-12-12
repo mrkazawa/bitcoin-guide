@@ -38,6 +38,17 @@ m / 84'      / 0'    / 0'       / 0      / 0      → first bc1q receive address
 
 <h2>Hardened vs normal</h2>
 <p>An apostrophe (′) means <g-t>hardened</g-t>. Hardened children need the parent’s private key. Normal children can also be derived from the parent’s public key and chain code, which is what makes an xpub useful: a shop server can create fresh receive addresses without being able to spend.</p>
+<figure class="fig"><svg viewBox="0 0 480 104" role="img" aria-label="Path m / 84′ / 0′ / 0′ / 0 / 0: purpose, coin and account are hardened and need the private key; change and index are normal and can be derived from the account xpub">
+<defs><marker id="ah-hd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="ah" d="M0 1L10 5L0 9z"/></marker></defs>
+<g text-anchor="middle">
+<text class="t2 sm" x="200" y="14">hardened: needs the private key</text><text class="t2 sm" x="400" y="14">normal: xpub can derive</text>
+<path class="ln" d="M92 30V22H308V30M332 30V22H468V30"/>
+<rect class="bx2" x="12" y="36" width="56" height="36" rx="3"/><rect class="bx" x="92" y="36" width="56" height="36" rx="3"/><rect class="bx" x="172" y="36" width="56" height="36" rx="3"/><rect class="acs ac" x="252" y="36" width="56" height="36" rx="3" stroke-width="1.4"/><rect class="bx" x="332" y="36" width="56" height="36" rx="3"/><rect class="bx" x="412" y="36" width="56" height="36" rx="3"/>
+<text class="mono" x="40" y="59">m</text><text class="mono" x="120" y="59">84′</text><text class="mono" x="200" y="59">0′</text><text class="mono" x="280" y="59">0′</text><text class="mono" x="360" y="59">0</text><text class="mono" x="440" y="59">0</text>
+<g class="ln" marker-end="url(#ah-hd)"><path d="M69 54H90"/><path d="M149 54H170"/><path d="M229 54H250"/><path d="M309 54H330"/><path d="M389 54H410"/></g>
+<text class="mut sm" x="40" y="94">master</text><text class="mut sm" x="120" y="94">purpose</text><text class="mut sm" x="200" y="94">coin</text><text class="mut sm" x="280" y="94">account</text><text class="mut sm" x="360" y="94">change</text><text class="mut sm" x="440" y="94">index</text>
+</g>
+</svg><figcaption>The hardened levels end at the account. From the account xpub, a server derives the last two levels, every receive and change address, with no private key.</figcaption></figure>
 <div class="warn"><p>An xpub reveals all addresses of the account (a privacy leak). And an xpub plus <em>any one</em> normal child private key reveals the parent private key. That is why the top levels are hardened.</p></div>
 
 <div class="key">

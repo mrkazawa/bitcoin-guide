@@ -3,28 +3,29 @@
 import { h, s, frame, css, btn, seg, onVisible, reducedMotion } from '../ui/dom.js';
 
 css('difficulty-sim', `
-.ds-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-@media (max-width: 680px) { .ds-stats { grid-template-columns: 1fr 1fr; } }
-.ds-stat { padding: 10px 12px; border-radius: 12px; background: var(--bg-2); border: 1px solid var(--border); }
-.ds-stat .k { font-size: 11px; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
-.ds-stat .v { font: 750 1.3rem/1.3 var(--font); color: var(--text); font-variant-numeric: tabular-nums; transition: color .3s; }
+.ds-stats { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.ds-stat { padding: 8px 12px; border-left: 1px solid var(--border); min-width: 0; }
+.ds-stat:first-child { border-left: 0; padding-left: 0; }
+@media (max-width: 680px) { .ds-stats { grid-template-columns: 1fr 1fr; } .ds-stat:nth-child(odd) { border-left: 0; padding-left: 0; } .ds-stat:nth-child(n+3) { border-top: 1px solid var(--border); } }
+.ds-stat .k { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.ds-stat .v { font: 600 1.25rem/1.3 var(--sans); color: var(--text); font-variant-numeric: tabular-nums; transition: color .2s var(--ease); }
 .ds-stat .v.hot { color: var(--bad); } .ds-stat .v.cold { color: var(--info); } .ds-stat .v.ok { color: var(--good); }
 .ds-ctrl { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; margin: 16px 0 8px; }
-.ds-ctrl .v { font: 700 14px var(--mono); min-width: 64px; text-align: right; }
+.ds-ctrl .v { font: 600 14px var(--mono); min-width: 64px; text-align: right; }
 .ds-epoch { margin: 6px 0 14px; }
-.ds-epoch .bar { height: 12px; border-radius: 6px; background: var(--surface-3); overflow: hidden; position: relative; }
-.ds-epoch .bar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, var(--chapter), var(--accent-2)); }
+.ds-epoch .bar { height: 10px; border-radius: 2px; background: var(--surface-3); overflow: hidden; position: relative; }
+.ds-epoch .bar i { position: absolute; inset: 0 auto 0 0; background: var(--accent-fill); }
 .ds-epoch .bar b { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--text); opacity: .7; }
 .ds-epoch .cap { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); margin-top: 5px; font-variant-numeric: tabular-nums; }
 .ds-svg { width: 100%; height: auto; }
 .ds-svg .grid { stroke: var(--border); stroke-width: 1; }
 .ds-svg .tline { stroke: var(--good); stroke-width: 1.5; stroke-dasharray: 5 4; }
-.ds-svg .bt { fill: none; stroke: var(--chapter); stroke-width: 2.5; stroke-linejoin: round; }
-.ds-svg .dot { fill: var(--chapter); }
-.ds-svg .dbar { fill: color-mix(in srgb, var(--violet) 35%, transparent); transition: height .5s var(--ease), y .5s var(--ease); }
-.ds-svg text { font: 11px var(--font); fill: var(--muted); }
-.ds-svg .lbl { font-weight: 650; }
-.ds-flash { animation: pop .5s var(--spring); }
+.ds-svg .bt { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.ds-svg .dot { fill: var(--accent-fill); }
+.ds-svg .dbar { fill: color-mix(in srgb, var(--violet) 35%, transparent); transition: height .25s var(--ease), y .25s var(--ease); }
+.ds-svg text { font: 11px var(--sans); fill: var(--muted); }
+.ds-svg .lbl { font-weight: 600; }
+.ds-flash { animation: flash .6s var(--ease); }
 .ds-legend { display: flex; gap: 16px; font-size: 12.5px; color: var(--muted); margin-top: 4px; flex-wrap: wrap; }
 .ds-legend i { display: inline-block; width: 12px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
 `);
@@ -32,7 +33,7 @@ css('difficulty-sim', `
 const EPOCH = 2016, TARGET_SEC = 600, EPOCH_SEC = EPOCH * TARGET_SEC, MAXE = 10;
 
 export default function difficultySim(el) {
-  const { body, setFoot } = frame(el, { title: 'Difficulty adjustment', sub: 'Change the hashrate and press Play', icon: 'clock', tag: 'Simulation' });
+  const { body, setFoot } = frame(el, { title: 'Difficulty adjustment', sub: 'Change the hashrate and press Play', tag: 'Simulation' });
   let hashrate = 100, difficulty = 100, playing = false, alive = true, speed = 1;
   let mined = 0, elapsed = 0, epochNo = 1;
   const history = []; // { avg, diff }
@@ -49,7 +50,7 @@ export default function difficultySim(el) {
     h('div.ds-ctrl', h('span.label', 'Hashrate'), range, rv),
     h('div.ds-epoch', h('div.bar', barFill, barMark), h('div.cap', capL, capR)),
     svg,
-    h('div.ds-legend', h('span', h('i', { style: { background: 'var(--chapter)' } }), 'average block time per epoch'),
+    h('div.ds-legend', h('span', h('i', { style: { background: 'var(--accent)' } }), 'average block time per epoch'),
       h('span', h('i', { style: { background: 'var(--good)' } }), '10-minute goal'),
       h('span', h('i', { style: { background: 'color-mix(in srgb, var(--violet) 55%, transparent)' } }), 'difficulty')));
 
@@ -80,7 +81,7 @@ export default function difficultySim(el) {
     const bw = ((W - L - R) / MAXE) * 0.5;
     history.forEach((p, i) => {
       const hgt = (p.diff / maxD) * (H - T - B);
-      kids.push(s('rect', { class: 'dbar', x: x(i) - bw / 2, y: H - B - hgt, width: bw, height: hgt, rx: 4 }));
+      kids.push(s('rect', { class: 'dbar', x: x(i) - bw / 2, y: H - B - hgt, width: bw, height: hgt, rx: 1 }));
       kids.push(s('text', { x: x(i), y: H - 10, 'text-anchor': 'middle' }, `#${p.epoch}`));
     });
     kids.push(s('line', { class: 'tline', x1: L, x2: W - R, y1: y(10), y2: y(10) }));
@@ -125,11 +126,11 @@ export default function difficultySim(el) {
     requestAnimationFrame(loop);
   };
 
-  const playB = btn('Play', () => { playing = !playing; paintPlay(); }, { cls: 'btn-primary', icon: 'play' });
-  const paintPlay = () => playB.replaceChildren(...btn(playing ? 'Pause' : 'Play', null, { icon: playing ? 'pause' : 'play' }).childNodes);
-  const joinB = btn('Big miner joins (×2)', () => { hashrate = Math.min(400, hashrate * 2); range.value = hashrate; paintStats(); }, { cls: 'btn-sm', icon: 'plus' });
-  const leaveB = btn('Miners leave (÷2)', () => { hashrate = Math.max(25, Math.round(hashrate / 2)); range.value = hashrate; paintStats(); }, { cls: 'btn-sm', icon: 'minus' });
-  const resetB = btn('', () => { hashrate = 100; difficulty = 100; mined = 0; elapsed = 0; epochNo = 1; history.length = 0; range.value = 100; playing = false; paintPlay(); paintStats(); drawChart(); setFoot(h('span', 'Reset. Expected block time = 10 min × difficulty ÷ hashrate.')); }, { cls: 'btn-sm btn-ghost', icon: 'reset', title: 'Reset' });
+  const playB = btn('Play', () => { playing = !playing; paintPlay(); }, { cls: 'btn-primary' });
+  const paintPlay = () => playB.replaceChildren(...btn(playing ? 'Pause' : 'Play', null).childNodes);
+  const joinB = btn('Big miner joins (×2)', () => { hashrate = Math.min(400, hashrate * 2); range.value = hashrate; paintStats(); }, { cls: 'btn-sm' });
+  const leaveB = btn('Miners leave (÷2)', () => { hashrate = Math.max(25, Math.round(hashrate / 2)); range.value = hashrate; paintStats(); }, { cls: 'btn-sm' });
+  const resetB = btn('Reset', () => { hashrate = 100; difficulty = 100; mined = 0; elapsed = 0; epochNo = 1; history.length = 0; range.value = 100; playing = false; paintPlay(); paintStats(); drawChart(); setFoot(h('span', 'Reset. Expected block time = 10 min × difficulty ÷ hashrate.')); }, { cls: 'btn-sm btn-ghost' });
   const speedSeg = seg([[1, '1×'], [4, '4×']], 1, (v) => { speed = Number(v); });
   body.append(h('div.row', { style: { marginTop: '14px' } }, playB, joinB, leaveB, h('span.grow'), speedSeg, resetB));
   setFoot(h('span', 'Expected block time = 10 min × difficulty ÷ hashrate. Difficulty updates only at the end of each epoch.'));

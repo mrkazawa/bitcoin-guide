@@ -16,6 +16,17 @@
   <li>Append the checksum and write all 25 bytes in Base58.</li>
 </ol>
 <p>Version <code>00</code> becomes a leading <code>1</code> in Base58. That is why legacy addresses start with 1.</p>
+<figure class="fig"><svg viewBox="0 0 480 270" role="img" aria-label="Private key 1 (32 bytes), times G gives public key 0279be66…16f81798 (33 bytes), HASH160 gives 751e76e8…f1433bd6 (20 bytes), version 00 plus checksum in Base58 gives address 1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH (34 characters)">
+<defs><marker id="ah-addr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 1L10 5L0 9z"/></marker></defs>
+<rect class="bx" x="0" y="1" width="480" height="40" rx="3"/><text class="t2 sm" x="12" y="26">private key · 32 B</text><text class="mono" x="468" y="26" text-anchor="end">00…01</text>
+<rect class="bx" x="0" y="77" width="480" height="40" rx="3"/><text class="t2 sm" x="12" y="102">public key · 33 B</text><text class="mono" x="468" y="102" text-anchor="end">0279be66…16f81798</text>
+<rect class="bx" x="0" y="153" width="480" height="40" rx="3"/><text class="t2 sm" x="12" y="178">public key hash · 20 B</text><text class="mono" x="468" y="178" text-anchor="end">751e76e8…f1433bd6</text>
+<rect class="acs ac" x="0" y="229" width="480" height="40" rx="3" stroke-width="1.4"/><text class="t2 sm" x="12" y="254">address · 34 chars</text><text class="mono" x="468" y="254" text-anchor="end">1BgGZ9tcN4rm9KBzDn7KprQz87SZ26SAMH</text>
+<g class="ln" marker-end="url(#ah-addr)"><path d="M40 43V75"/><path d="M40 119V151"/><path d="M40 195V227"/></g>
+<text class="sm" x="54" y="64">× G <tspan class="mut">· one-way</tspan></text>
+<text class="sm" x="54" y="140">HASH160 <tspan class="mut">· one-way</tspan></text>
+<text class="sm" x="54" y="216">00 + hash + checksum, in Base58 <tspan class="mut">· reversible</tspan></text>
+</svg><figcaption>Key 1 all the way to its address: only the first two arrows are one-way; Base58Check is just an encoding.</figcaption></figure>
 
 <div data-widget="address-pipeline"></div>
 

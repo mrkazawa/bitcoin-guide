@@ -1,6 +1,6 @@
 // Transaction decoder: colour-coded raw bytes, field table, txid, weight and scripts.
 // opts: data-preset="tx170|genesis|segwit", data-compact (hide the paste box + presets)
-import { h, frame, css, seg, out, setOut, btn, icon, onVisible, sleep, fmt, reducedMotion } from '../ui/dom.js';
+import { h, frame, css, seg, out, setOut, btn, onVisible, sleep, fmt, reducedMotion } from '../ui/dom.js';
 import { hexView, legend } from '../ui/hexview.js';
 import { bytesToHex, hexToBytes, concat, fromUtf8 } from '../lib/bytes.js';
 import { parseTx, txid, wtxid, weight, bip143Sighash, serializeTx } from '../lib/tx.js';
@@ -15,21 +15,22 @@ css('tx-decoder', `
 .txd-paste { margin-bottom: 14px; }
 .txd-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 16px 0 6px; }
 @media (max-width: 640px) { .txd-sum { grid-template-columns: 1fr 1fr; } }
-.txd-stat { padding: 10px 12px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--border); }
-.txd-stat small { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 650; }
-.txd-stat b { font: 700 16px/1.3 var(--mono); color: var(--text); }
-.txd-caption { min-height: 46px; margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--border); font-size: 13.5px; color: var(--text-2); display: flex; gap: 10px; align-items: flex-start; }
+.txd-stat { padding: 10px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); }
+.txd-stat small { display: block; font-size: 13px; color: var(--muted); font-weight: 500; }
+.txd-stat b { font: 600 16px/1.3 var(--mono); color: var(--text); }
+.txd-caption { min-height: 46px; margin: 12px 0 0; padding: 10px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); font-size: 13.5px; color: var(--text-2); display: flex; gap: 10px; align-items: flex-start; }
 .txd-caption b { color: var(--fc, var(--text)); }
 .txd-io { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
 @media (max-width: 720px) { .txd-io { grid-template-columns: 1fr; } }
-.txd-io h4 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
-.txd-card { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-2); margin-bottom: 8px; border-left: 3px solid var(--fc); font-size: 13px; }
+.txd-io h4 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.txd-card { padding: 10px 12px; border-radius: var(--r); border: 1px solid var(--border); background: var(--bg-2); margin-bottom: 8px; font-size: 13px; }
+.txd-card .t > span:first-child { color: var(--fc); }
 .txd-card .t { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 6px; color: var(--text); font-weight: 600; }
 .txd-card .asm { font: 12px/1.5 var(--mono); color: var(--text-2); word-break: break-all; }
 .txd-card .txt { margin-top: 6px; font-size: 12.5px; color: var(--accent); font-style: italic; }
 .txd-card .addr { font: 12px var(--mono); color: var(--muted); margin-top: 4px; word-break: break-all; }
-.txd-hex .hex .f.cur { background: var(--fc); color: var(--bg); box-shadow: 0 0 0 3px color-mix(in srgb, var(--fc) 45%, transparent); }
-.txd-hex .hex .f { transition: opacity .25s, background .15s, color .15s; }
+.txd-hex .hex .f.cur { background: var(--fc); color: var(--bg); outline: 2px solid var(--fc); outline-offset: 1px; }
+.txd-hex .hex .f { transition: opacity .2s var(--ease), background-color .15s var(--ease), color .15s var(--ease); }
 .txd-hex .hex .f.dim { opacity: .18; }
 .txd-hex { max-height: 340px; overflow-y: auto; padding-right: 4px; }
 .txd-fields { max-height: 420px; overflow-y: auto; }
@@ -94,13 +95,13 @@ const fmtValue = (f, raw) => {
 export default function txDecoder(el, opts = {}) {
   const compact = opts.compact != null && opts.compact !== 'false';
   let preset = PRESETS[opts.preset] ? opts.preset : 'tx170';
-  const { body, setFoot } = frame(el, { title: 'Transaction decoder', sub: 'Hover any byte. Click to pin it.', icon: 'code', tag: 'Real bytes' });
+  const { body, setFoot } = frame(el, { title: 'Transaction decoder', sub: 'Hover any byte. Click to pin it.', tag: 'Real bytes' });
 
   const about = h('div', { style: { fontSize: '13.5px', color: 'var(--muted)' } });
   const presetSeg = seg([...Object.entries(PRESETS).map(([k, p]) => [k, p.label]), ['custom', 'Paste']], preset, (v) => { if (v === 'custom') { paste.hidden = false; ta.focus(); } else { preset = v; paste.hidden = true; load(); } });
   const ta = h('textarea.textarea.mono', { rows: 4, placeholder: 'Paste a raw transaction in hex (01000000… or 02000000…)', spellcheck: false });
   const err = h('div.w-error');
-  const paste = h('div.txd-paste', { hidden: true }, ta, h('div.row', { style: { marginTop: '8px' } }, btn('Decode', () => load(ta.value), { cls: 'btn-primary btn-sm', icon: 'play' }), err));
+  const paste = h('div.txd-paste', { hidden: true }, ta, h('div.row', { style: { marginTop: '8px' } }, btn('Decode', () => load(ta.value), { cls: 'btn-primary btn-sm' }), err));
   const view = h('div');
   body.append(compact ? null : h('div.txd-top', presetSeg), compact ? null : paste, about, view);
 
@@ -122,7 +123,7 @@ export default function txDecoder(el, opts = {}) {
   const render = (tx) => {
     const hv = hexView(tx.bytes, tx.fields, { formatValue: (f) => fmtValue(f, bytesToHex(tx.bytes.subarray(f.start, f.end))) });
     const hexEl = hv.querySelector('.hex'), table = hv.querySelector('.fields');
-    const caption = h('div.txd-caption', icon('info', 16), h('span', 'Press ', h('b', 'Animate parse'), ' to watch a node read this transaction byte by byte.'));
+    const caption = h('div.txd-caption', h('span', 'Press ', h('b', 'Animate parse'), ' to watch a node read this transaction byte by byte.'));
     const w = weight(tx);
     const total = tx.outputs.reduce((a, o) => a + o.value, 0);
     const idOut = out(txid(tx));
@@ -157,7 +158,7 @@ export default function txDecoder(el, opts = {}) {
     hexEl.parentElement.removeChild(hexEl);
     const hexBox = h('div.txd-hex', hexEl);
     table.classList.add('txd-fields');
-    const animB = btn('Animate parse', () => sweep(hv, caption, animB), { cls: 'btn-sm', icon: 'play' });
+    const animB = btn('Animate parse', () => sweep(hv, caption, animB), { cls: 'btn-sm' });
     view.replaceChildren(
       h('div.row', { style: { justifyContent: 'space-between', marginTop: '12px' } }, legend(tx.segwit ? null : ['version', 'count', 'input', 'output', 'script', 'locktime']), animB),
       hexBox, caption, stats, ids, h('div.txd-io', ins, outs), compact ? null : h('details', { open: true, style: { marginTop: '14px' } }, h('summary', { style: { cursor: 'pointer', color: 'var(--text-2)', fontWeight: 600, fontSize: '14px' } }, 'Every field'), hv));
@@ -167,7 +168,7 @@ export default function txDecoder(el, opts = {}) {
   const sweep = async (hv, caption, b) => {
     if (sweeping) { stop = true; return; }
     sweeping = true; stop = false;
-    b.replaceChildren(icon('pause'), 'Stop');
+    b.textContent = 'Stop';
     const spans = [...hv.spans.entries()];
     spans.forEach(([, s]) => s.classList.add('dim'));
     const fieldOf = new Map(current.fields.map((f) => [f.key, f]));
@@ -177,14 +178,14 @@ export default function txDecoder(el, opts = {}) {
       s.classList.remove('dim'); s.classList.add('cur');
       s.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
       caption.style.setProperty('--fc', `var(--f-${f.group})`);
-      caption.replaceChildren(icon('right', 16), h('span', h('b', f.label), ` · ${f.end - f.start} byte${f.end - f.start === 1 ? '' : 's'}. ${f.info || ''}`));
+      caption.replaceChildren(h('span', h('b', f.label), ` · ${f.end - f.start} byte${f.end - f.start === 1 ? '' : 's'}. ${f.info || ''}`));
       await sleep(reducedMotion() ? 80 : Math.min(1100, 520 + (f.end - f.start) * 6));
       s.classList.remove('cur');
     }
     spans.forEach(([, s]) => s.classList.remove('dim', 'cur'));
-    if (!stop) caption.replaceChildren(icon('check', 16), h('span', h('b', 'Done. '), `${current.fields.length} fields, ${current.bytes.length} bytes. Every node in the network parses it exactly like this.`));
+    if (!stop) caption.replaceChildren(h('span', h('b', 'Done. '), `${current.fields.length} fields, ${current.bytes.length} bytes. Every node in the network parses it exactly like this.`));
     sweeping = false; stop = false;
-    b.replaceChildren(icon('play'), 'Animate parse');
+    b.textContent = 'Animate parse';
   };
 
   if (opts.hex) load(String(opts.hex)); else load();

@@ -7,25 +7,25 @@ import { utf8, hexToBytes, bytesToHex, isHex, bytesToBin } from '../lib/bytes.js
 css('hash-playground', `
 .hp-top { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 .hp-io { display: grid; gap: 10px; }
-.hp-arrow { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; }
+.hp-arrow { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; font-weight: 500; }
 .hp-arrow::before, .hp-arrow::after { content: ''; flex: 1; height: 1px; background: var(--border); }
-.hp-arrow span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border-2); background: var(--surface-2); color: var(--chapter); }
-.hp-digest { font: 600 15px/1.6 var(--mono); color: var(--chapter); word-break: break-all; letter-spacing: .02em; padding: 12px 14px; border-radius: 11px; background: var(--bg-2); border: 1px solid color-mix(in srgb, var(--chapter) 35%, var(--border)); position: relative; }
+.hp-arrow span { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: var(--r); border: 1px solid var(--border-2); background: var(--surface); color: var(--text-2); }
+.hp-digest { font: 600 15px/1.6 var(--mono); color: var(--accent); word-break: break-all; padding: 12px 14px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border-2); position: relative; }
 .hp-meta { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); margin-top: 6px; }
 .hp-meta b { color: var(--text); font-family: var(--mono); }
 .hp-av { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 640px) { .hp-av { grid-template-columns: 1fr; } }
 .hp-av .hp-digest { font-size: 12.5px; }
-.hp-av .hp-digest .same { color: var(--good); background: var(--good-soft); border-radius: 3px; font-weight: 700; }
+.hp-av .hp-digest .same { color: var(--good); background: var(--good-soft); border-radius: 2px; font-weight: 600; }
 .hp-score { display: flex; align-items: center; gap: 16px; margin: 16px 0 10px; flex-wrap: wrap; }
-.hp-score .big { font: 800 2.1rem/1 var(--font); letter-spacing: -.03em; color: var(--text); font-variant-numeric: tabular-nums; }
-.hp-score .bar { flex: 1; min-width: 160px; height: 10px; border-radius: 6px; background: var(--surface-3); position: relative; overflow: hidden; }
-.hp-score .bar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, var(--chapter), var(--accent-2)); border-radius: 6px; transition: width .5s var(--ease); }
-.hp-score .bar::after { content: ''; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 2px; background: var(--text-2); opacity: .5; }
-.hp-props { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 16px; }
+.hp-score .big { font: 600 1.8rem/1 var(--sans); color: var(--text); font-variant-numeric: tabular-nums; }
+.hp-score .bar { flex: 1; min-width: 160px; height: 8px; border-radius: 2px; background: var(--surface-3); position: relative; overflow: hidden; }
+.hp-score .bar i { position: absolute; inset: 0 auto 0 0; background: var(--accent-fill); transition: width .25s var(--ease); }
+.hp-score .bar::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--text); }
+.hp-props { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 16px; margin-top: 18px; }
 @media (max-width: 720px) { .hp-props { grid-template-columns: 1fr 1fr; } }
-.hp-prop { padding: 10px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); font-size: 12.5px; color: var(--muted); line-height: 1.4; }
-.hp-prop b { display: block; color: var(--text); font-size: 13.5px; margin-bottom: 2px; }
+.hp-prop { padding: 10px 0; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); line-height: 1.4; }
+.hp-prop b { display: block; color: var(--text); font-size: 13.5px; font-weight: 600; margin-bottom: 2px; }
 .hp-bits { margin-top: 4px; gap: 3px; }
 .hp-bits i.diff { transform: none; }
 .hp-legend { font-size: 12px; color: var(--muted); margin-top: 8px; display: flex; gap: 14px; flex-wrap: wrap; }
@@ -40,7 +40,7 @@ const ALGOS = {
 };
 
 export default function hashPlayground(el, opts) {
-  const { body } = frame(el, { title: 'Hash playground', sub: 'Everything is hashed live in your browser', icon: 'hash' });
+  const { body } = frame(el, { title: 'Hash playground', sub: 'Change one letter and watch the digest change' });
   let mode = opts.mode || 'single';
   let algo = opts.algo || 'sha256';
   let fmt = 'text';
@@ -84,7 +84,7 @@ export default function hashPlayground(el, opts) {
       content.replaceChildren(
         h('div.hp-av', h('div.stack', h('label.label', 'Input A'), av1, d1), h('div.stack', h('label.label', 'Input B'), av2, d2)),
         h('div.hp-score', big, h('div.bar', barFill), scoreTxt), grid,
-        h('div.hp-legend', h('span', h('i', { style: { background: 'var(--accent)' } }), 'bit is different'), h('span', h('i', { style: { background: 'var(--text-2)' } }), 'bit is 1 in both'), h('span', h('i', { style: { background: 'var(--surface-3)' } }), 'bit is 0 in both'), h('span', h('i', { style: { background: 'var(--good)' } }), 'hex digit matches by chance')));
+        h('div.hp-legend', h('span', h('i', { style: { background: 'var(--accent-fill)' } }), 'bit is different'), h('span', h('i', { style: { background: 'var(--text-2)' } }), 'bit is 1 in both'), h('span', h('i', { style: { background: 'var(--surface-3)' } }), 'bit is 0 in both'), h('span', h('i', { style: { background: 'var(--good)' } }), 'hex digit matches by chance')));
     }
     update(true);
   };

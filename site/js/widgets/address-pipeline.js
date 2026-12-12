@@ -20,28 +20,28 @@ export const p2shP2wpkhAddress = (pub) => p2shAddress(concat(Uint8Array.of(0, 20
 
 css('address-pipeline', `
 .ap-pipe { display: grid; gap: 0; }
-.ap-stage { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; align-items: center; padding: 10px 12px; border-radius: 12px;
-  border: 1px solid var(--border); background: var(--bg-2); opacity: .25; transform: translateY(6px); transition: opacity .45s var(--ease), transform .45s var(--ease), border-color .3s; }
-.ap-stage.on { opacity: 1; transform: none; }
-.ap-stage.cur { border-color: var(--chapter); box-shadow: 0 0 0 3px color-mix(in srgb, var(--chapter) 15%, transparent); }
-.ap-stage .ap-l { font-size: 13px; font-weight: 650; color: var(--text); }
-.ap-stage .ap-l small { display: block; font-weight: 500; color: var(--muted); font-size: 12px; }
+.ap-stage { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; align-items: center; padding: 10px 12px; border-radius: var(--r);
+  border: 1px solid var(--border); background: var(--bg-2); opacity: .3; transition: opacity .2s var(--ease), border-color .2s var(--ease); }
+.ap-stage.on { opacity: 1; }
+.ap-stage.cur { border-color: var(--accent-fill); }
+.ap-stage .ap-l { font-size: 13px; font-weight: 600; color: var(--text); }
+.ap-stage .ap-l small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
 .ap-stage .ap-v { font: 12.5px/1.55 var(--mono); word-break: break-all; color: var(--text-2); }
-.ap-stage.final .ap-v { font-size: 15px; color: var(--chapter); font-weight: 700; }
-.ap-arrow { height: 18px; display: grid; place-items: center; color: var(--muted); }
-.ap-arrow i { width: 2px; height: 100%; background: linear-gradient(var(--border-2), var(--chapter)); }
-.ap-ver { color: var(--violet); font-weight: 700; } .ap-cs { color: var(--good); font-weight: 700; } .ap-h { color: var(--info); }
+.ap-stage.final .ap-v { font-size: 15px; color: var(--accent); font-weight: 600; }
+.ap-arrow { height: 16px; display: grid; place-items: center; }
+.ap-arrow i { width: 1px; height: 100%; background: var(--border-2); }
+.ap-ver { color: var(--violet); font-weight: 600; } .ap-cs { color: var(--good); font-weight: 600; } .ap-h { color: var(--info); }
 @media (max-width: 640px) { .ap-stage { grid-template-columns: 1fr; gap: 4px; } }
-.ap-types { display: grid; gap: 8px; }
-.ap-type { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); }
-.ap-type .t { font-weight: 700; font-size: 13.5px; }
-.ap-type .t small { display: block; color: var(--muted); font-weight: 500; font-size: 12px; }
+.ap-types { display: grid; border-top: 1px solid var(--border); }
+.ap-type { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.ap-type .t { font-weight: 600; font-size: 13.5px; }
+.ap-type .t small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
 .ap-type .out { font-size: 13.5px; }
 @media (max-width: 640px) { .ap-type { grid-template-columns: 1fr; gap: 4px; } }
 `);
 
 export default function addressPipeline(el) {
-  const { body } = frame(el, { title: 'Build an address', sub: 'Public key → HASH160 → Base58Check', icon: 'hash', tag: 'Live' });
+  const { body } = frame(el, { title: 'Address builder', sub: 'Paste a public key or pick a random one' });
   let d = 1n, comp = true;
   const inp = h('input.input.mono', { spellcheck: false, 'aria-label': 'Public key hex' });
   const err = h('div.w-error');
@@ -111,8 +111,8 @@ export default function addressPipeline(el) {
     h('div.field', h('label', 'Public key (hex)'), inp, err),
     h('div.row', { style: { margin: '10px 0 16px' } },
       btn('Key of private key 1', () => setPriv(1n), { cls: 'btn-sm' }),
-      btn('Random key', () => setPriv(bytesToBig(randomBytes(32)) % (N - 1n) + 1n), { cls: 'btn-sm', icon: 'shuffle' }),
-      btn('Replay', run, { cls: 'btn-sm btn-ghost', icon: 'play' }), h('span.grow'), compSeg),
+      btn('Random key', () => setPriv(bytesToBig(randomBytes(32)) % (N - 1n) + 1n), { cls: 'btn-sm' }),
+      btn('Replay', run, { cls: 'btn-sm btn-ghost' }), h('span.grow'), compSeg),
     pipe,
     h('div.label', { style: { margin: '22px 0 8px' } }, 'The same key, four address types'),
     types,

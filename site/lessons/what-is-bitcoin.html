@@ -15,6 +15,39 @@
 <p>Payments reach nodes in different orders. Someone has to say which order is final, or a cheater could send the same coin to two people at once.</p>
 <p>That job goes to <g-t k="miner">miners</g-t>. About every 10 minutes one of them wins a lottery, bundles waiting payments into a <g-t>block</g-t>, and adds it to the chain. You will build this step by step in the next lessons.</p>
 
+<figure class="fig"><svg viewBox="0 0 400 222" role="img" aria-label="Payments waiting in any order are put in a fixed order inside a new block, which is added to the end of the chain">
+<defs><marker id="ah-order" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<text x="102" y="22" text-anchor="middle" class="t2 sm">Waiting payments</text>
+<text x="345" y="22" text-anchor="middle" class="t2 sm">New block</text>
+<rect x="50" y="40" width="80" height="26" rx="3" class="bx"/>
+<text x="90" y="58" text-anchor="middle" class="mono sm">tx 2</text>
+<rect x="72" y="76" width="80" height="26" rx="3" class="bx"/>
+<text x="112" y="94" text-anchor="middle" class="mono sm">tx 3</text>
+<rect x="44" y="112" width="80" height="26" rx="3" class="bx"/>
+<text x="84" y="130" text-anchor="middle" class="mono sm">tx 1</text>
+<path d="M164 92H286" class="ln" marker-end="url(#ah-order)"/>
+<text x="225" y="82" text-anchor="middle" class="mut sm">a miner wins</text>
+<rect x="300" y="32" width="90" height="116" rx="3" class="bx ac"/>
+<rect x="312" y="44" width="66" height="26" rx="3" class="bx2"/>
+<text x="345" y="62" text-anchor="middle" class="mono sm">tx 1</text>
+<rect x="312" y="76" width="66" height="26" rx="3" class="bx2"/>
+<text x="345" y="94" text-anchor="middle" class="mono sm">tx 2</text>
+<rect x="312" y="108" width="66" height="26" rx="3" class="bx2"/>
+<text x="345" y="126" text-anchor="middle" class="mono sm">tx 3</text>
+<rect x="40" y="184" width="70" height="30" rx="3" class="bx"/>
+<text x="75" y="204" text-anchor="middle" class="sm">block 1</text>
+<rect x="130" y="184" width="70" height="30" rx="3" class="bx"/>
+<text x="165" y="204" text-anchor="middle" class="sm">block 2</text>
+<rect x="220" y="184" width="70" height="30" rx="3" class="bx"/>
+<text x="255" y="204" text-anchor="middle" class="sm">block 3</text>
+<path d="M110 199H130" class="ln"/>
+<path d="M200 199H220" class="ln"/>
+<path d="M290 199H310" class="ln dash"/>
+<rect x="310" y="184" width="70" height="30" rx="3" class="bx dash"/>
+<path d="M345 148V180" class="ln" marker-end="url(#ah-order)"/>
+<text x="335" y="170" text-anchor="end" class="mut sm">added about every 10 min</text>
+</svg><figcaption>Payments wait in any order; the winning miner fixes one order inside a block and adds it to the end of the chain.</figcaption></figure>
+
 <h2>Bitcoin vs bitcoin</h2>
 <table>
   <thead><tr><th>Word</th><th>Means</th></tr></thead>

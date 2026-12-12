@@ -26,6 +26,16 @@
 
 <h2>Why old nodes still work</h2>
 <p>SegWit was a <g-t>soft fork</g-t>. A native SegWit output looks like <code>OP_0 &lt;20-byte hash&gt;</code> (P2WPKH) or <code>OP_0 &lt;32-byte hash&gt;</code> (P2WSH). Old nodes see a script anyone could spend and accept it. Upgraded nodes enforce the real rule: a valid signature in the witness. Old nodes are also served blocks without the witness, which still look valid to them.</p>
+<figure class="fig"><svg viewBox="0 0 480 172" role="img" aria-label="The locking script OP_0 followed by a 20-byte hash, read by two nodes. Old node: pushes 0 and 20 bytes, no check, anyone can spend. Upgraded node: witness program version 0, requires a witness signature">
+<defs><marker id="ah-sw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 1L10 5L0 9z"/></marker></defs>
+<text class="mut sm" x="240" y="14" text-anchor="middle">locking script</text>
+<rect class="bx2" x="120" y="22" width="240" height="36" rx="3"/><text class="mono" x="240" y="45" text-anchor="middle">OP_0 &lt;20-byte hash&gt;</text>
+<g class="ln" marker-end="url(#ah-sw)"><path d="M200 60L114 94"/><path d="M280 60L366 94"/></g>
+<rect class="bx" x="0" y="96" width="224" height="74" rx="4"/>
+<text class="b" x="12" y="118">Old node</text><text class="t2 sm" x="12" y="142">Pushes 0 and 20 bytes.</text><text class="t2 sm" x="12" y="162">No check: anyone can spend.</text>
+<rect class="acs ac" x="256" y="96" width="224" height="74" rx="4" stroke-width="1.4"/>
+<text class="b" x="268" y="118">Upgraded node</text><text class="t2 sm" x="268" y="142">Witness program, version 0.</text><text class="t2 sm" x="268" y="162">Requires a witness signature.</text>
+</svg><figcaption>One output, two readings. Any spend that satisfies upgraded nodes also passes old ones: that is what makes SegWit a soft fork.</figcaption></figure>
 
 <div class="key">
   <ul>

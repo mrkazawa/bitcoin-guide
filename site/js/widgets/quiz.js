@@ -5,7 +5,7 @@
 //   {"q":"…","a":["correct","wrong","wrong","wrong"],"why":"…"},     multiple choice: first answer is correct (shuffled on screen)
 //   {"q":"…","input":["50000000"],"hint":"in sats","why":"…"}         typed answer: any listed form is accepted
 // ]</script></div>
-import { h, icon, confetti, store } from '../ui/dom.js';
+import { h, icon, store } from '../ui/dom.js';
 
 export const DRAW = 5;        // questions per attempt
 export const PASS_RATIO = 1;  // fraction that must be correct to complete the lesson
@@ -29,7 +29,7 @@ export default function quiz(el, opts, ctx) {
   const prog = h('div.qprog');
   const body = h('div.quiz-body');
   const sub = h('span', { style: { color: 'var(--muted)', fontSize: '13px', fontWeight: 500 } });
-  el.replaceChildren(h('div.quiz-head', h('div.w-icon', icon('check')), h('div', h('h3', 'Check yourself'), sub), prog), body);
+  el.replaceChildren(h('div.quiz-head', h('div', h('h3', 'Check yourself'), sub), prog), body);
 
   const start = () => {
     qs = shuffle(pool).slice(0, n).map((q) => {
@@ -49,7 +49,7 @@ export default function quiz(el, opts, ctx) {
     paint();
     if (i >= qs.length) return finish();
     const q = qs[i];
-    const next = h('button.btn.btn-primary', { hidden: true, on: { click: () => { i++; show(); } } }, i === qs.length - 1 ? 'See result' : 'Next', icon('right'));
+    const next = h('button.btn.btn-primary', { hidden: true, on: { click: () => { i++; show(); } } }, i === qs.length - 1 ? 'See result' : 'Next');
     const why = h('div');
     const reveal = (ok, rightText) => {
       results[i] = ok; if (ok) score++;
@@ -108,15 +108,15 @@ export default function quiz(el, opts, ctx) {
       store.set({ quiz: best, passed: pass });
       if (passed) ctx.markDone(id);
     }
-    if (passed) { const r = el.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + 60); }
+    
     const missed = qs.map((q, k) => ({ q, ok: results[k] })).filter((x) => !x.ok);
     body.replaceChildren(h('div.quiz-result',
       h('div.score.pop', { style: { color: passed ? 'var(--good)' : 'var(--text)' } }, `${score}/${qs.length}`),
-      h('p', passed ? 'Passed! Lesson complete.' : `Not yet: you need ${need === n ? 'every answer' : need + ' answers'} right. Read the explanations, then try a new set of questions.`),
+      h('p', passed ? 'Passed. This lesson is complete.' : `Not yet: you need ${need === n ? 'every answer' : need + ' answers'} right. Read the explanations, then try a new set of questions.`),
       missed.length ? h('div', { style: { textAlign: 'left', margin: '14px 0' } }, missed.map(({ q }) =>
         h('div.quiz-why', h('div', { html: `<b>${q.q}</b>` }), h('div', { style: { marginTop: '4px' }, html: `${q.type === 'input' ? 'Answer: <b>' + [].concat(q.input)[0] + '</b>. ' : 'Answer: <b>' + q.a[0] + '</b>. '}${q.why || ''}` })))) : null,
       h('div.row', { style: { justifyContent: 'center' } },
-        h('button.btn' + (passed ? '' : '.btn-primary'), { on: { click: start } }, icon('reset'), passed ? 'Practice again' : 'Try a new set'))));
+        h('button.btn' + (passed ? '' : '.btn-primary'), { on: { click: start } }, passed ? 'Practice again' : 'Try a new set'))));
   };
 
   // keyboard: A-D / 1-4 pick an option

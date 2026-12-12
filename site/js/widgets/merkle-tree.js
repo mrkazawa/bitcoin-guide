@@ -8,30 +8,30 @@ css('merkle-tree', `
 .mk-wrap { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 18px; }
 @media (max-width: 760px) { .mk-wrap { grid-template-columns: 1fr; } }
 .mk-list { display: grid; gap: 6px; align-content: start; }
-.mk-tx { display: flex; gap: 6px; align-items: center; animation: rise .3s var(--ease) both; }
-.mk-tx .input { padding: 6px 9px; font-size: 13px; }
-.mk-tx .n { font: 700 11px var(--mono); color: var(--muted); width: 20px; }
+.mk-tx { display: flex; gap: 6px; align-items: center; animation: rise .2s var(--ease) both; }
+.mk-tx .input { padding: 6px 9px; }
+.mk-tx .n { font: 500 11px var(--mono); color: var(--muted); width: 20px; }
 .mk-svgwrap { overflow-x: auto; }
 .mk-svg { width: 100%; min-width: 420px; height: auto; }
-.mk-node rect { fill: var(--surface-2); stroke: var(--border-2); stroke-width: 1.5; transition: fill .3s, stroke .3s; }
+.mk-node rect { fill: var(--surface-2); stroke: var(--border-2); stroke-width: 1.5; transition: fill .2s var(--ease), stroke .2s var(--ease); }
 .mk-node text { font: 600 10.5px var(--mono); fill: var(--text-2); text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
-.mk-node text.lbl { font: 600 9.5px var(--font); fill: var(--muted); }
-.mk-node { cursor: default; opacity: 0; transform-box: fill-box; transform-origin: center; transition: opacity .4s var(--ease), transform .4s var(--spring); transform: scale(.7); }
-.mk-node.in { opacity: 1; transform: none; }
+.mk-node text.lbl { font: 500 10px var(--sans); fill: var(--muted); }
+.mk-node { cursor: default; opacity: 0; transform-box: fill-box; transform-origin: center; transition: opacity .2s var(--ease); }
+.mk-node.in { opacity: 1; }
 .mk-node.leaf { cursor: pointer; }
-.mk-node.leaf:hover rect { stroke: var(--chapter); }
+.mk-node.leaf:hover rect { stroke: var(--text-2); }
 .mk-node.dup rect { stroke-dasharray: 4 3; fill: transparent; }
-.mk-node.root rect { stroke: var(--chapter); fill: color-mix(in srgb, var(--chapter) 16%, var(--surface-2)); }
+.mk-node.root rect { stroke: var(--text-2); stroke-width: 2; fill: var(--surface-3); }
 .mk-node.path rect { stroke: var(--good); fill: var(--good-soft); }
 .mk-node.sib rect { stroke: var(--accent); fill: var(--accent-soft); }
-.mk-node.now rect { stroke-width: 3; }
-.mk-edge { stroke: var(--border-2); stroke-width: 1.5; fill: none; opacity: 0; transition: opacity .4s, stroke .3s; }
+.mk-node.now rect { stroke-width: 2.5; }
+.mk-edge { stroke: var(--border-2); stroke-width: 1.5; fill: none; opacity: 0; transition: opacity .2s var(--ease), stroke .2s var(--ease); }
 .mk-edge.in { opacity: 1; }
 .mk-edge.path { stroke: var(--good); stroke-width: 2.5; }
 .mk-proof { margin-top: 14px; display: grid; gap: 6px; }
-.mk-step { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; font: 12.5px/1.5 var(--mono); padding: 8px 10px; border-radius: 9px; background: var(--bg-2); border: 1px solid var(--border); color: var(--text-2); opacity: .45; transition: opacity .3s, border-color .3s; word-break: break-all; }
+.mk-step { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; font: 12.5px/1.5 var(--mono); padding: 8px 10px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); color: var(--text-2); opacity: .45; transition: opacity .2s var(--ease), border-color .2s var(--ease); word-break: break-all; }
 .mk-step.on { opacity: 1; border-color: color-mix(in srgb, var(--good) 45%, var(--border)); }
-.mk-step b { color: var(--muted); font-weight: 700; }
+.mk-step b { color: var(--muted); font-weight: 600; }
 .mk-step .sib { color: var(--accent); } .mk-step .res { color: var(--good); }
 .mk-hint { font-size: 13px; color: var(--muted); }
 `);
@@ -56,13 +56,13 @@ export function buildTree(txids) {
 }
 
 export default function merkleTree(el) {
-  const { body, setFoot } = frame(el, { title: 'Merkle tree builder', sub: 'Edit the transactions. Click a leaf to see its proof.', icon: 'tree', tag: 'Interactive' });
+  const { body, setFoot } = frame(el, { title: 'Merkle tree', sub: 'Edit a transaction, then click a leaf.' });
   let txs = START.slice();
   let selected = null, alive = true, playTok = 0;
   const list = h('div.mk-list');
   const svgWrap = h('div.mk-svgwrap');
   const proof = h('div.mk-proof');
-  const rootOut = h('div.out.accent');
+  const rootOut = h('div.out');
   body.append(h('div.mk-wrap',
     h('div', h('div.label', { style: { marginBottom: '8px' } }, 'Transactions'), list),
     h('div', svgWrap, h('div.label', { style: { margin: '12px 0 6px' } }, 'Merkle root'), rootOut, proof)));
@@ -73,7 +73,7 @@ export default function merkleTree(el) {
       inp.addEventListener('input', () => { txs[i] = inp.value; rebuild(false); });
       return h('div.mk-tx', h('span.n', i), inp, btn('', () => { if (txs.length > 1) { txs.splice(i, 1); if (selected >= txs.length) selected = null; drawList(); rebuild(true); } }, { cls: 'btn-sm btn-ghost', icon: 'x', title: 'Remove', disabled: txs.length <= 1 }));
     }), h('div.row.tight', { style: { marginTop: '4px' } },
-      btn('Add transaction', () => { if (txs.length < 8) { txs.push(`Tx #${txs.length} · ${Math.random().toString(36).slice(2, 7)}`); drawList(); rebuild(true); } }, { cls: 'btn-sm', icon: 'plus', disabled: txs.length >= 8 })),
+      btn('Add transaction', () => { if (txs.length < 8) { txs.push(`Tx #${txs.length} · ${Math.random().toString(36).slice(2, 7)}`); drawList(); rebuild(true); } }, { cls: 'btn-sm', disabled: txs.length >= 8 })),
     h('div.mk-hint', 'Odd number of hashes? The last one is paired with a copy of itself (dashed box).'));
   };
 
@@ -101,10 +101,10 @@ export default function merkleTree(el) {
         }
         const isLeaf = li === 0, isRoot = li === L - 1;
         const g = s('g', { class: `mk-node${isLeaf ? ' leaf' : ''}${n.dup ? ' dup' : ''}${isRoot ? ' root' : ''}` },
-          s('rect', { x: p.x - bw / 2, y: p.y - bh / 2, width: bw, height: bh, rx: 8 }),
+          s('rect', { x: p.x - bw / 2, y: p.y - bh / 2, width: bw, height: bh, rx: 3 }),
           s('text', { x: p.x, y: p.y + 1 }, n.hx.slice(0, 6) + '…'),
           isLeaf && s('text', { class: 'lbl', x: p.x, y: p.y + bh / 2 + 11 }, n.dup ? 'copy' : `tx ${i}`),
-          isRoot && s('text', { class: 'lbl', x: p.x, y: p.y - bh / 2 - 9 }, 'ROOT'));
+          isRoot && s('text', { class: 'lbl', x: p.x, y: p.y - bh / 2 - 9 }, 'root'));
         if (isLeaf && !n.dup) g.addEventListener('click', () => { selected = selected === i ? null : i; showProof(true); });
         g.append(s('title', {}, n.hx));
         if (!animate) { g.style.transition = 'none'; g.classList.add('in'); }

@@ -4,39 +4,38 @@ import { h, s, frame, css, btn, seg, sleep, reducedMotion } from '../ui/dom.js';
 
 css('fork-sim', `
 .fk-svg { width: 100%; height: auto; }
-.fk-svg text { font: 600 11.5px var(--font); fill: var(--text); text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
-.fk-svg text.sm { font: 500 10px var(--font); fill: var(--muted); }
-.fk-blk rect { fill: var(--surface-2); stroke: var(--border-2); stroke-width: 1.5; transition: fill .4s, stroke .4s, opacity .5s; }
-.fk-blk { transition: opacity .5s, transform .6s var(--spring); transform-box: fill-box; transform-origin: center; }
-.fk-blk.hidden { opacity: 0; transform: scale(.6); }
+.fk-svg text { font: 600 11.5px var(--sans); fill: var(--text); text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+.fk-svg text.sm { font: 500 10.5px var(--sans); fill: var(--muted); }
+.fk-blk rect { fill: var(--surface-2); stroke: var(--border-2); stroke-width: 1.5; transition: fill .2s var(--ease), stroke .2s var(--ease); }
+.fk-blk { transition: opacity .25s var(--ease), transform .25s var(--ease); transform-box: fill-box; transform-origin: center; }
+.fk-blk.hidden { opacity: 0; transform: scale(.9); }
 .fk-blk.a rect { stroke: var(--accent); fill: var(--accent-soft); }
 .fk-blk.b rect { stroke: var(--info); fill: var(--info-soft); }
 .fk-blk.stale { opacity: .45; }
 .fk-blk.stale rect { stroke: var(--bad); stroke-dasharray: 5 4; fill: transparent; }
 .fk-blk.win rect { stroke-width: 3; }
-.fk-link { stroke: var(--border-2); stroke-width: 2; fill: none; transition: opacity .5s, stroke .4s; }
+.fk-link { stroke: var(--border-2); stroke-width: 1.5; fill: none; transition: opacity .25s var(--ease); }
 .fk-link.hidden { opacity: 0; }
 .fk-edge { stroke: var(--border); stroke-width: 1.2; }
-.fk-node circle { fill: var(--surface-2); stroke: var(--border-2); stroke-width: 2; transition: fill .35s, stroke .35s; }
-.fk-node.a circle { fill: color-mix(in srgb, var(--accent) 35%, var(--surface-2)); stroke: var(--accent); }
+.fk-node circle { fill: var(--surface-2); stroke: var(--border-2); stroke-width: 1.5; transition: fill .2s var(--ease), stroke .2s var(--ease); }
+.fk-node.a circle { fill: color-mix(in srgb, var(--accent-fill) 35%, var(--surface-2)); stroke: var(--accent); }
 .fk-node.b circle { fill: color-mix(in srgb, var(--info) 35%, var(--surface-2)); stroke: var(--info); }
-.fk-node.flip circle { animation: fk-flip .6s var(--spring); }
-@keyframes fk-flip { 50% { r: 15; } }
-.fk-miner { font-size: 16px; }
-.fk-msg { min-height: 48px; padding: 10px 14px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--border); font-size: 14px; color: var(--text-2); }
+.fk-node.flip circle { animation: fk-flip .25s var(--ease); }
+@keyframes fk-flip { 50% { r: 13; } }
+.fk-msg { min-height: 48px; padding: 10px 14px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); font-size: 14px; color: var(--text-2); }
 .fk-msg b { color: var(--text); }
 .fk-pool { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; min-height: 32px; }
-.fk-pool .chip { animation: pop .45s var(--spring) both; }
-.fk-steps { display: flex; gap: 5px; }
-.fk-steps i { width: 22px; height: 5px; border-radius: 4px; background: var(--surface-3); transition: background .3s; }
-.fk-steps i.on { background: var(--chapter); }
+.fk-pool .chip { animation: pop .18s var(--ease) both; }
+.fk-steps { display: flex; gap: 4px; }
+.fk-steps i { width: 20px; height: 4px; border-radius: 1px; background: var(--surface-3); transition: background-color .2s var(--ease); }
+.fk-steps i.on { background: var(--accent-fill); }
 `);
 
 const W = 620, H = 360;
 const TXS_A = ['tx1', 'tx2', 'tx3'], TXS_B = ['tx1', 'tx2', 'tx4'];
 
 export default function forkSim(el) {
-  const { body, setFoot } = frame(el, { title: 'A chain split and a reorg', sub: 'Step through what every node sees', icon: 'chain', tag: 'Simulation' });
+  const { body, setFoot } = frame(el, { title: 'Chain split and reorg', sub: 'Step through what every node sees', tag: 'Simulation' });
   let alive = true, step = 0, busy = false, winnerMode = 'random', winner = 'b';
   const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'fk-svg' });
   const msg = h('div.fk-msg');
@@ -47,7 +46,7 @@ export default function forkSim(el) {
 
   // ---- chain area ----
   const blk = (x, y, label, sub, cls = '') => {
-    const g = s('g', { class: `fk-blk ${cls}` }, s('rect', { x: x - 38, y: y - 20, width: 76, height: 40, rx: 9 }), s('text', { x, y: y - 5 }, label), s('text', { class: 'sm', x, y: y + 10 }, sub));
+    const g = s('g', { class: `fk-blk ${cls}` }, s('rect', { x: x - 38, y: y - 20, width: 76, height: 40, rx: 3 }), s('text', { x, y: y - 5 }, label), s('text', { class: 'sm', x, y: y + 10 }, sub));
     g.cx = x; g.cy = y;
     return g;
   };
@@ -58,7 +57,7 @@ export default function forkSim(el) {
   const lA = link(b100, a101), lB = link(b100, bb101), l2a = link(a101, n102a), l2b = link(bb101, n102b);
   [lA, lB, l2a, l2b].forEach((l) => l.classList.add('hidden'));
   const tip = s('text', { class: 'sm', x: 560, y: 75 }, '');
-  svg.append(s('text', { class: 'sm', x: 20, y: 10, 'text-anchor': 'start', style: 'text-anchor:start' }, 'CHAIN (as seen by most nodes)'),
+  svg.append(s('text', { class: 'sm', x: 20, y: 10, 'text-anchor': 'start', style: 'text-anchor:start' }, 'Chain (as seen by most nodes)'),
     link(b99, b100), lA, lB, l2a, l2b, b99, b100, a101, bb101, n102a, n102b, tip);
 
   // ---- network area ----
@@ -75,9 +74,9 @@ export default function forkSim(el) {
   for (const [a, b] of edges) gNet.append(s('line', { class: 'fk-edge', x1: nodes[a].x, y1: nodes[a].y, x2: nodes[b].x, y2: nodes[b].y }));
   for (const n of nodes) { n.g = s('g', { class: 'fk-node' }, s('circle', { cx: n.x, cy: n.y, r: 11 })); gNet.append(n.g); }
   const MA = 6, MB = 0; // miner A on the left (index 6), miner B on the right (index 0)
-  gNet.append(s('text', { class: 'fk-miner', x: nodes[MA].x - 30, y: nodes[MA].y }, '⛏'), s('text', { class: 'sm', x: nodes[MA].x - 30, y: nodes[MA].y + 16 }, 'Miner A'),
-    s('text', { class: 'fk-miner', x: nodes[MB].x + 30, y: nodes[MB].y }, '⛏'), s('text', { class: 'sm', x: nodes[MB].x + 30, y: nodes[MB].y + 16 }, 'Miner B'));
-  svg.append(s('text', { class: 'sm', x: 20, y: 172, style: 'text-anchor:start' }, 'NETWORK (colour = which block #101 a node follows)'), gNet);
+  gNet.append(s('text', { class: 'sm', x: nodes[MA].x - 36, y: nodes[MA].y }, 'Miner A'),
+    s('text', { class: 'sm', x: nodes[MB].x + 36, y: nodes[MB].y }, 'Miner B'));
+  svg.append(s('text', { class: 'sm', x: 20, y: 172, style: 'text-anchor:start' }, 'Network (colour = which block #101 a node follows)'), gNet);
 
   const dist = (src) => {
     const d = Array(N).fill(Infinity); d[src] = 0;
@@ -153,8 +152,8 @@ export default function forkSim(el) {
     busy = true; nextB.disabled = true;
     await steps[step]();
     step++; paintSteps(); busy = false; nextB.disabled = false;
-    nextB.replaceChildren(...btn(step >= steps.length ? 'Start again' : 'Next step', null, { icon: step >= steps.length ? 'reset' : 'step' }).childNodes);
-  }, { cls: 'btn-primary', icon: 'step' });
+    nextB.replaceChildren(...btn(step >= steps.length ? 'Start again' : 'Next step', null).childNodes);
+  }, { cls: 'btn-primary' });
   const winSeg = seg([['random', 'Random'], ['a', 'A wins'], ['b', 'B wins']], 'random', (v) => { winnerMode = v; });
   setFoot(nextB, stepsBar, h('span.grow'), h('span.label', '#102 found by'), winSeg);
   reset();

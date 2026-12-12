@@ -8,29 +8,28 @@ css('privkey-gen', `
 .pk-coins { display: grid; grid-template-columns: repeat(32, 1fr); gap: 3px; perspective: 600px; }
 @media (max-width: 640px) { .pk-coins { grid-template-columns: repeat(16, 1fr); } }
 .pk-coin { aspect-ratio: 1; border-radius: 50%; border: 0; padding: 0; cursor: pointer; position: relative; transform-style: preserve-3d;
-  transition: transform .5s var(--spring); background: transparent; }
-.pk-coin span { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; font: 700 9px/1 var(--mono); backface-visibility: hidden; }
+  transition: transform .25s var(--ease); background: transparent; }
+.pk-coin span { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; font: 600 9px/1 var(--mono); backface-visibility: hidden; }
 .pk-coin .q { background: var(--surface-3); color: var(--muted); border: 1px dashed var(--border-2); }
 .pk-coin .v { transform: rotateY(180deg); }
 .pk-coin.b0 .v { background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border-2); }
-.pk-coin.b1 .v { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: var(--accent-ink); }
+.pk-coin.b1 .v { background: var(--accent-fill); color: var(--accent-ink); }
 .pk-coin.set { transform: rotateY(180deg); cursor: default; }
 .pk-coin:not(.set):hover .q { border-color: var(--accent); color: var(--accent); }
-.pk-meter { height: 6px; border-radius: 6px; background: var(--surface-3); overflow: hidden; }
-.pk-meter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .3s var(--ease); }
+.pk-meter { height: 6px; border-radius: var(--r); background: var(--surface-3); overflow: hidden; }
+.pk-meter i { display: block; height: 100%; width: 0; background: var(--text-2); transition: width .2s var(--ease); }
 .pk-dice { display: flex; flex-wrap: wrap; gap: 5px; min-height: 40px; }
-.pk-die { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; font: 700 14px/1 var(--mono); background: var(--surface-2); border: 1px solid var(--border-2); color: var(--text); animation: pk-roll .45s var(--spring) both; }
-@keyframes pk-roll { from { transform: rotate(-200deg) scale(.3); opacity: 0; } }
+.pk-die { width: 30px; height: 30px; border-radius: var(--r); display: grid; place-items: center; font: 600 14px/1 var(--mono); background: var(--surface-2); border: 1px solid var(--border-2); color: var(--text); animation: rise .2s var(--ease) both; }
 .pk-scale { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 4px; }
 @media (max-width: 640px) { .pk-scale { grid-template-columns: 1fr; } }
-.pk-scale div { padding: 10px 12px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--border); font-size: 13px; color: var(--muted); }
-.pk-scale b { display: block; font: 700 16px/1.3 var(--mono); color: var(--text); }
-.pk-bin { font: 11px/1.6 var(--mono); color: var(--muted); word-break: break-all; letter-spacing: .5px; }
+.pk-scale div { padding: 10px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+.pk-scale b { display: block; font: 600 16px/1.3 var(--mono); color: var(--text); }
+.pk-bin { font: 11px/1.6 var(--mono); color: var(--muted); word-break: break-all; }
 .pk-bin .o { color: var(--accent); }
 `);
 
 export default function privkeyGen(el) {
-  const { body, setFoot } = frame(el, { title: 'Make a private key', sub: 'A private key is just a random 256-bit number', icon: 'key', tag: 'Teaching only' });
+  const { body, setFoot } = frame(el, { title: 'Make a private key', sub: 'Flip coins, roll dice, or let the computer pick.', tag: 'Teaching only' });
   let bits = new Array(256).fill(null);
   let dice = [];
   let mode = 'coins';
@@ -65,8 +64,8 @@ export default function privkeyGen(el) {
     h('p', { style: { margin: 0, fontSize: '14px' } }, 'Click coins to flip them (orange = 1), or flip them all at once.'),
     h('div.pk-coins', coins),
     h('div.row', h('div.pk-meter.grow', meter), count),
-    h('div.row', btn('Flip 32', () => flipMany(32), { icon: 'shuffle' }), btn('Flip all', () => flipMany(256), { cls: 'btn-primary', icon: 'zap' }),
-      btn('Reset', () => { stopTimers(); bits.fill(null); coins.forEach((c) => { c.className = 'pk-coin'; c.lastChild.textContent = ''; }); paintCoins(); clearKey(); }, { cls: 'btn-ghost', icon: 'reset' })));
+    h('div.row', btn('Flip 32', () => flipMany(32)), btn('Flip all', () => flipMany(256), { cls: 'btn-primary' }),
+      btn('Reset', () => { stopTimers(); bits.fill(null); coins.forEach((c) => { c.className = 'pk-coin'; c.lastChild.textContent = ''; }); paintCoins(); clearKey(); }, { cls: 'btn-ghost' })));
 
   /* ---- dice mode: 99 rolls of a d6 give log2(6^99) ≈ 256 bits ---- */
   const diceBox = h('div.pk-dice');
@@ -89,13 +88,13 @@ export default function privkeyGen(el) {
   const dicePane = h('div.stack',
     h('p', { style: { margin: 0, fontSize: '14px' } }, 'Each roll of a die adds about 2.58 bits. 99 rolls ≈ 256 bits. Read the rolls as one big base-6 number.'),
     diceBox, h('div.row', h('div.pk-meter.grow', diceMeter), diceCount),
-    h('div.row', btn('Roll 1', () => roll(1), { icon: 'dice' }), btn('Roll 10', () => roll(10), { icon: 'dice' }), btn('Roll all', () => roll(99), { cls: 'btn-primary', icon: 'zap' }),
-      btn('Reset', () => { dice = []; diceBox.replaceChildren(); roll(0); clearKey(); }, { cls: 'btn-ghost', icon: 'reset' })));
+    h('div.row', btn('Roll 1', () => roll(1)), btn('Roll 10', () => roll(10)), btn('Roll all', () => roll(99), { cls: 'btn-primary' }),
+      btn('Reset', () => { dice = []; diceBox.replaceChildren(); roll(0); clearKey(); }, { cls: 'btn-ghost' })));
 
   /* ---- random mode ---- */
   const randPane = h('div.stack',
     h('p', { style: { margin: 0, fontSize: '14px' } }, 'Real wallets ask the operating system’s secure random generator for 32 bytes. That is all a private key is.'),
-    h('div.row', btn('Generate 32 random bytes', () => setKey(bytesToBig(randomBytes(32))), { cls: 'btn-primary', icon: 'zap' }),
+    h('div.row', btn('Generate 32 random bytes', () => setKey(bytesToBig(randomBytes(32))), { cls: 'btn-primary' }),
       btn('Use key = 1', () => setKey(1n), { cls: 'btn-ghost' })));
 
   const panes = { coins: coinPane, dice: dicePane, random: randPane };
@@ -108,7 +107,7 @@ export default function privkeyGen(el) {
   const binOut = h('div.pk-bin', '—');
   const rangeEl = h('div');
   const wifC = out('—'), wifU = out('—');
-  const result = h('div.stack', { style: { marginTop: '18px', opacity: 0.45, transition: 'opacity .4s' } },
+  const result = h('div.stack', { style: { marginTop: '18px', opacity: 0.45, transition: 'opacity .2s' } },
     h('div.field', h('label', 'Hex (64 characters = 32 bytes)'), hexOut),
     h('div.field', h('label', 'Decimal'), decOut),
     h('div.field', h('label', 'Binary'), binOut),
@@ -139,6 +138,6 @@ export default function privkeyGen(el) {
     h('div', h('b', '≈ 10⁵⁷ years'), 'to try them all at 10¹² keys/second'));
 
   body.append(h('div.row', { style: { marginBottom: '14px' } }, modes), paneBox, result, h('div', { style: { marginTop: '16px' } }, h('div.label', { style: { marginBottom: '6px' } }, 'How big is 256 bits?'), scale));
-  setFoot(icon('alert', 16), h('span', 'Never use a key made on a website for real money. This page is for learning.'));
+  setFoot(h('span', 'Never use a key made on a website for real money. This page is for learning.'));
   return stopTimers;
 }

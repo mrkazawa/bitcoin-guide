@@ -6,28 +6,28 @@ css('target-lab', `
 .tl-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 640px) { .tl-row { grid-template-columns: 1fr; } }
 .tl-bits { display: flex; gap: 6px; align-items: stretch; }
-.tl-bits .input { font: 600 18px var(--mono); letter-spacing: .06em; }
+.tl-bits .input { font: 600 18px var(--mono); }
 .tl-split { display: flex; gap: 4px; margin-top: 6px; font: 12.5px var(--mono); }
-.tl-split span { padding: 3px 7px; border-radius: 6px; }
+.tl-split span { padding: 3px 7px; border-radius: var(--r); }
 .tl-split .e { background: color-mix(in srgb, var(--violet) 18%, transparent); color: var(--violet); }
 .tl-split .m { background: color-mix(in srgb, var(--info) 18%, transparent); color: var(--info); }
-.tl-target { font: 13.5px/1.6 var(--mono); word-break: break-all; padding: 10px 12px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--border); }
+.tl-target { font: 13.5px/1.6 var(--mono); word-break: break-all; padding: 10px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); }
 .tl-target .z { color: var(--muted); opacity: .55; }
-.tl-target .m { color: var(--info); font-weight: 700; }
+.tl-target .m { color: var(--info); font-weight: 600; }
 .tl-target .r { color: var(--text-2); }
 .tl-scale { position: relative; height: 46px; margin: 16px 0 4px; }
-.tl-scale .track { position: absolute; left: 0; right: 0; top: 14px; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--good), var(--amber) 55%, var(--bad)); opacity: .25; }
-.tl-scale .fill { position: absolute; left: 0; top: 14px; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--chapter), var(--accent-2)); transition: width .6s var(--ease); }
+.tl-scale .track { position: absolute; left: 0; right: 0; top: 14px; height: 12px; border-radius: var(--r); background: var(--surface-3); }
+.tl-scale .fill { position: absolute; left: 0; top: 14px; height: 12px; border-radius: var(--r); background: var(--accent-fill); transition: width .25s var(--ease); }
 .tl-scale .tick { position: absolute; top: 30px; font: 11px var(--mono); color: var(--muted); transform: translateX(-50%); }
-.tl-scale .knob { position: absolute; top: 6px; width: 4px; height: 28px; border-radius: 3px; background: var(--text); transform: translateX(-50%); transition: left .6s var(--ease); }
+.tl-scale .knob { position: absolute; top: 6px; width: 4px; height: 28px; border-radius: var(--r); background: var(--text); transform: translateX(-50%); transition: left .25s var(--ease); }
 .tl-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
 @media (max-width: 640px) { .tl-cards { grid-template-columns: 1fr; } }
-.tl-card { padding: 12px 14px; border-radius: 12px; background: var(--bg-2); border: 1px solid var(--border); }
-.tl-card .k { font-size: 11.5px; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
-.tl-card .v { font: 700 1.25rem/1.3 var(--font); color: var(--text); margin-top: 4px; word-break: break-word; }
+.tl-card { padding: 12px 14px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); }
+.tl-card .k { font-size: 13px; font-weight: 500; color: var(--muted); }
+.tl-card .v { font: 600 1.25rem/1.3 var(--sans); color: var(--text); margin-top: 4px; word-break: break-word; }
 .tl-card .s { font-size: 12.5px; color: var(--muted); }
-.tl-time { margin-top: 14px; padding: 14px; border-radius: 12px; border: 1px dashed var(--border-2); }
-.tl-time .big { font: 800 1.6rem/1.2 var(--font); color: var(--chapter); margin-top: 8px; letter-spacing: -.02em; }
+.tl-time { margin-top: 14px; padding: 14px; border-radius: var(--r-lg); border: 1px dashed var(--border-2); }
+.tl-time .big { font: 600 1.6rem/1.2 var(--sans); color: var(--accent); margin-top: 8px; }
 `);
 
 const TWO256 = 1n << 256n;
@@ -62,7 +62,7 @@ function fmtDur(sec) {
 }
 
 export default function targetLab(el) {
-  const { body, setFoot } = frame(el, { title: 'Bits → target → difficulty', sub: 'Type 8 hex digits or pick a preset', icon: 'target', tag: 'Calculator' });
+  const { body, setFoot } = frame(el, { title: 'Bits → target → difficulty', sub: 'Type 8 hex digits or pick a preset.', tag: 'Calculator' });
   let machine = 'asic';
   const inp = h('input.input', { value: '1d00ffff', maxlength: 8, spellcheck: false, 'aria-label': 'Bits (hex)' });
   const split = h('div.tl-split');

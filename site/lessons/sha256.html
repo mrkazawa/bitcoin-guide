@@ -28,6 +28,25 @@
   <li><strong>Compression.</strong> 64 rounds. Each round computes two temporary values, T1 and T2, and only registers <code>a</code> and <code>e</code> get new values. The rest shift down one place.</li>
   <li><strong>Final addition.</strong> Add the result to the starting values. For a long message, this becomes the start for the next block.</li>
 </ol>
+
+<figure class="fig"><svg viewBox="0 0 460 122" role="img" aria-label="The padded block for abc: bytes 61 62 63, then 80, then zeros, then the length 24 as a 64-bit number">
+<text x="230" y="20" text-anchor="middle" class="t2 sm">512 bits = 64 bytes = one block</text>
+<path d="M10 34V28H450V34" class="ln"/>
+<rect x="10" y="40" width="90" height="36" rx="3" class="bx acs"/>
+<text x="55" y="63" text-anchor="middle" class="mono sm">61 62 63</text>
+<rect x="100" y="40" width="44" height="36" rx="3" class="bx"/>
+<text x="122" y="63" text-anchor="middle" class="mono sm">80</text>
+<rect x="144" y="40" width="176" height="36" rx="3" class="bx"/>
+<text x="232" y="63" text-anchor="middle" class="mono sm mut">00 00 … 00</text>
+<rect x="320" y="40" width="130" height="36" rx="3" class="bx"/>
+<text x="385" y="63" text-anchor="middle" class="mono sm">00 … 00 18</text>
+<text x="55" y="98" text-anchor="middle" class="sm">message</text>
+<text x="55" y="114" text-anchor="middle" class="mut sm">24 bits</text>
+<text x="210" y="98" text-anchor="middle" class="sm">a 1 bit, then 423 zeros</text>
+<text x="210" y="114" text-anchor="middle" class="mut sm">80 = 1000 0000</text>
+<text x="385" y="98" text-anchor="middle" class="sm">length = 24</text>
+<text x="385" y="114" text-anchor="middle" class="mut sm">64 bits</text>
+</svg><figcaption>Padded “abc”: 24 message bits, a 1 bit, 423 zeros and the length as a 64-bit number fill exactly 512 bits.</figcaption></figure>
 <p>Try a message longer than 55 characters: it no longer fits in one block, and a block selector appears.</p>
 
 <h2>Why it’s one-way</h2>

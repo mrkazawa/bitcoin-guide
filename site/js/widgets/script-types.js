@@ -11,11 +11,11 @@ css('script-types', `
 .st-tabs { overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; }
 .st-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
 @media (max-width: 640px) { .st-grid { grid-template-columns: 1fr; } }
-.st-cell { padding: 10px 12px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--border); font-size: 13.5px; color: var(--text-2); }
-.st-cell small { display: block; font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin-bottom: 3px; }
+.st-cell { padding: 10px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); font-size: 13.5px; color: var(--text-2); }
+.st-cell small { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 3px; }
 .st-cell b { color: var(--text); }
 .st-hex .hex { font-size: 14px; }
-.st-blurb { font-size: 14px; color: var(--text-2); margin: 0 0 12px; animation: rise .35s var(--ease) both; }
+.st-blurb { font-size: 14px; color: var(--text-2); margin: 0 0 12px; animation: rise .2s var(--ease) both; }
 .st-asm { margin-top: 10px; }
 `);
 
@@ -44,7 +44,7 @@ function fieldsFor(spk) {
 }
 
 export default function scriptTypes(el, opts = {}) {
-  const { body } = frame(el, { title: 'Locking script types', sub: 'Same owner, eight ways to lock a coin', icon: 'lock' });
+  const { body } = frame(el, { title: 'Locking script types', sub: 'Pick a type to compare its bytes.' });
   let cur = TYPES[opts.type] ? opts.type : 'P2PKH';
   const view = h('div');
   body.append(h('div.st-tabs', seg(Object.keys(TYPES).map((k) => [k, k]), cur, (v) => { cur = v; draw(); })), view);

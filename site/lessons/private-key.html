@@ -19,6 +19,17 @@
 
 <h2>Writing it down: WIF</h2>
 <p>Raw hex is easy to mistype. <g-t>WIF</g-t> (Wallet Import Format) adds a version byte <code>80</code>, an optional <code>01</code> flag meaning “use the compressed public key”, and a checksum, then writes it in <g-t>Base58</g-t>.</p>
+<figure class="fig"><svg viewBox="0 0 480 160" role="img" aria-label="Compressed WIF of key 1: version byte 80, the 32-byte key, flag 01, checksum 4671fc3f; 38 bytes written in Base58 as KwDiBf89QgGbjEhKnhXJuH7LrciVrZi3qYjgd9M7rFU73sVHnoWn">
+<rect class="bx2" x="0" y="10" width="56" height="40" rx="3"/><text class="mono" x="28" y="35" text-anchor="middle">80</text>
+<rect class="bx" x="62" y="10" width="250" height="40" rx="3"/><text class="mono" x="187" y="35" text-anchor="middle">00 00 00 … 00 01</text>
+<rect class="acs ac" x="318" y="10" width="56" height="40" rx="3" stroke-width="1.4"/><text class="mono" x="346" y="35" text-anchor="middle">01</text>
+<rect class="bx2" x="380" y="10" width="100" height="40" rx="3"/><text class="mono" x="430" y="35" text-anchor="middle">4671fc3f</text>
+<g class="sm" text-anchor="middle"><text class="t2 sm" x="28" y="70">version</text><text class="t2 sm" x="187" y="70">private key</text><text class="t2 sm" x="346" y="70">flag</text><text class="t2 sm" x="430" y="70">checksum</text>
+<text class="mut sm" x="28" y="88">1 B</text><text class="mut sm" x="187" y="88">32 B</text><text class="mut sm" x="346" y="88">1 B</text><text class="mut sm" x="430" y="88">4 B</text></g>
+<path class="ln" d="M0 100V108H480V100"/>
+<text class="t2 sm" x="240" y="130" text-anchor="middle">38 bytes, written in Base58:</text>
+<text class="mono sm" x="240" y="152" text-anchor="middle">KwDiBf89QgGbjEhKnhXJuH7LrciVrZi3qYjgd9M7rFU73sVHnoWn</text>
+</svg><figcaption>Key 1 as a compressed WIF: the <code>01</code> flag is what makes it start with K or L instead of 5.</figcaption></figure>
 <table>
   <thead><tr><th>Starts with</th><th>Meaning</th></tr></thead>
   <tbody>

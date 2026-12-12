@@ -1,6 +1,6 @@
 # Bitcoin, Byte by Byte: interactive Bitcoin lessons as a Docker image,
 # like docker/getting-started.
-#   docker run -d -p 8080:80 --name bitcoin yoktian/uco-bitcoin
+#   docker run -d -p 8080:80 --name bitcoin yoktian/bitcoin-guide
 #   then open http://localhost:8080
 
 # ---- Stage 1: test the crypto library (build fails if a test fails) ----
@@ -12,8 +12,8 @@ RUN for t in tests/*.test.mjs; do node "$t" || exit 1; done
 
 # ---- Stage 2: static files served by nginx ----
 FROM nginx:1.31.10-alpine
-LABEL org.opencontainers.image.title="uco-bitcoin" \
-      org.opencontainers.image.description="Bitcoin, Byte by Byte - interactive Bitcoin lessons, Universitas Ciputra"
+LABEL org.opencontainers.image.title="bitcoin-guide" \
+      org.opencontainers.image.description="Bitcoin, Byte by Byte - interactive Bitcoin lessons"
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=test /w/site /usr/share/nginx/html
 EXPOSE 80

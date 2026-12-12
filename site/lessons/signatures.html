@@ -8,6 +8,35 @@
 </ul>
 <p>The private key never leaves your wallet. Nodes check the signature with your <g-t>public key</g-t>.</p>
 
+<figure class="fig"><svg viewBox="0 0 460 214" role="img" aria-label="Signing uses the private key and the message to make a signature; verifying uses the public key, the message and the signature to answer valid or invalid">
+<defs><marker id="ah-sig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<text x="10" y="18" text-anchor="start" class="mut sm">in your wallet</text>
+<rect x="10" y="28" width="120" height="30" rx="3" class="bx"/>
+<text x="70" y="48" text-anchor="middle" class="sm">private key d</text>
+<rect x="10" y="66" width="120" height="30" rx="3" class="bx"/>
+<text x="70" y="86" text-anchor="middle" class="sm">message</text>
+<rect x="180" y="40" width="80" height="44" rx="3" class="bx2"/>
+<text x="220" y="67" text-anchor="middle" class="b">sign</text>
+<path d="M130 43L177 55" class="ln" marker-end="url(#ah-sig)"/>
+<path d="M130 81L177 69" class="ln" marker-end="url(#ah-sig)"/>
+<path d="M260 62H307" class="ln" marker-end="url(#ah-sig)"/>
+<rect x="310" y="45" width="140" height="34" rx="3" class="bx acs"/>
+<text x="380" y="67" text-anchor="middle" class="sm">signature (r, s)</text>
+<text x="10" y="128" text-anchor="start" class="mut sm">at any node</text>
+<rect x="10" y="138" width="120" height="30" rx="3" class="bx"/>
+<text x="70" y="158" text-anchor="middle" class="sm">public key Q</text>
+<rect x="10" y="176" width="120" height="30" rx="3" class="bx"/>
+<text x="70" y="196" text-anchor="middle" class="sm">message</text>
+<rect x="180" y="150" width="80" height="44" rx="3" class="bx2"/>
+<text x="220" y="177" text-anchor="middle" class="b">verify</text>
+<path d="M130 153L177 165" class="ln" marker-end="url(#ah-sig)"/>
+<path d="M130 191L177 179" class="ln" marker-end="url(#ah-sig)"/>
+<path d="M260 172H307" class="ln" marker-end="url(#ah-sig)"/>
+<path d="M380 79V118H220V147" class="ln" marker-end="url(#ah-sig)"/>
+<rect x="310" y="155" width="140" height="34" rx="3" class="bx"/>
+<text x="380" y="177" text-anchor="middle" class="sm"><tspan class="good b">valid</tspan> or <tspan class="bad b">invalid</tspan></text>
+</svg><figcaption>The private key is used only to sign; checking needs just the public key, the message and the signature.</figcaption></figure>
+
 <h2>ECDSA in three moves</h2>
 <p>Bitcoin’s original scheme is <g-t>ECDSA</g-t>, built on the curve from <a data-l="elliptic-curves"></a>. Here <strong>d</strong> is the private key, <strong>Q = d·G</strong> the public key, <strong>n</strong> the number of curve points.</p>
 <ol class="steps">

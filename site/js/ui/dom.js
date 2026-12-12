@@ -111,13 +111,13 @@ export function icon(name, size) {
 export const iconHTML = (name) => icon(name).outerHTML;
 
 /* ---------- widget frame ---------- */
-export function frame(el, { title, sub, icon: ic = 'spark', tag, actions = [] } = {}) {
+export function frame(el, { title, sub, tag, actions = [] } = {}) {
   el.classList.add('w');
   const body = h('div.w-body');
   const foot = h('div.w-foot');
   foot.hidden = true;
   el.replaceChildren(
-    h('div.w-head', h('div.w-icon', icon(ic)), h('div', h('div.w-title', title), sub && h('div.w-sub', sub)),
+    h('div.w-head', h('div.w-title', title), sub && h('div.w-sub', sub),
       h('div.w-actions', tag && h('span.w-tag', tag), ...actions)),
     body, foot,
   );
@@ -232,34 +232,6 @@ export const store = {
   get() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } },
   set(patch) { const v = { ...store.get(), ...patch }; localStorage.setItem(KEY, JSON.stringify(v)); return v; },
 };
-
-/* ---------- confetti ---------- */
-export function confetti(x = innerWidth / 2, y = innerHeight / 3) {
-  if (reducedMotion()) return;
-  const c = h('canvas.confetti');
-  c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio;
-  document.body.append(c);
-  const ctx = c.getContext('2d');
-  ctx.scale(devicePixelRatio, devicePixelRatio);
-  const colors = ['#f7931a', '#ffd27a', '#34d399', '#38bdf8', '#a78bfa', '#f472b6'];
-  const parts = Array.from({ length: 140 }, () => ({
-    x, y, vx: (Math.random() - 0.5) * 14, vy: Math.random() * -13 - 3, r: Math.random() * 6 + 3,
-    c: colors[(Math.random() * colors.length) | 0], a: Math.random() * Math.PI, va: (Math.random() - 0.5) * 0.3, coin: Math.random() < 0.25,
-  }));
-  const t0 = performance.now();
-  const tick = (t) => {
-    ctx.clearRect(0, 0, innerWidth, innerHeight);
-    for (const p of parts) {
-      p.vy += 0.38; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.a += p.va;
-      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c;
-      if (p.coin) { ctx.beginPath(); ctx.ellipse(0, 0, p.r, p.r * Math.abs(Math.cos(p.a * 2)), 0, 0, Math.PI * 2); ctx.fill(); }
-      else ctx.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2);
-      ctx.restore();
-    }
-    if (t - t0 < 2600) requestAnimationFrame(tick); else c.remove();
-  };
-  requestAnimationFrame(tick);
-}
 
 // Parse JSON options from data-opts or a child <script type="application/json">
 export function readOpts(el) {

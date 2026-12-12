@@ -14,6 +14,16 @@
 
 <h2>Compressed vs uncompressed</h2>
 <p>The curve is symmetric: for each <code>x</code> there are exactly two points, one with an even <code>y</code> and one with an odd <code>y</code>. So you don’t need to store all of <code>y</code>, just which one it is.</p>
+<figure class="fig"><svg viewBox="0 0 440 240" role="img" aria-label="The curve y squared equals x cubed plus 7, symmetric about the x-axis: the points (x, y) and (x, p minus y) share the same x; one y is even (prefix 02), the other odd (03)">
+<path class="ln" d="M0 120H296M120 12V228" stroke-width="1"/>
+<path class="ln" d="M276.0 219.1L253.9 205.1L232.8 193.9L212.5 185.3L193.3 179.4L174.9 175.7L157.5 173.8L141.1 173.1L125.6 172.9L111.0 172.9L97.4 172.7L84.7 172.1L72.9 171.1L62.1 169.4L52.2 167.2L43.3 164.3L35.3 160.9L28.3 157.0L22.1 152.6L17.0 147.8L12.7 142.7L9.5 137.3L7.1 131.6L5.7 125.9L5.2 120.0L5.7 114.1L7.1 108.4L9.5 102.7L12.7 97.3L17.0 92.2L22.1 87.4L28.3 83.0L35.3 79.1L43.3 75.7L52.2 72.8L62.1 70.6L72.9 68.9L84.7 67.9L97.4 67.3L111.0 67.1L125.6 67.1L141.1 66.9L157.5 66.2L174.9 64.3L193.3 60.6L212.5 54.7L232.8 46.1L253.9 34.9L276.0 20.9"/>
+<path class="ln dash" d="M192 26V214"/>
+<text class="mut sm" x="192" y="16" text-anchor="middle">same x</text>
+<circle class="acf" cx="192" cy="60.9" r="4.5"/><circle class="acf" cx="192" cy="179.1" r="4.5"/>
+<text class="mono sm" x="184" y="46" text-anchor="end">(x, y)</text>
+<text class="mono sm" x="184" y="200" text-anchor="end">(x, p − y)</text>
+<text class="t2" x="312" y="96">p is odd, so</text><text class="t2" x="312" y="116">of y and p − y,</text><text class="t2" x="312" y="136">one is even (<tspan class="mono">02</tspan>)</text><text class="t2" x="312" y="156">and one odd (<tspan class="mono">03</tspan>).</text>
+</svg><figcaption>Bitcoin’s curve drawn over ordinary numbers: each x has two mirror points, so x plus one parity bit pins down the point.</figcaption></figure>
 <table>
   <thead><tr><th>Format</th><th>Bytes</th><th>Layout</th></tr></thead>
   <tbody>

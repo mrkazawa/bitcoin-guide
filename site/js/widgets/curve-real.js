@@ -3,26 +3,26 @@
 import { h, s, frame, css, seg, btn, reducedMotion } from '../ui/dom.js';
 
 css('curve-real', `
-.cr-svg { width: 100%; height: auto; touch-action: none; user-select: none; background: var(--bg-2); border-radius: 12px; border: 1px solid var(--border); }
+.cr-svg { width: 100%; height: auto; touch-action: none; user-select: none; background: var(--bg-2); border-radius: var(--r-lg); border: 1px solid var(--border); }
 .cr-grid line { stroke: var(--border); stroke-width: 1; }
 .cr-axis { stroke: var(--border-2); stroke-width: 1.5; }
-.cr-curve { fill: none; stroke: var(--chapter); stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--chapter) 45%, transparent)); }
-.cr-line { stroke: var(--text-2); stroke-width: 2; }
-.cr-vert { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 5; }
-.cr-pt { stroke: var(--surface); stroke-width: 3; transition: r .2s var(--spring); }
+.cr-curve { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; }
+.cr-line { stroke: var(--text-2); stroke-width: 1.5; }
+.cr-vert { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.cr-pt { stroke: var(--surface); stroke-width: 3; transition: r .15s var(--ease); }
 .cr-pt.drag { cursor: grab; }
 .cr-pt.drag:hover { r: 11; }
-.cr-p { fill: var(--info); } .cr-q { fill: var(--good); } .cr-r { fill: var(--muted); } .cr-s { fill: var(--accent); }
-.cr-lbl { font: 700 14px var(--font); paint-order: stroke; stroke: var(--bg-2); stroke-width: 4px; }
+.cr-p { fill: var(--info); } .cr-q { fill: var(--good); } .cr-r { fill: var(--muted); } .cr-s { fill: var(--accent-fill); }
+.cr-lbl { font: 600 14px var(--sans); paint-order: stroke; stroke: var(--bg-2); stroke-width: 4px; }
 .cr-lbl.p { fill: var(--info); } .cr-lbl.q { fill: var(--good); } .cr-lbl.r { fill: var(--muted); } .cr-lbl.s { fill: var(--accent); }
 .cr-hide { opacity: 0; }
-.cr-fade { transition: opacity .35s var(--ease); }
+.cr-fade { transition: opacity .2s var(--ease); }
 .cr-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
 @media (max-width: 600px) { .cr-steps { grid-template-columns: 1fr; } }
-.cr-step { padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); font-size: 13px; color: var(--muted); transition: all .3s; }
-.cr-step b { display: block; color: var(--text-2); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }
-.cr-step.on { border-color: var(--chapter); color: var(--text); background: color-mix(in srgb, var(--chapter) 10%, var(--surface-2)); }
-.cr-step.on b { color: var(--chapter); }
+.cr-step { padding: 9px 12px; border-radius: var(--r); border: 1px solid var(--border); background: var(--surface-2); font-size: 13px; color: var(--muted); transition: border-color .2s var(--ease), color .2s var(--ease); }
+.cr-step b { display: block; color: var(--text-2); font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.cr-step.on { border-color: var(--accent-fill); color: var(--text); }
+.cr-step.on b { color: var(--accent); }
 .cr-read { font: 12.5px/1.6 var(--mono); color: var(--muted); margin-top: 10px; }
 .cr-read b { color: var(--text); font-weight: 600; }
 `);
@@ -37,7 +37,7 @@ const iy = (py) => Y0 + ((H - py) / H) * (Y1 - Y0);
 const yOf = (x) => Math.sqrt(Math.max(0, x * x * x + 7));
 
 export default function curveReal(el, opts) {
-  const { body, setFoot } = frame(el, { title: 'Adding points on y² = x³ + 7', sub: 'Drag P and Q along the curve', icon: 'curve', tag: 'Real numbers' });
+  const { body, setFoot } = frame(el, { title: 'Point addition', sub: 'Drag P and Q along the curve', tag: 'Real numbers' });
   let mode = opts.mode || 'add';
   const P = { x: -1.2, s: 1 }, Q = { x: 1.6, s: -1 };
 
@@ -75,7 +75,7 @@ export default function curveReal(el, opts) {
   const read = h('div.cr-read');
   const modeSeg = seg([['add', 'P + Q'], ['double', 'P + P (double)']], mode, (v) => { mode = v; update(); animate(); });
   body.append(h('div.row', { style: { marginBottom: '12px' } }, modeSeg), svg, h('div.cr-steps', stepEls), read);
-  setFoot(btn('Replay animation', () => animate(), { cls: 'btn-primary btn-sm', icon: 'play' }), h('span.grow'), h('span', 'Bitcoin uses the same rules, but with whole numbers mod a huge prime.'));
+  setFoot(btn('Replay animation', () => animate(), { cls: 'btn-primary btn-sm' }), h('span.grow'), h('span', 'Bitcoin uses the same rules, but with whole numbers mod a huge prime.'));
 
   const pos = (pt) => ({ x: pt.x, y: pt.s * yOf(pt.x) });
   let geo = null;
@@ -137,7 +137,7 @@ export default function curveReal(el, opts) {
     at(100, () => { stepEls[0].classList.add('on'); show([line], true); drawLine(line); });
     at(1000, () => { stepEls[1].classList.add('on'); show([rPt, rL], true); });
     at(1800, () => { stepEls[2].classList.add('on'); show([vert], true); drawLine(vert); });
-    at(2500, () => { show([sPt, sL], true); sPt.animate([{ r: 2 }, { r: 14 }, { r: 9 }], { duration: 500, easing: 'cubic-bezier(.34,1.56,.64,1)' }); });
+    at(2500, () => { show([sPt, sL], true); sPt.animate([{ r: 2 }, { r: 9 }], { duration: 220, easing: 'ease-out' }); });
   };
   const drawLine = (ln) => {
     const len = Math.hypot(ln.x2.baseVal.value - ln.x1.baseVal.value, ln.y2.baseVal.value - ln.y1.baseVal.value);

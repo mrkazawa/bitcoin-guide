@@ -10,47 +10,46 @@ import { segwitEncode } from '../lib/encoding.js';
 css('schnorr-lab', `
 .sl-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 640px) { .sl-keys { grid-template-columns: 1fr; } }
-.sl-x { font: 12.5px/1.55 var(--mono); word-break: break-all; padding: 8px 11px; border-radius: 9px; background: var(--bg-2); border: 1px solid var(--border); color: var(--text); }
+.sl-x { font: 12.5px/1.55 var(--mono); word-break: break-all; padding: 8px 11px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); color: var(--text); }
 .sl-x .pre { color: var(--bad); text-decoration: line-through; opacity: .7; }
 .sl-steps { display: grid; gap: 10px; margin-top: 14px; }
-.sl-step { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; animation: rise .45s var(--ease) both; }
-.sl-step .n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--mono); background: color-mix(in srgb, var(--chapter) 16%, transparent); color: var(--chapter); }
+.sl-step { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; animation: rise .2s var(--ease) both; }
+.sl-step .n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 600 12px var(--mono); background: var(--surface-2); border: 1px solid var(--border-2); color: var(--text-2); }
 .sl-step .d { font-size: 14px; color: var(--text-2); }
 .sl-step .d code { font-size: 12.5px; }
 .sl-step .d .out { margin-top: 5px; }
-.sl-sig { font: 12.5px/1.6 var(--mono); word-break: break-all; padding: 10px 12px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--border); }
+.sl-sig { font: 12.5px/1.6 var(--mono); word-break: break-all; padding: 10px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); }
 .sl-sig .r { color: var(--f-input); } .sl-sig .s { color: var(--f-output); }
 .sl-size { display: grid; gap: 8px; margin-top: 14px; }
 .sl-size .bar { display: grid; grid-template-columns: 120px minmax(0,1fr) 70px; gap: 10px; align-items: center; font-size: 13px; color: var(--text-2); }
-.sl-size .bar div { height: 16px; border-radius: 6px; background: var(--bg-2); border: 1px solid var(--border); overflow: hidden; }
-.sl-size .bar i { display: block; height: 100%; width: 0; transition: width .9s var(--ease); }
+.sl-size .bar div { height: 16px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); overflow: hidden; }
+.sl-size .bar i { display: block; height: 100%; width: 0; transition: width .25s var(--ease); }
 .sl-size .bar b { font-family: var(--mono); text-align: right; color: var(--text); }
 .sl-agg { display: grid; grid-template-columns: 1fr 60px 1fr; gap: 10px; align-items: stretch; }
 @media (max-width: 640px) { .sl-agg { grid-template-columns: 1fr; } .sl-agg .plus { transform: rotate(90deg); } }
-.sl-party { padding: 12px; border-radius: 12px; background: var(--bg-2); border: 1px solid var(--border); display: grid; gap: 6px; font-size: 13px; color: var(--muted); animation: rise .5s var(--ease) both; }
+.sl-party { padding: 12px; border-radius: var(--r-lg); background: var(--bg-2); border: 1px solid var(--border); display: grid; gap: 6px; font-size: 13px; color: var(--muted); animation: rise .2s var(--ease) both; }
 .sl-party b { color: var(--text); font-size: 14px; }
 .sl-party .v { font: 12px var(--mono); color: var(--text-2); word-break: break-all; }
-.sl-agg .plus { display: grid; place-items: center; font: 800 28px var(--font); color: var(--chapter); }
-.sl-merge { margin: 14px auto 0; padding: 14px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--chapter) 40%, var(--border)); background: color-mix(in srgb, var(--chapter) 8%, var(--surface)); display: grid; gap: 8px; animation: pop .6s var(--spring) .5s both; }
-.sl-merge .t { font-weight: 700; color: var(--text); }
+.sl-agg .plus { display: grid; place-items: center; font: 500 24px var(--sans); color: var(--muted); }
+.sl-merge { margin: 14px auto 0; padding: 14px; border-radius: var(--r-lg); border: 1px solid var(--accent-fill); background: var(--surface); display: grid; gap: 8px; animation: rise .2s var(--ease) .3s both; }
+.sl-merge .t { font-weight: 600; color: var(--text); }
 .mt-svg { width: 100%; height: auto; }
-.mt-edge { stroke: var(--border-2); stroke-width: 2; fill: none; transition: stroke .4s; }
-.mt-edge.on { stroke: var(--chapter); stroke-dasharray: 6 6; animation: mtdash 1s linear infinite; }
-@keyframes mtdash { to { stroke-dashoffset: -24; } }
-.mt-node rect { fill: var(--surface-2); stroke: var(--border-2); stroke-width: 1.5; transition: all .45s var(--ease); }
-.mt-node text { font-family: var(--font); text-anchor: middle; transition: opacity .4s, filter .4s; }
-.mt-node .t1 { font-size: 13px; font-weight: 700; fill: var(--text); }
+.mt-edge { stroke: var(--border-2); stroke-width: 2; fill: none; transition: stroke .2s var(--ease); }
+.mt-edge.on { stroke: var(--accent-fill); stroke-width: 2.5; }
+.mt-node rect { fill: var(--surface-2); stroke: var(--border-2); stroke-width: 1.5; transition: fill .2s var(--ease), stroke .2s var(--ease); }
+.mt-node text { font-family: var(--sans); text-anchor: middle; transition: opacity .2s var(--ease); }
+.mt-node .t1 { font-size: 13px; font-weight: 600; fill: var(--text); }
 .mt-node .t2 { font-size: 11px; fill: var(--muted); font-family: var(--mono); }
 .mt-node.hidden rect { stroke-dasharray: 5 4; fill: var(--bg-2); }
-.mt-node.hidden text { filter: blur(4px); opacity: .45; }
+.mt-node.hidden text { opacity: .25; }
 .mt-node.hash rect { stroke-dasharray: 3 3; stroke: var(--muted); }
 .mt-node.hash .t1 { fill: var(--muted); }
-.mt-node.shown rect { stroke: var(--chapter); }
-.mt-node.used rect { stroke: var(--accent); stroke-width: 2.5; fill: color-mix(in srgb, var(--accent) 16%, var(--surface-2)); filter: drop-shadow(0 0 8px color-mix(in srgb, var(--accent) 50%, transparent)); }
+.mt-node.shown rect { stroke: var(--text-2); }
+.mt-node.used rect { stroke: var(--accent-fill); stroke-width: 2.5; fill: var(--accent-soft); }
 .mt-info { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
 @media (max-width: 640px) { .mt-info { grid-template-columns: 1fr; } }
-.mt-info > div { padding: 12px; border-radius: 12px; background: var(--bg-2); border: 1px solid var(--border); font-size: 13.5px; color: var(--text-2); animation: rise .4s var(--ease) both; }
-.mt-info h5 { margin: 0 0 8px; font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.mt-info > div { padding: 12px; border-radius: var(--r-lg); background: var(--bg-2); border: 1px solid var(--border); font-size: 13.5px; color: var(--text-2); animation: rise .2s var(--ease) both; }
+.mt-info h5 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .mt-info ul { margin: 0; padding-left: 1.1em; }
 .mt-info li { margin: 3px 0; }
 .mt-info code { font-size: 12px; word-break: break-all; }
@@ -60,7 +59,7 @@ const randKey = () => { let d; do { d = bytesToBig(randomBytes(32)); } while (!v
 const evenY = (p) => (p.y & 1n) === 0n;
 
 export default function schnorrLab(el, opts) {
-  const { body } = frame(el, { title: 'Schnorr & Taproot lab', sub: 'BIP 340 signatures and script trees, computed live', icon: 'key' });
+  const { body } = frame(el, { title: 'Schnorr & Taproot lab', sub: 'Sign, combine two keys, or spend a tree.' });
   const pane = h('div');
   const tabs = seg([['sign', 'Sign & verify'], ['agg', 'Key aggregation'], ['tree', 'Script tree']], opts.tab || 'sign', (v) => show(v));
   body.append(h('div', { style: { marginBottom: '16px', overflowX: 'auto' } }, tabs), pane);
@@ -102,7 +101,7 @@ function signTab() {
     void P;
     // size comparison against ECDSA for the same message
     const der = derEncode(ecdsaSign(d, m));
-    sizeBox.replaceChildren(h('div.label', 'Signature size'), sizeBar('Schnorr', 64, 'var(--good)'), sizeBar('ECDSA (DER)', der.length, 'var(--accent)'));
+    sizeBox.replaceChildren(h('div.label', 'Signature size'), sizeBar('Schnorr', 64, 'var(--good)'), sizeBar('ECDSA (DER)', der.length, 'var(--accent-fill)'));
     requestAnimationFrame(() => requestAnimationFrame(() => sizeBox.querySelectorAll('i').forEach((i) => { i.style.width = i.dataset.w; })));
     verify();
   };
@@ -117,7 +116,7 @@ function signTab() {
   return h('div.stack',
     keyBox,
     h('div.field', h('label', 'Message (edit it after signing)'), msgIn),
-    h('div.row', btn('Sign', doSign, { cls: 'btn-primary', icon: 'pen' }), btn('New key', () => { d = randKey(); drawKeys(); doSign(); }, { icon: 'shuffle' })),
+    h('div.row', btn('Sign', doSign, { cls: 'btn-primary' }), btn('New key', () => { d = randKey(); drawKeys(); doSign(); })),
     verifyBox, steps, sizeBox);
 }
 const step = (n, text, val, extra) => h('div.sl-step', h('div.n', n), h('div.d', text, val && out(val), extra));
@@ -152,7 +151,7 @@ function aggTab() {
         h('div', { style: { fontSize: '13px', color: 'var(--muted)' } }, 'One 64-byte signature (R, sₐ + s_b)'), h('div.sl-sig', h('span.r', bytesToHex(Rx)), h('span.s', bigToHex(sAll))),
         status(ok, ok ? 'Valid ordinary Schnorr signature. Nobody can tell two people signed.' : 'Invalid')),
       h('div.warn', { style: { margin: '6px 0 0' } }, h('p', { html: 'This simple sum is <b>insecure</b>: a cheater can pick a key that cancels yours (a rogue-key attack). Real wallets use <b>MuSig2</b> (BIP 327), which weights every key with a hash. The idea is the same.' })),
-      h('div.row', btn('Run again with new keys', run, { icon: 'shuffle' })));
+      h('div.row', btn('Run again with new keys', run)));
   };
   run();
   return wrap;
@@ -198,7 +197,7 @@ function treeTab() {
     const w = ['A', 'B', 'C'].includes(k) ? 138 : 150;
     const t1 = s('text', { class: 't1', x, y: y - 3 }, info[k][0]);
     const t2 = s('text', { class: 't2', x, y: y + 13 }, info[k][1]);
-    const g = s('g', { class: 'mt-node hidden' }, s('rect', { x: x - w / 2, y: y - 23, width: w, height: 46, rx: 11 }), t1, t2);
+    const g = s('g', { class: 'mt-node hidden' }, s('rect', { x: x - w / 2, y: y - 23, width: w, height: 46, rx: 3 }), t1, t2);
     nEls[k] = { g, t2 };
     svg.append(g);
   }

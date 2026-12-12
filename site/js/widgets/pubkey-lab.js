@@ -5,34 +5,34 @@ import { N, G, mul, add, pointToBytes } from '../lib/secp256k1.js';
 
 css('pubkey-lab', `
 .pb-steps { display: flex; flex-wrap: wrap; gap: 2px; min-height: 18px; }
-.pb-steps i { width: 6px; height: 14px; border-radius: 2px; background: var(--surface-3); transition: background .2s; }
+.pb-steps i { width: 6px; height: 14px; border-radius: 2px; background: var(--surface-3); transition: background-color .2s var(--ease); }
 .pb-steps i.d.on { background: var(--violet); }
-.pb-steps i.a.on { background: var(--accent); }
+.pb-steps i.a.on { background: var(--accent-fill); }
 .pb-legend { font-size: 12.5px; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; }
 .pb-legend b { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
-.pb-key { font: 13px/1.7 var(--mono); word-break: break-all; padding: 10px 12px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--border); }
-.pb-key span { border-radius: 4px; padding: 1px 2px; transition: background .3s, color .3s; }
-.pb-key .pre { background: color-mix(in srgb, var(--violet) 22%, transparent); color: var(--violet); font-weight: 700; }
+.pb-key { font: 13px/1.7 var(--mono); word-break: break-all; padding: 10px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); }
+.pb-key span { border-radius: 2px; padding: 1px 2px; transition: background-color .2s var(--ease), color .2s var(--ease); }
+.pb-key .pre { background: color-mix(in srgb, var(--violet) 22%, transparent); color: var(--violet); font-weight: 600; }
 .pb-key .x { color: var(--info); }
 .pb-key .y { color: var(--good); }
 .pb-key .y.gone { text-decoration: line-through; opacity: .35; }
-.pb-key .last { background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.pb-key .last { background: var(--accent-fill); color: var(--accent-ink); font-weight: 600; }
 .pb-par { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text-2); flex-wrap: wrap; }
 .pb-par .chip { font-family: var(--mono); }
 .pb-rev { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 @media (max-width: 640px) { .pb-rev { grid-template-columns: 1fr; } }
-.pb-rev div { padding: 10px 12px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--border); font-size: 13px; color: var(--muted); }
-.pb-rev b { display: block; font: 700 16px/1.3 var(--mono); color: var(--text); }
+.pb-rev div { padding: 10px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+.pb-rev b { display: block; font: 600 16px/1.3 var(--mono); color: var(--text); }
 `);
 
 export default function pubkeyLab(el) {
-  const { body } = frame(el, { title: 'Private key → public key', sub: 'Public key = private key × G on secp256k1', icon: 'key' });
+  const { body } = frame(el, { title: 'Private key → public key', sub: 'Change the private key to see the public key.' });
   let d = 1n, P = G, fmtMode = 'compressed';
 
   const inp = h('input.input.mono', { value: '1', 'aria-label': 'Private key', spellcheck: false });
   const err = h('div.w-error');
   const steps = h('div.pb-steps');
-  const stepNote = h('div.pb-legend', h('span', h('b', { style: { background: 'var(--violet)' } }), 'double'), h('span', h('b', { style: { background: 'var(--accent)' } }), 'add G'), h('span.grow'));
+  const stepNote = h('div.pb-legend', h('span', h('b', { style: { background: 'var(--violet)' } }), 'double'), h('span', h('b', { style: { background: 'var(--accent-fill)' } }), 'add G'), h('span.grow'));
   const xOut = out('—'), yOut = out('—');
   const keyBox = h('div.pb-key');
   const parity = h('div.pb-par');
@@ -77,7 +77,7 @@ export default function pubkeyLab(el) {
     sizeChip.textContent = comp ? '33 bytes' : '65 bytes';
     parity.replaceChildren(
       h('span', 'Last hex digit of y:'), h('span.chip', y.slice(-1)),
-      icon('right', 16), h(`span.chip.${even ? 'good' : 'accent'}`, even ? 'even → prefix 02' : 'odd → prefix 03'),
+      h('span', '→'), h(`span.chip.${even ? 'good' : 'accent'}`, even ? 'even → prefix 02' : 'odd → prefix 03'),
       h('span', { style: { color: 'var(--muted)', fontSize: '13px' } }, 'For each x there are only two possible y values (one even, one odd), so one bit is enough.'));
   };
 
@@ -112,7 +112,7 @@ export default function pubkeyLab(el) {
       h('span', found ? `Found it: the private key is ${k}. Tiny keys are guessable, so real keys are random 256-bit numbers.` : 'Gave up. For a random key this would take far longer than the age of the universe.')));
     revBtn.lastChild.textContent = 'Try to reverse it';
   };
-  const revBtn = btn('Try to reverse it', reverse, { icon: 'search' });
+  const revBtn = btn('Try to reverse it', reverse);
 
   inp.addEventListener('input', () => { clearTimeout(inp._t); inp._t = setTimeout(compute, 250); });
 
@@ -120,7 +120,7 @@ export default function pubkeyLab(el) {
     h('div.field', h('label', 'Private key (decimal or hex)'), h('div.row', h('div.grow', inp),
       btn('1', () => { inp.value = '1'; compute(); }, { cls: 'btn-sm' }),
       btn('2', () => { inp.value = '2'; compute(); }, { cls: 'btn-sm' }),
-      btn('Random', () => { inp.value = bytesToHex(randomBytes(32)); compute(); }, { cls: 'btn-sm', icon: 'shuffle' })), err),
+      btn('Random', () => { inp.value = bytesToHex(randomBytes(32)); compute(); }, { cls: 'btn-sm' })), err),
     h('div.field', { style: { marginTop: '14px' } }, h('label', 'Double-and-add: how the computer multiplies by G'), steps, stepNote),
     h('div.grid2', { style: { marginTop: '14px' } }, h('div.field', h('label', 'x coordinate'), xOut), h('div.field', h('label', 'y coordinate'), yOut)),
     h('div.row', { style: { marginTop: '18px', marginBottom: '8px' } }, h('div.label.grow', 'Public key as bytes'), sizeChip, fmtSeg),

@@ -6,6 +6,46 @@
 
 <h2>Hexadecimal: base 16</h2>
 <p>Writing bytes in binary is long. Decimal doesn’t line up with bytes. <g-t k="hex">Hexadecimal</g-t> fits perfectly: it uses 16 digits, <code>0-9</code> then <code>a-f</code>, and <strong>one hex digit = 4 bits</strong>, so <strong>two hex digits = one byte</strong>.</p>
+
+<figure class="fig"><svg viewBox="0 0 360 164" role="img" aria-label="The byte 1010 0111 split into two groups of 4 bits, written as the hex digits a and 7">
+<defs><marker id="ah-nib" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<text x="30" y="51" text-anchor="end" class="mut sm">bits</text>
+<text x="30" y="124" text-anchor="end" class="mut sm">hex</text>
+<text x="56" y="22" text-anchor="middle" class="mut sm">8</text>
+<rect x="40" y="30" width="32" height="32" rx="3" class="bx"/>
+<text x="56" y="51" text-anchor="middle" class="mono">1</text>
+<text x="92" y="22" text-anchor="middle" class="mut sm">4</text>
+<rect x="76" y="30" width="32" height="32" rx="3" class="bx"/>
+<text x="92" y="51" text-anchor="middle" class="mono">0</text>
+<text x="128" y="22" text-anchor="middle" class="mut sm">2</text>
+<rect x="112" y="30" width="32" height="32" rx="3" class="bx"/>
+<text x="128" y="51" text-anchor="middle" class="mono">1</text>
+<text x="164" y="22" text-anchor="middle" class="mut sm">1</text>
+<rect x="148" y="30" width="32" height="32" rx="3" class="bx"/>
+<text x="164" y="51" text-anchor="middle" class="mono">0</text>
+<text x="212" y="22" text-anchor="middle" class="mut sm">8</text>
+<rect x="196" y="30" width="32" height="32" rx="3" class="bx"/>
+<text x="212" y="51" text-anchor="middle" class="mono">0</text>
+<text x="248" y="22" text-anchor="middle" class="mut sm">4</text>
+<rect x="232" y="30" width="32" height="32" rx="3" class="bx"/>
+<text x="248" y="51" text-anchor="middle" class="mono">1</text>
+<text x="284" y="22" text-anchor="middle" class="mut sm">2</text>
+<rect x="268" y="30" width="32" height="32" rx="3" class="bx"/>
+<text x="284" y="51" text-anchor="middle" class="mono">1</text>
+<text x="320" y="22" text-anchor="middle" class="mut sm">1</text>
+<rect x="304" y="30" width="32" height="32" rx="3" class="bx"/>
+<text x="320" y="51" text-anchor="middle" class="mono">1</text>
+<path d="M40 70V76H180V70" class="ln"/>
+<path d="M196 70V76H336V70" class="ln"/>
+<path d="M110 76V97" class="ln" marker-end="url(#ah-nib)"/>
+<path d="M266 76V97" class="ln" marker-end="url(#ah-nib)"/>
+<rect x="85" y="100" width="50" height="36" rx="3" class="bx acs"/>
+<text x="110" y="124" text-anchor="middle" class="mono b">a</text>
+<rect x="241" y="100" width="50" height="36" rx="3" class="bx acs"/>
+<text x="266" y="124" text-anchor="middle" class="mono b">7</text>
+<text x="110" y="156" text-anchor="middle" class="mut sm">8 + 2 = 10</text>
+<text x="266" y="156" text-anchor="middle" class="mut sm">4 + 2 + 1 = 7</text>
+</svg><figcaption>Each group of 4 bits is one hex digit, so the byte 1010 0111 is written <code>a7</code> (167 in decimal).</figcaption></figure>
 <table>
   <thead><tr><th>Decimal</th><th>Binary</th><th>Hex</th></tr></thead>
   <tbody>

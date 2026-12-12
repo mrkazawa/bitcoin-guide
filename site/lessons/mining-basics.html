@@ -4,6 +4,24 @@
 <p>A <g-t>miner</g-t> takes a block it wants to publish and hashes it. A block counts only if its hash is below the network’s <g-t>target</g-t>. In our toy version, that means it starts with enough zeros.</p>
 <p>Hashes are unpredictable, so there is no shortcut. The miner changes one small field, the <g-t>nonce</g-t>, and hashes again. And again. Billions of times.</p>
 
+<figure class="fig"><svg viewBox="0 0 410 194" role="img" aria-label="Mining loop: hash the block with a nonce; if the hash is not below the target, add 1 to the nonce and repeat; if it is, publish the block">
+<defs><marker id="ah-mine" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect x="10" y="54" width="110" height="40" rx="3" class="bx"/>
+<text x="65" y="79" text-anchor="middle">block + nonce</text>
+<rect x="150" y="54" width="90" height="40" rx="3" class="bx"/>
+<text x="195" y="79" text-anchor="middle">hash it</text>
+<path d="M260 74L330 44L400 74L330 104Z" class="bx2 ac"/>
+<text x="330" y="79" text-anchor="middle">below target?</text>
+<path d="M120 74H147" class="ln" marker-end="url(#ah-mine)"/>
+<path d="M240 74H257" class="ln" marker-end="url(#ah-mine)"/>
+<path d="M330 44V22H65V51" class="ln" marker-end="url(#ah-mine)"/>
+<text x="198" y="40" text-anchor="middle" class="mut sm">no: nonce + 1</text>
+<path d="M330 104V147" class="ln" marker-end="url(#ah-mine)"/>
+<text x="338" y="130" text-anchor="start" class="mut sm">yes</text>
+<rect x="270" y="150" width="120" height="36" rx="3" class="bx goods sgood"/>
+<text x="330" y="173" text-anchor="middle">publish block</text>
+</svg><figcaption>There is no shortcut: change the nonce, hash, compare, and repeat until the hash lands below the target.</figcaption></figure>
+
 <div data-widget="miner"></div>
 
 <div class="tip"><p>Click + a few times by hand. Then press <strong>Start mining</strong>. Raise the difficulty one zero at a time: each zero makes it about 16× harder.</p></div>

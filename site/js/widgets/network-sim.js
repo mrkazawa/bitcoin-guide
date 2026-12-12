@@ -6,21 +6,22 @@ import { h, s, frame, btn, seg, css, onVisible, reducedMotion } from '../ui/dom.
 css('network-sim', `
 .ns-svg { width: 100%; height: auto; display: block; }
 .ns-edge { stroke: var(--border-2); stroke-width: 1.5; }
-.ns-node .body { fill: var(--surface-2); stroke-width: 3; transition: stroke .4s, fill .3s; }
+.ns-node .body { fill: var(--surface-2); stroke-width: 3; transition: stroke .2s var(--ease), fill .2s var(--ease); }
 .ns-node.flash .body { fill: color-mix(in srgb, var(--accent) 25%, var(--surface-2)); }
 .ns-node.reorg .body { fill: color-mix(in srgb, var(--violet) 30%, var(--surface-2)); }
-.ns-node text { font: 600 11.5px var(--font); fill: var(--text); text-anchor: middle; pointer-events: none; }
+.ns-node text { font: 600 11.5px var(--sans); fill: var(--text); text-anchor: middle; pointer-events: none; }
 .ns-node text.tip { font: 600 10px var(--mono); fill: var(--muted); }
 .ns-node .mp { fill: var(--info); }
-.ns-node text.mpt { font: 700 9.5px var(--mono); fill: var(--bg); }
+.ns-node text.mpt { font: 600 9.5px var(--mono); fill: var(--bg); }
 .ns-node text.pick { font-size: 13px; }
 .ns-tx { fill: var(--info); opacity: .9; }
-.ns-blk { stroke: var(--bg); stroke-width: 1.5; filter: drop-shadow(0 0 5px var(--accent)); }
-.ns-tag { font: 700 10px var(--font); fill: var(--violet); text-anchor: middle; }
+.ns-blk { stroke: var(--bg); stroke-width: 1.5; }
+.ns-tag { font: 600 11px var(--sans); fill: var(--violet); text-anchor: middle; }
 .ns-chain { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 10px; }
-.ns-chain .lbl { font-size: 11px; font-weight: 650; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; }
-.ns-cb rect { stroke-width: 2; transition: opacity .4s; }
-.ns-cb text { font: 700 10.5px var(--mono); fill: var(--text); text-anchor: middle; }
+.ns-chain .lbl { font-size: 13px; font-weight: 500; color: var(--muted); }
+.ns-key { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.ns-cb rect { stroke-width: 2; transition: opacity .2s var(--ease); }
+.ns-cb text { font: 600 10.5px var(--mono); fill: var(--text); text-anchor: middle; }
 .ns-cb.stale rect { opacity: .35; stroke-dasharray: 4 3; }
 .ns-cb.stale text { fill: var(--muted); }
 .ns-cl { stroke: var(--border-2); stroke-width: 2; fill: none; }
@@ -35,14 +36,14 @@ const MINERS = [0, 3, 6];
 const NAMES = ['Miner A', 'Node', 'Node', 'Miner B', 'Node', 'Node', 'Miner C', 'Node'];
 
 export default function networkSim(el) {
-  const { body, setFoot } = frame(el, { title: 'The network at work', sub: 'Blue dots = transactions · squares = blocks · ring colour = the node’s chain tip', icon: 'network', tag: 'Simulation' });
+  const { body, setFoot } = frame(el, { title: 'The network at work', sub: 'Press play, then try two blocks at once.', tag: 'Simulation' });
   const W = 580, H = 295;
   const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'ns-svg' });
   const gE = s('g'), gP = s('g'), gN = s('g');
   svg.append(gE, gN, gP);
   const chainSvg = s('svg', { viewBox: `0 0 ${W} 96`, class: 'ns-svg' });
   const log = h('div.ns-log', 'Press play. Transactions spread first, then a miner finds a block.');
-  body.append(svg, h('div.ns-chain', h('div.lbl', 'Blocks seen by the network (bright = most-work chain)'), chainSvg), log);
+  body.append(svg, h('div.ns-key', 'Blue dots = transactions · squares = blocks · ring colour = the node’s chain tip'), h('div.ns-chain', h('div.lbl', 'Blocks seen by the network (bright = most-work chain)'), chainSvg), log);
 
   // ---- model ----
   let blocks, nodes, packets, now, nextTx, nextBlock, txId, blockId, playing = false, speed = 1, alive = true, raf = 0, last = 0;
@@ -56,7 +57,7 @@ export default function networkSim(el) {
     const mpC = s('circle', { class: 'mp', cx: x + 17, cy: y - 16, r: 8 });
     const mpT = s('text', { class: 'mpt', x: x + 17, y: y - 12.5 }, '0');
     const g = s('g', { class: 'ns-node' }, ring,
-      miner ? s('text', { class: 'pick', x, y: y + 1 }, '⛏') : s('text', { x, y: y + 4 }, '●'),
+      miner ? s('text', { class: 'pick', x, y: y + 4.5 }, NAMES[i].slice(-1)) : s('text', { x, y: y + 4 }, '●'),
       s('text', { x, y: y - 28, style: 'font-size:10px;fill:var(--muted)' }, NAMES[i]), tip, mpC, mpT);
     if (!miner) g.querySelector('text:nth-of-type(1)').setAttribute('style', 'fill:var(--muted);font-size:10px');
     gN.append(g);
@@ -117,7 +118,7 @@ export default function networkSim(el) {
         const reorg = blk.parent !== n.tip;
         n.tip = blk.id;
         pulse(pk.b, reorg ? 'reorg' : 'flash');
-        if (reorg) { tag(pk.b, 'REORG'); say(`<b>${NAMES[pk.b]}</b> switched to the longer chain (reorg).`); }
+        if (reorg) { tag(pk.b, 'Reorg'); say(`<b>${NAMES[pk.b]}</b> switched to the longer chain (reorg).`); }
       }
       paintNode(pk.b);
       send(pk.b, 'block', pk.item, pk.a);
@@ -138,7 +139,7 @@ export default function networkSim(el) {
     blocks.set(id, blk);
     n.seenBlk.add(id); n.tip = id;
     txs.forEach((t) => n.mempool.delete(t));
-    pulse(m, 'flash'); tag(m, `BLOCK #${blk.h}`);
+    pulse(m, 'flash'); tag(m, `Block #${blk.h}`);
     paintNode(m);
     send(m, 'block', id);
     drawChain();
@@ -174,9 +175,9 @@ export default function networkSim(el) {
       const stale = !main.has(b.id) && b.h < maxH;
       const competing = !main.has(b.id) && b.h === maxH;
       const g = s('g', { class: `ns-cb${stale ? ' stale' : ''}` },
-        s('rect', { x: p[0] - 22, y: p[1] - 14, width: 44, height: 28, rx: 7, fill: `color-mix(in srgb, ${b.color} 22%, var(--surface))`, stroke: b.color }),
+        s('rect', { x: p[0] - 22, y: p[1] - 14, width: 44, height: 28, rx: 3, fill: `color-mix(in srgb, ${b.color} 22%, var(--surface))`, stroke: b.color }),
         s('text', { x: p[0], y: p[1] + 4 }, `#${b.h}`));
-      if (stale || competing) g.append(s('text', { x: p[0], y: p[1] + 27, style: 'font:600 9px var(--font);fill:var(--muted)' }, stale ? 'stale' : 'competing'));
+      if (stale || competing) g.append(s('text', { x: p[0], y: p[1] + 27, style: 'font:500 9.5px var(--sans);fill:var(--muted)' }, stale ? 'stale' : 'competing'));
       chainSvg.append(g);
     }
   };
@@ -223,12 +224,12 @@ export default function networkSim(el) {
     nextBlock = now + 4500 + Math.random() * 2000;
   };
 
-  const playB = btn('Play', () => setPlay(!playing), { cls: 'btn-primary', icon: 'play' });
-  const setPlay = (p) => { playing = p; playB.replaceChildren(...btn(p ? 'Pause' : 'Play', null, { icon: p ? 'pause' : 'play' }).childNodes); };
+  const playB = btn('Play', () => setPlay(!playing), { cls: 'btn-primary' });
+  const setPlay = (p) => { playing = p; playB.textContent = p ? 'Pause' : 'Play'; };
   setFoot(playB,
-    btn('Two blocks at once', fork, { cls: 'btn-bad', icon: 'zap' }),
+    btn('Two blocks at once', fork, { cls: 'btn-bad' }),
     seg([[1, '1×'], [2, '2×'], [4, '4×']], 1, (v) => { speed = Number(v); }),
-    btn('Reset', () => { reset(); say('Reset. Press play.'); }, { cls: 'btn-ghost', icon: 'reset' }));
+    btn('Reset', () => { reset(); say('Reset. Press play.'); }, { cls: 'btn-ghost' }));
   reset();
   raf = requestAnimationFrame(step);
   onVisible(el, (vis) => { if (!vis && playing) setPlay(false); }, { once: false, threshold: 0 });

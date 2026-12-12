@@ -6,19 +6,19 @@ import { B58, base58Decode, base58CheckEncode, checksum } from '../lib/encoding.
 css('base58-lab', `
 .b5-alpha { display: grid; grid-template-columns: repeat(31, 1fr); gap: 3px; }
 @media (max-width: 720px) { .b5-alpha { grid-template-columns: repeat(16, 1fr); } }
-.b5-alpha span { aspect-ratio: 1; display: grid; place-items: center; border-radius: 5px; font: 600 12px/1 var(--mono); background: var(--bg-2); border: 1px solid var(--border); color: var(--muted); transition: all .25s var(--ease); }
-.b5-alpha span.used { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+.b5-alpha span { aspect-ratio: 1; display: grid; place-items: center; border-radius: var(--r); font: 600 12px/1 var(--mono); background: var(--bg-2); border: 1px solid var(--border); color: var(--muted); transition: background-color .15s var(--ease), color .15s var(--ease), border-color .15s var(--ease); }
+.b5-alpha span.used { color: var(--bg); background: var(--text-2); border-color: var(--text-2); }
 .b5-alpha span.ban { color: var(--bad); text-decoration: line-through; background: var(--bad-soft); border-color: color-mix(in srgb, var(--bad) 30%, transparent); }
 .b5-bytes { font: 13.5px/1.9 var(--mono); word-break: break-all; }
-.b5-bytes span { padding: 2px 3px; border-radius: 4px; }
+.b5-bytes span { padding: 2px 3px; border-radius: 2px; }
 .b5-v { color: var(--violet); background: color-mix(in srgb, var(--violet) 12%, transparent); }
 .b5-p { color: var(--info); background: color-mix(in srgb, var(--info) 10%, transparent); }
 .b5-c { color: var(--good); background: var(--good-soft); }
 .b5-c.bad { color: var(--bad); background: var(--bad-soft); }
 .b5-cmp { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font: 13px/1.5 var(--mono); align-items: center; }
-.b5-cmp dt { font: 650 12px var(--font); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.b5-cmp dt { font: 500 13px var(--sans); color: var(--muted); }
 .b5-cmp dd { margin: 0; }
-.b5-typo { color: var(--bad); font-weight: 800; text-decoration: underline wavy; }
+.b5-typo { color: var(--bad); font-weight: 700; text-decoration: underline wavy; }
 `);
 
 const EXAMPLES = [
@@ -30,7 +30,7 @@ const EXAMPLES = [
 const VERS = { 0x00: 'P2PKH address (mainnet)', 0x05: 'P2SH address (mainnet)', 0x80: 'WIF private key (mainnet)', 0x6f: 'P2PKH address (testnet)', 0xc4: 'P2SH address (testnet)', 0xef: 'WIF private key (testnet)' };
 
 export default function base58Lab(el) {
-  const { body } = frame(el, { title: 'Base58Check', sub: 'Version byte + data + 4-byte checksum, written with 58 friendly characters', icon: 'code' });
+  const { body } = frame(el, { title: 'Base58Check', sub: 'Make a typo and watch the checksum catch it' });
   let mode = 'decode', typoAt = -1;
 
   const alpha = h('div.b5-alpha', [...B58].map((c) => h('span', { 'data-c': c }, c)), ['0', 'O', 'I', 'l'].map((c) => h('span.ban', { title: 'Not used: looks like another character' }, c)));
@@ -53,7 +53,7 @@ export default function base58Lab(el) {
       const ok = bytesToHex(cs) === bytesToHex(want);
       shown.replaceChildren(h('span.b5-v', bytesToHex(Uint8Array.of(ver))), ' ', h('span.b5-p', bytesToHex(payload)), ' ', h(`span.b5-c${ok ? '' : '.bad'}`, bytesToHex(cs)));
       cmp.replaceChildren(
-        h('dt', 'Version'), h('dd', h('span.b5-v', bytesToHex(Uint8Array.of(ver))), ' ', h('span', { style: { color: 'var(--muted)', fontFamily: 'var(--font)' } }, VERS[ver] || 'unknown type')),
+        h('dt', 'Version'), h('dd', h('span.b5-v', bytesToHex(Uint8Array.of(ver))), ' ', h('span', { style: { color: 'var(--muted)', fontFamily: 'var(--sans)' } }, VERS[ver] || 'unknown type')),
         h('dt', 'Payload'), h('dd', `${payload.length} bytes`),
         h('dt', 'Checksum in string'), h('dd', h(`span.b5-c${ok ? '' : '.bad'}`, bytesToHex(cs))),
         h('dt', 'HASH256(first part)'), h('dd', h('span.b5-c', bytesToHex(want)), h('span', { style: { color: 'var(--muted)' } }, ' …first 4 bytes')));
@@ -79,7 +79,7 @@ export default function base58Lab(el) {
   const decodePane = h('div.stack',
     h('div.field', h('label', 'Paste an address or WIF key'), inp),
     h('div.row.tight', EXAMPLES.map(([l, v]) => btn(l, () => { inp.value = v; typoNote.replaceChildren(); decode(); }, { cls: 'btn-sm btn-ghost' })),
-      h('span.grow'), btn('Make a typo', typo, { cls: 'btn-sm btn-bad', icon: 'alert' })),
+      h('span.grow'), btn('Make a typo', typo, { cls: 'btn-sm btn-bad' })),
     typoNote, shown, cmp, st);
 
   /* encode */
@@ -107,6 +107,6 @@ export default function base58Lab(el) {
   body.append(
     h('div.row', { style: { marginBottom: '14px' } }, seg([['decode', 'Decode'], ['encode', 'Encode']], mode, (v) => { mode = v; paneBox.replaceChildren(v === 'decode' ? decodePane : encodePane); if (v === 'encode') encode(); else decode(); })),
     paneBox,
-    h('div.field', { style: { marginTop: '18px' } }, h('label', 'The Base58 alphabet (lit = used in your string)'), alpha));
+    h('div.field', { style: { marginTop: '18px' } }, h('label', 'The Base58 alphabet (filled = used in your string)'), alpha));
   decode();
 }

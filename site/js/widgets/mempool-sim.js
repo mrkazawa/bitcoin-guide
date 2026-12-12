@@ -5,29 +5,31 @@ css('mempool-sim', `
 .mp-top { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
 .mp-main { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 14px; }
 @media (max-width: 720px) { .mp-main { grid-template-columns: 1fr; } }
-.mp-box { border-radius: 12px; border: 1px solid var(--border); background: var(--bg-2); padding: 10px; }
-.mp-box h4 { margin: 0 0 8px; display: flex; justify-content: space-between; gap: 8px; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.mp-box { border-radius: var(--r-lg); border: 1px solid var(--border); background: var(--bg-2); padding: 10px; min-width: 0; }
+.mp-box h4 { margin: 0 0 8px; display: flex; justify-content: space-between; gap: 8px; font: 600 13px var(--sans); color: var(--text-2); }
+.mp-box h4 span + span { font-weight: 400; color: var(--muted); }
 .mp-pool { display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; min-height: 230px; max-height: 300px; overflow: hidden; position: relative; }
-.mp-tx { height: 24px; border-radius: 6px; flex: none; display: grid; place-items: center; font: 650 10px/1 var(--mono); color: var(--text); position: relative; border: 1px solid transparent; will-change: transform; }
+.mp-tx { height: 24px; border-radius: 2px; flex: none; display: grid; place-items: center; font: 600 10px/1 var(--mono); color: var(--text); position: relative; border: 1px solid transparent; will-change: transform; }
 .mp-tx.nb { border-color: color-mix(in srgb, var(--text) 45%, transparent); }
 .mp-tx.you { outline: 2px solid var(--accent); outline-offset: 1px; z-index: 2; }
-.mp-tx.you::after { content: 'YOU'; position: absolute; top: -9px; right: -4px; font: 800 8px/1 var(--font); background: var(--accent); color: var(--accent-ink); padding: 2px 3px; border-radius: 3px; }
-.mp-block { min-height: 120px; display: flex; flex-wrap: wrap; gap: 3px; align-content: flex-start; padding: 8px; border-radius: 10px; border: 2px dashed var(--border-2); transition: border-color .3s, background .3s; }
+.mp-tx.you::after { content: 'You'; position: absolute; top: -10px; right: -4px; font: 600 9px/1 var(--sans); background: var(--accent-fill); color: var(--accent-ink); padding: 2px 3px; border-radius: 2px; }
+.mp-block { min-height: 120px; display: flex; flex-wrap: wrap; gap: 3px; align-content: flex-start; padding: 8px; border-radius: var(--r); border: 1px dashed var(--border-2); transition: border-color .2s var(--ease), background-color .2s var(--ease); }
 .mp-block.sealing { border-style: solid; border-color: var(--good); background: var(--good-soft); }
-.mp-cap { height: 6px; border-radius: 6px; background: var(--surface-3); overflow: hidden; margin: 8px 0 4px; }
-.mp-cap i { display: block; height: 100%; width: 0; background: var(--good); transition: width .5s var(--ease); }
-.mp-timer { height: 3px; border-radius: 3px; background: var(--surface-3); overflow: hidden; margin-top: 6px; }
-.mp-timer i { display: block; height: 100%; width: 0; background: var(--accent); }
+.mp-cap { height: 6px; border-radius: 1px; background: var(--surface-3); overflow: hidden; margin: 8px 0 4px; }
+.mp-cap i { display: block; height: 100%; width: 0; background: var(--good); transition: width .25s var(--ease); }
+.mp-timer { height: 3px; border-radius: 1px; background: var(--surface-3); overflow: hidden; margin-top: 6px; }
+.mp-timer i { display: block; height: 100%; width: 0; background: var(--muted); }
 .mp-chain { display: grid; gap: 6px; margin-top: 10px; }
-.mp-chain .bk { padding: 8px 10px; border-radius: 9px; background: var(--surface); border: 1px solid var(--border); font-size: 12px; color: var(--text-2); animation: rise .4s var(--ease) both; }
+.mp-chain .bk { padding: 8px 10px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--border); font-size: 12px; color: var(--text-2); animation: rise .2s var(--ease) both; }
 .mp-chain .bk b { color: var(--text); font-family: var(--mono); }
 .mp-chain .bk.mine { border-color: var(--accent); }
-.mp-you { margin-top: 14px; display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border)); background: var(--accent-soft); }
+.mp-you { margin-top: 14px; display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; border-radius: var(--r-lg); border: 1px solid var(--border-2); background: var(--surface-2); }
 @media (max-width: 560px) { .mp-you { grid-template-columns: 1fr; } }
-.mp-you .rate { font: 700 20px var(--mono); color: var(--accent); }
+.mp-you .rate { font: 600 20px var(--mono); color: var(--accent); }
 .mp-msg { font-size: 13.5px; color: var(--text-2); margin-top: 6px; min-height: 1.3em; }
-.mp-legend { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
-.mp-legend i { width: 90px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--surface-3), var(--accent), var(--bad)); }
+.mp-legend { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+/* data scale: matches color() below (low fee → accent → bad) */
+.mp-legend i { width: 90px; height: 8px; border-radius: 1px; background: linear-gradient(90deg, var(--surface-3), var(--accent), var(--bad)); }
 `);
 
 const CAP = 4000;            // toy block size in vB
@@ -42,7 +44,7 @@ const color = (r) => {
 };
 
 export default function mempoolSim(el) {
-  const { body, setFoot } = frame(el, { title: 'Mempool & the next block', sub: 'Box width = size (vB). Colour = fee rate.', icon: 'layers', tag: 'Simulation' });
+  const { body, setFoot } = frame(el, { title: 'Mempool', sub: 'Broadcast a transaction and watch it get mined', tag: 'Simulation' });
   let traffic = 1, auto = true, height = 870000, uid = 0;
   let pool = [];             // {id, size, rate, el, you}
   let mining = false, lastMine = performance.now();
@@ -54,14 +56,14 @@ export default function mempoolSim(el) {
   const capBar = h('i'), timerBar = h('i');
   const nextInfo = h('div', { style: { fontSize: '12.5px', color: 'var(--muted)' } });
   const chain = h('div.mp-chain');
-  const autoB = btn('Auto-mine: on', () => { auto = !auto; autoB.lastChild.textContent = `Auto-mine: ${auto ? 'on' : 'off'}`; lastMine = performance.now(); }, { cls: 'btn-sm', icon: 'clock' });
-  const mineB = btn('Mine a block now', () => mine(), { cls: 'btn-sm btn-primary', icon: 'pick' });
+  const autoB = btn('Auto-mine: on', () => { auto = !auto; autoB.lastChild.textContent = `Auto-mine: ${auto ? 'on' : 'off'}`; lastMine = performance.now(); }, { cls: 'btn-sm' });
+  const mineB = btn('Mine a block now', () => mine(), { cls: 'btn-sm' });
 
   const rate = h('input.range', { type: 'range', min: 1, max: 150, value: 12 });
   const rateOut = h('span.rate');
   const feeOut = h('span', { style: { fontSize: '13px', color: 'var(--text-2)' } });
   const msg = h('div.mp-msg', 'Pick a fee rate and broadcast your own transaction.');
-  const sendB = btn('Broadcast my tx', () => sendYours(), { cls: 'btn-primary', icon: 'zap' });
+  const sendB = btn('Broadcast my tx', () => sendYours(), { cls: 'btn-primary' });
   const MY_SIZE = 141;
   const paintRate = () => { rateOut.textContent = `${rate.value} sat/vB`; feeOut.textContent = ` = ${fmt(rate.value * MY_SIZE)} sats fee for a ${MY_SIZE} vB tx`; sendB.lastChild.textContent = you ? 'Bump fee (RBF)' : 'Broadcast my tx'; };
   rate.addEventListener('input', paintRate);
@@ -70,12 +72,12 @@ export default function mempoolSim(el) {
     h('div.mp-top', h('span.label', 'Traffic'), seg([[0.4, 'Calm'], [1, 'Busy'], [2.6, 'Frenzy']], 1, (v) => { traffic = Number(v); }), h('span.grow'), autoB, mineB),
     h('div.mp-main',
       h('div.mp-box', h('h4', h('span', 'Mempool (waiting)'), poolInfo), poolEl,
-        h('div.mp-legend', { style: { marginTop: '8px' } }, 'low fee', h('i'), 'high fee', h('span.grow'), h('span', { style: { border: '1px solid var(--text-2)', borderRadius: '4px', padding: '0 4px' } }, 'outlined'), '= fits next block')),
+        h('div.mp-legend', { style: { marginTop: '8px' } }, 'low fee', h('i'), 'high fee', h('span.grow'), h('span', { style: { border: '1px solid var(--text-2)', borderRadius: '2px', padding: '0 4px' } }, 'outlined'), '= fits next block')),
       h('div.mp-box', h('h4', h('span', `Next block`), h('span', `${fmt(CAP)} vB`)), blockEl, h('div.mp-cap', capBar), nextInfo, h('div.mp-timer', timerBar), chain)),
     h('div.mp-you',
       h('div', h('div', h('span.label', 'Your fee rate  '), rateOut, feeOut), rate, msg),
       sendB));
-  setFoot(h('span', 'Toy numbers: a real block holds about 1,000,000 vB and comes every ~10 minutes.'));
+  setFoot(h('span', 'Box width = size (vB). Toy numbers: a real block holds about 1,000,000 vB and comes every ~10 minutes.'));
   paintRate();
 
   const makeTx = (r, size, isYou = false) => {
@@ -94,7 +96,7 @@ export default function mempoolSim(el) {
       if (!a || !e.isConnected) return;
       const dx = a.left - b.left, dy = a.top - b.top;
       if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
-      e.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: dur, delay: i * stagger, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' });
+      e.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: dur, delay: i * stagger, easing: 'ease-out', fill: 'backwards' });
     });
   };
 
@@ -116,7 +118,7 @@ export default function mempoolSim(el) {
   const arrive = (t) => {
     pool.push(t);
     poolEl.append(t.el);
-    if (!reducedMotion()) t.el.animate([{ transform: 'translateY(-14px) scale(.4)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.34,1.56,.64,1)' });
+    if (!reducedMotion()) t.el.animate([{ transform: 'translateY(-8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'ease-out' });
     // evict the cheapest when the pool is full (never the user's)
     while (pool.length > MAX_POOL) {
       const victims = pool.filter((x) => !x.you).sort((a, b) => a.rate - b.rate);
@@ -169,7 +171,7 @@ export default function mempoolSim(el) {
     blockEl.replaceChildren(); blockEl.classList.remove('sealing'); capBar.style.width = '0';
     if (mineHad) {
       const secs = ((performance.now() - youT0) / 1000).toFixed(1);
-      msg.innerHTML = `<b style="color:var(--good)">✓ Confirmed</b> in block #${fmt(height)} after ${secs}s at ${mineHad.rate} sat/vB (fee ${fmt(mineHad.rate * MY_SIZE)} sats).`;
+      msg.innerHTML = `<b style="color:var(--good)">Confirmed</b> in block #${fmt(height)} after ${secs}s at ${mineHad.rate} sat/vB (fee ${fmt(mineHad.rate * MY_SIZE)} sats).`;
       toast('Your transaction is confirmed');
       you = null; paintRate();
     }

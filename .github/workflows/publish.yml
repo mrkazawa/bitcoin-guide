@@ -17,7 +17,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: for t in tests/*.test.mjs; do node "$t"; done
+      - run: for t in tests/*.test.mjs; do node "$t" || exit 1; done
 
   # 2. Website on GitHub Pages (branch gh-pages, plain static files)
   pages:
@@ -29,6 +29,7 @@ jobs:
         run: |
           cd site
           touch .nojekyll
+          sed -i "s/^const VERSION = .dev.;/const VERSION = '${GITHUB_SHA::8}';/" sw.js
           git init -q -b gh-pages
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
@@ -36,7 +37,7 @@ jobs:
           git commit -qm "Deploy ${GITHUB_SHA::7}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages
 
-  # 3. Docker image on Docker Hub (<username>/uco-bitcoin)
+  # 3. Docker image on Docker Hub (<username>/bitcoin-guide)
   #    Runs only when the repository has variable DOCKERHUB_USERNAME
   #    and secret DOCKERHUB_TOKEN (Settings -> Secrets and variables -> Actions).
   image:
@@ -56,4 +57,4 @@ jobs:
           context: .
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: ${{ vars.DOCKERHUB_USERNAME }}/uco-bitcoin:latest
+          tags: ${{ vars.DOCKERHUB_USERNAME }}/bitcoin-guide:latest

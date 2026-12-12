@@ -8,19 +8,19 @@ css('spv-proof', `
 .sp-top { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .sp-top > * { min-width: 0; }
 @media (max-width: 680px) { .sp-top { grid-template-columns: 1fr; } }
-.sp-box { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--bg-2); }
-.sp-box h4 { margin: 0 0 8px; font-size: 11.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.sp-box { border: 1px solid var(--border); border-radius: var(--r-lg); padding: 12px; background: var(--bg-2); }
+.sp-box h4 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--muted); display: flex; align-items: center; gap: 8px; }
 .sp-hdrs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
-.sp-hdr { flex: none; width: 92px; padding: 7px 8px; border-radius: 9px; border: 1px solid var(--border-2); background: var(--surface); font: 10.5px/1.45 var(--mono); color: var(--muted); transition: border-color .3s, box-shadow .3s; }
-.sp-hdr b { display: block; color: var(--text); font: 650 11.5px var(--font); }
-.sp-hdr.sel { border-color: var(--chapter); box-shadow: 0 0 0 3px color-mix(in srgb, var(--chapter) 20%, transparent); }
-.sp-hdr.sel .mr { color: var(--chapter); }
+.sp-hdr { flex: none; width: 92px; padding: 7px 8px; border-radius: var(--r); border: 1px solid var(--border-2); background: var(--surface); font: 10.5px/1.45 var(--mono); color: var(--muted); transition: border-color .2s var(--ease); }
+.sp-hdr b { display: block; color: var(--text); font: 600 11.5px var(--mono); }
+.sp-hdr.sel { border-color: var(--accent-fill); outline: 1px solid var(--accent-fill); }
+.sp-hdr.sel .mr { color: var(--accent); }
 .sp-txs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-.sp-tx { padding: 7px 6px; border-radius: 9px; border: 1px solid var(--border-2); background: var(--surface); font-size: 11.5px; text-align: center; cursor: pointer; color: var(--text-2); transition: all .2s; }
-.sp-tx:hover { border-color: var(--chapter); }
-.sp-tx.on { border-color: var(--good); background: var(--good-soft); color: var(--text); font-weight: 650; }
+.sp-tx { min-height: 40px; padding: 7px 6px; border-radius: var(--r); border: 1px solid var(--border-2); background: var(--surface); font-size: 11.5px; text-align: center; cursor: pointer; color: var(--text-2); transition: border-color .15s var(--ease), background-color .15s var(--ease); }
+.sp-tx:hover { border-color: var(--text-2); }
+.sp-tx.on { border-color: var(--good); background: var(--good-soft); color: var(--text); font-weight: 600; }
 .sp-svg { width: 100%; height: auto; margin-top: 12px; }
-.sp-svg .nd rect { fill: var(--surface-2); stroke: var(--border-2); stroke-width: 1.4; transition: fill .3s, stroke .3s, opacity .3s; }
+.sp-svg .nd rect { fill: var(--surface-2); stroke: var(--border-2); stroke-width: 1.4; transition: fill .2s var(--ease), stroke .2s var(--ease), opacity .2s var(--ease); }
 .sp-svg .nd text { font: 600 9.5px var(--mono); fill: var(--text-2); text-anchor: middle; dominant-baseline: middle; }
 .sp-svg .nd.unknown { opacity: .25; }
 .sp-svg .nd.sib rect { stroke: var(--accent); fill: var(--accent-soft); }
@@ -28,12 +28,12 @@ css('spv-proof', `
 .sp-svg .nd.bad rect { stroke: var(--bad); fill: var(--bad-soft); }
 .sp-svg .ed { stroke: var(--border-2); stroke-width: 1.3; }
 .sp-svg .ed.path { stroke: var(--good); stroke-width: 2.4; }
-.sp-svg .pkt { fill: var(--accent); filter: drop-shadow(0 0 5px var(--accent)); }
+.sp-svg .pkt { fill: var(--accent-fill); stroke: var(--bg); stroke-width: 1.5; }
 .sp-res { margin-top: 12px; }
 .sp-bars { display: grid; gap: 7px; margin-top: 14px; }
 .sp-bar { display: grid; grid-template-columns: 150px minmax(0, 1fr) 90px; gap: 10px; align-items: center; font-size: 13px; color: var(--text-2); }
-.sp-bar .t { height: 12px; border-radius: 6px; background: var(--surface-3); overflow: hidden; }
-.sp-bar .t i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--chapter), var(--accent-2)); width: 0; transition: width 1s var(--ease); }
+.sp-bar .t { height: 12px; border-radius: var(--r); background: var(--surface-3); overflow: hidden; }
+.sp-bar .t i { display: block; height: 100%; background: var(--text-2); width: 0; transition: width .25s var(--ease); }
 .sp-bar .n { font: 600 12.5px var(--mono); text-align: right; color: var(--text); }
 @media (max-width: 560px) { .sp-bar { grid-template-columns: 100px minmax(0, 1fr) 70px; } }
 `);
@@ -43,7 +43,7 @@ const txid = (label) => bytesToHex(reverse(hash256(utf8(label))));
 const join = (a, b) => bytesToHex(reverse(hash256(concat(reverse(hexToBytes(a)), reverse(hexToBytes(b))))));
 
 export default function spvProof(el) {
-  const { body, setFoot } = frame(el, { title: 'Verify a payment like a light wallet', sub: 'Pick your transaction, then ask a full node for a proof', icon: 'eye', tag: 'Simulation' });
+  const { body, setFoot } = frame(el, { title: 'Verify a payment like a light wallet', sub: 'Pick a payment, then request a proof.', tag: 'Simulation' });
   let pick = 2, mode = 'honest', alive = true, busy = false;
   const levels = buildTree(TXS.map(txid));
   const root = levels[levels.length - 1][0].hx;
@@ -58,8 +58,8 @@ export default function spvProof(el) {
   const svg = s('svg', { viewBox: '0 0 560 200', class: 'sp-svg' });
   const res = h('div.sp-res');
   body.append(h('div.sp-top',
-    h('div.sp-box', h('h4', '📱 Light client stores only headers'), hdrs, h('div', { style: { fontSize: '12.5px', color: 'var(--muted)', marginTop: '6px' } }, `Block #880,003 merkle root: ${short(root, 6)}`)),
-    h('div.sp-box', h('h4', '🖥 Full node has block #880,003'), h('div', { style: { fontSize: '12.5px', color: 'var(--muted)', marginBottom: '8px' } }, 'Which payment do you want to check?'), h('div.sp-txs', txBtns))),
+    h('div.sp-box', h('h4', 'Light client stores only headers'), hdrs, h('div', { style: { fontSize: '12.5px', color: 'var(--muted)', marginTop: '6px' } }, `Block #880,003 merkle root: ${short(root, 6)}`)),
+    h('div.sp-box', h('h4', 'Full node has block #880,003'), h('div', { style: { fontSize: '12.5px', color: 'var(--muted)', marginBottom: '8px' } }, 'Which payment do you want to check?'), h('div.sp-txs', txBtns))),
     svg, res);
 
   let nodeEls = [], edgeEls = [], pos = [];
@@ -80,7 +80,7 @@ export default function spvProof(el) {
     });
     levels.forEach((lv, li) => lv.forEach((n, i) => {
       const p = pos[li][i];
-      const g = s('g', { class: 'nd unknown' }, s('rect', { x: p.x - 30, y: p.y - 12, width: 60, height: 24, rx: 6 }),
+      const g = s('g', { class: 'nd unknown' }, s('rect', { x: p.x - 30, y: p.y - 12, width: 60, height: 24, rx: 3 }),
         s('text', { x: p.x, y: p.y + 1 }, li === 0 ? TXS[i] : li === L - 1 ? 'root' : n.hx.slice(0, 5)));
       kids.push(g); nodeEls[li][i] = g;
     }));
@@ -147,7 +147,7 @@ export default function spvProof(el) {
   };
   const bar = (label, bytes, txt) => h('div.sp-bar', h('span', label), h('div.t', h('i', { 'data-w': `${(Math.log10(bytes) / Math.log10(7e11)) * 100}%` })), h('span.n', txt));
 
-  const goB = btn('Request proof & verify', verify, { cls: 'btn-primary', icon: 'play' });
+  const goB = btn('Request proof & verify', verify, { cls: 'btn-primary' });
   const modeSeg = seg([['honest', 'Honest node'], ['liar', 'Lying node']], mode, (v) => { mode = v; });
   setFoot(goB, h('span.grow'), modeSeg);
   drawTree();

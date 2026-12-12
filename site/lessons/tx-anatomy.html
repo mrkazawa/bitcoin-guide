@@ -24,6 +24,23 @@
 
 <h2>Inputs point to old outputs</h2>
 <p>An input doesn’t contain money. It points to an existing <g-t>UTXO</g-t> by its <g-t>outpoint</g-t>: the transaction ID that created it and the output number. Block 170’s input points to output 0 of a coinbase from block 9, which Satoshi mined.</p>
+<figure class="fig"><svg viewBox="0 0 480 180" role="img" aria-label="Block 170's input 0 points to transaction 0437cd7f…, vout 0: the 50 BTC output of the block 9 coinbase. Block 170 creates output 0, 10 BTC to Hal, and output 1, 40 BTC to Satoshi">
+<defs><marker id="ah-tx" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 1L10 5L0 9z"/></marker></defs>
+<text class="t2 sm" x="0" y="14">block 9 coinbase</text>
+<rect class="bx" x="0" y="22" width="190" height="90" rx="4"/>
+<text class="sm" x="10" y="44"><tspan class="mut">txid</tspan> <tspan class="mono">0437cd7f…</tspan></text>
+<rect class="bx2" x="10" y="56" width="170" height="44" rx="3"/>
+<text class="sm b" x="20" y="74">output 0</text><text class="mono sm" x="20" y="91">50 BTC</text>
+<text class="t2 sm" x="250" y="14">block 170 · Satoshi → Hal</text>
+<rect class="bx" x="250" y="22" width="230" height="156" rx="4"/>
+<text class="sm" x="260" y="44"><tspan class="mut">txid</tspan> <tspan class="mono">f4184fc5…</tspan></text>
+<rect class="acs ac" x="260" y="56" width="210" height="44" rx="3" stroke-width="1.4"/>
+<text class="sm b" x="270" y="74">input 0</text><text class="mono sm" x="270" y="91">0437cd7f… · vout 0</text>
+<rect class="bx2" x="260" y="108" width="210" height="28" rx="3"/><text class="sm" x="270" y="127"><tspan class="b">output 0</tspan> · 10 BTC to Hal</text>
+<rect class="bx2" x="260" y="142" width="210" height="28" rx="3"/><text class="sm" x="270" y="161"><tspan class="b">output 1</tspan> · 40 BTC to Satoshi</text>
+<path class="ln" d="M258 78H183" marker-end="url(#ah-tx)"/>
+<text class="mut sm" x="220" y="70" text-anchor="middle">points to</text>
+</svg><figcaption>The input holds no coins, only an outpoint: txid <code>0437cd7f…</code>, output 0. That old 50 BTC output is spent and two new outputs take its place.</figcaption></figure>
 <p>The <g-t>scriptsig</g-t> next to it proves the right to spend: here, just a <g-t>signature</g-t>. You will verify that exact signature in <a data-l="signing"></a>.</p>
 
 <h2>The TXID</h2>

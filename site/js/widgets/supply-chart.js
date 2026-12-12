@@ -5,20 +5,20 @@ import { h, s, frame, css, btn, onVisible, reducedMotion } from '../ui/dom.js';
 css('supply-chart', `
 .sc-svg { width: 100%; height: auto; touch-action: none; cursor: crosshair; }
 .sc-svg .grid { stroke: var(--border); }
-.sc-svg text { font: 11px var(--font); fill: var(--muted); }
-.sc-svg .area { fill: url(#sc-grad); }
-.sc-svg .curve { fill: none; stroke: var(--chapter); stroke-width: 2.5; }
+.sc-svg text { font: 11px var(--sans); fill: var(--muted); }
+.sc-svg .area { fill: var(--accent-soft); }
+.sc-svg .curve { fill: none; stroke: var(--accent); stroke-width: 2; }
 .sc-svg .sub { fill: color-mix(in srgb, var(--violet) 30%, transparent); }
 .sc-svg .cap { stroke: var(--bad); stroke-dasharray: 5 4; stroke-width: 1.3; }
 .sc-svg .now line { stroke: var(--info); stroke-dasharray: 3 3; }
-.sc-svg .now text { fill: var(--info); font-weight: 650; }
+.sc-svg .now text { fill: var(--info); font-weight: 600; }
 .sc-svg .mk line { stroke: var(--text); stroke-width: 1.5; }
-.sc-svg .mk circle { fill: var(--chapter); stroke: var(--surface); stroke-width: 3; }
+.sc-svg .mk circle { fill: var(--accent); stroke: var(--surface); stroke-width: 3; }
 .sc-read { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
 @media (max-width: 680px) { .sc-read { grid-template-columns: 1fr 1fr; } }
-.sc-read div { padding: 10px 12px; border-radius: 12px; background: var(--bg-2); border: 1px solid var(--border); }
-.sc-read .k { font-size: 11px; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
-.sc-read .v { font: 750 1.15rem/1.35 var(--font); color: var(--text); font-variant-numeric: tabular-nums; }
+.sc-read div { padding: 10px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); }
+.sc-read .k { font-size: 13px; font-weight: 500; color: var(--muted); }
+.sc-read .v { font: 600 1.15rem/1.35 var(--sans); color: var(--text); font-variant-numeric: tabular-nums; }
 .sc-read .s { font-size: 12px; color: var(--muted); }
 `);
 
@@ -50,7 +50,7 @@ const heightNow = () => { const [h0, t0] = ANCHORS[ANCHORS.length - 1]; return M
 const btc = (sats, d = 8) => (Number(sats) / 1e8).toLocaleString('en-US', { maximumFractionDigits: d });
 
 export default function supplyChart(el) {
-  const { body, setFoot } = frame(el, { title: 'Bitcoin’s supply schedule', sub: 'Drag across the chart or use the slider', icon: 'coins', tag: 'Exact' });
+  const { body, setFoot } = frame(el, { title: 'Bitcoin’s supply schedule', sub: 'Drag across the chart or use the slider.', tag: 'Exact' });
   const W = 640, H = 270, L = 46, R = 16, T = 16, B = 30;
   const XMAX = 7000000; // ~year 2140
   const x = (hgt) => L + Math.sqrt(Math.max(0, hgt) / XMAX) * (W - L - R); // sqrt scale: early eras get more room
@@ -58,9 +58,7 @@ export default function supplyChart(el) {
   const ySub = (sats) => T + (1 - Number(sats) / (50 * 1e8)) * (H - T - B);
 
   const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'sc-svg' });
-  const defs = s('defs', {}, s('linearGradient', { id: 'sc-grad', x1: 0, x2: 0, y1: 0, y2: 1 },
-    s('stop', { offset: '0%', 'stop-color': 'var(--chapter)', 'stop-opacity': 0.35 }), s('stop', { offset: '100%', 'stop-color': 'var(--chapter)', 'stop-opacity': 0 })));
-  const kids = [defs];
+  const kids = [];
   for (let m = 0; m <= 21; m += 7) kids.push(s('line', { class: 'grid', x1: L, x2: W - R, y1: y(m * 1e14), y2: y(m * 1e14) }), s('text', { x: L - 8, y: y(m * 1e14) + 4, 'text-anchor': 'end' }, `${m}M`));
   for (const yr of [2009, 2024, 2040, 2060, 2100, 2140]) {
     // find height for year (approx inverse)
@@ -114,20 +112,16 @@ export default function supplyChart(el) {
   svg.addEventListener('pointerdown', (e) => { svg.setPointerCapture(e.pointerId); fromPointer(e); });
   svg.addEventListener('pointermove', (e) => { if (e.buttons) fromPointer(e); });
 
-  // animate the curve drawing in, and the marker gliding to "today"
+  // glide the marker (and the readouts) to a height
   let raf = 0;
   const glide = (to) => {
     cancelAnimationFrame(raf);
-    const from = shown, t0 = performance.now(), dur = reducedMotion() ? 1 : 1400;
+    const from = shown, t0 = performance.now(), dur = reducedMotion() ? 1 : 800;
     const tick = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); const v = from + (to - from) * e; range.value = v; paint(v); if (k < 1) raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick);
   };
-  const len = curve.getTotalLength ? 2000 : 0;
-  curve.style.strokeDasharray = len; curve.style.strokeDashoffset = len;
   paint(0);
   onVisible(el, () => {
-    curve.style.transition = reducedMotion() ? 'none' : 'stroke-dashoffset 1.6s var(--ease)';
-    curve.style.strokeDashoffset = 0;
     glide(hn);
   });
   setFoot(

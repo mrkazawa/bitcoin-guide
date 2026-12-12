@@ -13,24 +13,24 @@ css('header-lab', `
 @media (max-width: 640px) { .hl-grid { grid-template-columns: 1fr; } }
 .hl-grid .input { font-family: var(--mono); }
 .hl-num { display: flex; gap: 4px; }
-.hl-num .btn { padding: 6px 9px; }
-.hl-hash { font: 600 14px/1.5 var(--mono); word-break: break-all; padding: 10px 12px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--border); }
+.hl-num .btn { padding: 6px 9px; min-width: 40px; min-height: 40px; }
+.hl-hash { font: 600 14px/1.5 var(--mono); word-break: break-all; padding: 10px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); }
 .hl-hash .z { color: var(--good); }
 .hl-hash .nz { color: var(--text-2); }
-.hl-hash.bad .z { color: var(--accent); }
-.hl-meter { position: relative; height: 34px; margin: 12px 0 4px; border-radius: 9px; background: var(--surface-3); overflow: hidden; }
-.hl-meter .fill { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .45s var(--ease), background .3s; }
-.hl-meter.ok .fill { background: linear-gradient(90deg, var(--good), color-mix(in srgb, var(--good) 60%, var(--info))); }
+.hl-hash.bad .z { color: var(--text); }
+.hl-meter { position: relative; height: 32px; margin: 12px 0 4px; border-radius: var(--r); background: var(--surface-3); overflow: hidden; }
+.hl-meter .fill { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--accent-fill) 50%, var(--surface-3)); transition: width .25s var(--ease), background-color .2s var(--ease); }
+.hl-meter.ok .fill { background: color-mix(in srgb, var(--good) 45%, var(--surface-3)); }
 .hl-meter .need { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--text); }
-.hl-meter .need span { position: absolute; top: 50%; transform: translate(6px, -50%); font: 600 11.5px var(--font); color: var(--text); white-space: nowrap; }
-.hl-meter .val { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font: 700 12px var(--mono); color: var(--bg); mix-blend-mode: normal; }
+.hl-meter .need span { position: absolute; top: 50%; transform: translate(6px, -50%); font: 500 12px var(--sans); color: var(--text); white-space: nowrap; }
+.hl-meter .val { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font: 600 12px var(--mono); color: var(--text); }
 .hl-cap { font-size: 12.5px; color: var(--muted); }
-.hl-times { margin-top: 16px; padding: 14px 16px; border-radius: 12px; border: 1px dashed var(--border-2); background: var(--bg-2); }
-.hl-times q { display: block; font: 600 1.05rem/1.4 Georgia, 'Times New Roman', serif; color: var(--text); margin-top: 6px; quotes: '“' '”'; }
+.hl-times { margin-top: 16px; padding: 14px 16px; border-radius: var(--r); background: var(--surface-2); }
+.hl-times q { display: block; font: 600 1.05rem/1.4 var(--serif); color: var(--text); margin-top: 6px; quotes: '“' '”'; }
 `);
 
 export default function headerLab(el) {
-  const { body, setFoot } = frame(el, { title: 'The genesis block header', sub: 'Hover a field. Edit the nonce, time or version.', icon: 'block', tag: 'Real data' });
+  const { body, setFoot } = frame(el, { title: 'Genesis block header', sub: 'Hover a field. Edit the nonce, time or version.', tag: 'Real data' });
   const orig = hexToBytes(DATA.genesisHeader);
   let hdr = orig.slice();
   const g = parseHeader(orig);
@@ -69,7 +69,7 @@ export default function headerLab(el) {
 
   body.append(viewBox, h('div.hl-grid', nonce.node, time.node, ver.node), timeCap,
     h('div.label', { style: { marginTop: '14px' } }, 'Block hash = HASH256(header), shown reversed'), hashEl, meter,
-    h('div.hl-cap', 'Bar = leading zero bits of the hash (scale 0-80). It must pass the white line.'), verdict,
+    h('div.hl-cap', 'Bar = leading zero bits of the hash (scale 0-80). It must pass the marked line.'), verdict,
     h('div.hl-times', h('div.label', 'Hidden in the genesis coinbase transaction'), h('q', headline),
       h('div.hl-cap', { style: { marginTop: '6px' } }, 'Front page of The Times, 3 January 2009. It proves the block was not mined before that day.')));
 
@@ -94,7 +94,7 @@ export default function headerLab(el) {
     const genuine = bytesToHex(hdr) === DATA.genesisHeader;
     resetB.disabled = genuine;
   };
-  const resetB = btn('Restore real values', () => { hdr = orig.slice(); nonce.inp.value = '2083236893'; time.inp.value = String(g.fields[3].value); ver.inp.value = '1'; last = ''; paint(); }, { icon: 'reset' });
+  const resetB = btn('Restore real values', () => { hdr = orig.slice(); nonce.inp.value = '2083236893'; time.inp.value = String(g.fields[3].value); ver.inp.value = '1'; last = ''; paint(); });
   const tryB = btn('Try 10,000 nonces', () => {
     let start = Number(nonce.inp.value), best = null;
     for (let i = 1; i <= 10000; i++) {
@@ -107,7 +107,7 @@ export default function headerLab(el) {
     const z = 256 - best.n.toString(2).length;
     scramble(hashEl, parseHeader(hdr).hash).then(() => { last = ''; paint(); });
     setFoot(resetB, tryB, h('span.grow'), h('span', `Best of 10,000: ${z} zero bits. Satoshi needed ${targetZeroBits}+ (about 4 billion tries on average).`));
-  }, { cls: 'btn-primary', icon: 'pick' });
+  }, { cls: 'btn-primary' });
   setFoot(resetB, tryB, h('span.grow'), h('span', 'Change one digit and the hash changes completely.'));
   paint();
 }

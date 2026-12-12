@@ -27,6 +27,33 @@
 
 <h2>Easy forward, impossible back</h2>
 <p>Computers find k·G quickly with “double and add”: for a 256-bit k that’s only about 256 doublings plus some additions. But given the result, finding k means trying values one by one. This is the <strong>discrete logarithm problem</strong>.</p>
+
+<figure class="fig"><svg viewBox="0 0 460 110" role="img" aria-label="Double and add for k equals 13: G, doubled to 2G, plus G is 3G, doubled to 6G, doubled to 12G, plus G is 13G">
+<defs><marker id="ah-dbl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect x="10" y="40" width="56" height="32" rx="3" class="bx"/>
+<text x="38" y="61" text-anchor="middle" class="mono">G</text>
+<rect x="86" y="40" width="56" height="32" rx="3" class="bx"/>
+<text x="114" y="61" text-anchor="middle" class="mono">2G</text>
+<rect x="162" y="40" width="56" height="32" rx="3" class="bx"/>
+<text x="190" y="61" text-anchor="middle" class="mono">3G</text>
+<rect x="238" y="40" width="56" height="32" rx="3" class="bx"/>
+<text x="266" y="61" text-anchor="middle" class="mono">6G</text>
+<rect x="314" y="40" width="56" height="32" rx="3" class="bx"/>
+<text x="342" y="61" text-anchor="middle" class="mono">12G</text>
+<rect x="390" y="40" width="56" height="32" rx="3" class="bx acs"/>
+<text x="418" y="61" text-anchor="middle" class="mono">13G</text>
+<path d="M66 56H84" class="ln" marker-end="url(#ah-dbl)"/>
+<text x="76" y="32" text-anchor="middle" class="mut sm">×2</text>
+<path d="M142 56H160" class="ln" marker-end="url(#ah-dbl)"/>
+<text x="152" y="32" text-anchor="middle" class="mut sm">+G</text>
+<path d="M218 56H236" class="ln" marker-end="url(#ah-dbl)"/>
+<text x="228" y="32" text-anchor="middle" class="mut sm">×2</text>
+<path d="M294 56H312" class="ln" marker-end="url(#ah-dbl)"/>
+<text x="304" y="32" text-anchor="middle" class="mut sm">×2</text>
+<path d="M370 56H388" class="ln" marker-end="url(#ah-dbl)"/>
+<text x="380" y="32" text-anchor="middle" class="mut sm">+G</text>
+<text x="230" y="100" text-anchor="middle" class="t2 sm">k = 13 (binary 1101): 5 steps instead of 12 additions</text>
+</svg><figcaption>Double once per bit of k and add G when the bit is 1: a 256-bit k takes a few hundred steps.</figcaption></figure>
 <table>
   <thead><tr><th>secp256k1</th><th>Value</th></tr></thead>
   <tbody>

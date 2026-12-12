@@ -2,16 +2,16 @@
 
 How lessons and widgets are written. Keep to this so the site feels like one voice.
 
-## Writing rules: no yapping
+## Lesson shape
 
-- Start every lesson with **one sentence** in `<p class="tldr">`: the whole lesson in one line.
-- Short sections (`<h2>`). At most 2-3 short paragraphs before something visual or interactive.
-- Plain words. Define a term the first time with `<g-t>term</g-t>` (glossary popover). No hype, no history lessons, no "In this lesson we will…".
-- Show, then tell: put the widget right after the idea it demonstrates, and tell the student what to try (one line, or a `<div class="tip">`).
-- End with `<div class="key"><ul>…</ul></div>` (3-5 bullets), then the quiz (see "Quiz rules").
-- Target 350-700 words of prose per lesson. If it's longer, cut.
-- Link other lessons with `<a data-l="lesson-id"></a>` (the title fills in automatically) or `<a data-l="id">custom text</a>`.
-- English, US spelling. Use real numbers and real data where possible.
+Philosophy, writing and design rules are in [CLAUDE.md](CLAUDE.md). In short: no yapping, concise yet easy, show then tell.
+
+- Start with **one sentence** in `<p class="tldr">`: the whole lesson in one line.
+- Short sections (`<h2>`). At most 2-3 short paragraphs before a figure or widget, with one line saying what to try (or a `<div class="tip">`).
+- End with `<div class="key"><ul>…</ul></div>` (3-5 bullets), then the quiz.
+- 350-700 words of prose. Longer means cut.
+- Link lessons with `<a data-l="lesson-id"></a>` (title fills in) or `<a data-l="id">custom text</a>`.
+- English, US spelling.
 
 ## Lesson file
 
@@ -23,7 +23,8 @@ Available blocks:
 |---|---|
 | `<p class="tldr">` | One-line summary (required, first) |
 | `<div class="key">`, `.note`, `.tip`, `.warn` | Callouts |
-| `<ol class="steps">` | Numbered steps with round badges |
+| `<ol class="steps">` | Numbered steps |
+| `<figure class="fig"><svg …>…</svg><figcaption>…</figcaption></figure>` | Illustration (see "Figures") |
 | `<table>` | Styled table |
 | `<g-t>UTXO</g-t>`, `<g-t k="private key">keys</g-t>` | Glossary term, key from `site/js/glossary.js` |
 | `<div data-widget="name" data-opts='{"x":1}'></div>` | Interactive widget |
@@ -43,16 +44,26 @@ A lesson is marked complete **only** when the student passes its quiz: 5 questio
 
 `tests/quiz.test.mjs` checks the structure.
 
+## Figures
+
+Inline SVG inside `<figure class="fig">`, with a one-sentence `<figcaption>` saying what to notice.
+
+- `viewBox` width 320-480, text 14 (`.sm` = 13, the minimum), so labels stay readable on a 360 px phone. Set `role="img"` and an `aria-label`.
+- No hard-coded colors. Classes from `components.css`: text `.t` `.t2` `.mut` `.tac` (accent) `.mono` `.sm` `.b` (bold); shapes `.bx` `.bx2` (boxes), `.ln` (line, no fill), `.dash`, `.ac` (accent stroke), `.acf` / `.acs` (accent fill / soft fill), `.good` `.bad` `.info` (fill), `.sgood` `.sbad` `.sinfo` (stroke), `.goods` `.bads` `.infos` (soft fill). Arrowheads: a `<marker>` whose path has class `ah`.
+- Flat: no gradients, shadows, filters or decoration. Hairline strokes (1-1.5).
+- Animate only to show a process, with CSS in the figure, and wrap it in `@media (prefers-reduced-motion: no-preference)`.
+
 ## Widget file
 
 `site/js/widgets/<name>.js` exports a default function `(el, opts, ctx)`:
 
 - `el` is the placeholder div. `opts` = parsed `data-opts` plus other `data-*` attributes. `ctx.lesson` is the current lesson; `ctx.markDone(id)` completes it.
 - Optional return value: a cleanup function (stop timers and animation loops).
-- Use `frame(el, { title, sub, icon, tag })` from `ui/dom.js` for the standard card. It returns `{ body, setFoot }`.
+- Use `frame(el, { title, sub, tag })` from `ui/dom.js` for the standard panel. `sub` is one short instruction (what to try), or nothing. It returns `{ body, setFoot }`.
 - Style with `css('<name>', \`…\`)` (injected once). Prefix classes with a short widget prefix. Use the CSS variables from `css/base.css` only; never hard-code colours, so light and dark themes both work.
-- Reuse shared pieces: `h()`, `s()` (SVG), `btn()`, `seg()`, `out()/setOut()`, `status()`, `icon()`, `scramble()`, `countTo()`, `onVisible()`, `confetti()`, `toast()` from `ui/dom.js`; `hexView()` and `legend()` from `ui/hexview.js`.
+- Reuse shared pieces: `h()`, `s()` (SVG), `btn()`, `seg()`, `out()/setOut()`, `status()`, `icon()`, `scramble()`, `countTo()`, `onVisible()`, `toast()` from `ui/dom.js`; `hexView()` and `legend()` from `ui/hexview.js`.
 - Crypto comes from `site/js/lib/` (all tested in `tests/`). Don't reimplement it.
+- Design rules (colors, radius, no shadows/gradients/glow, no bounce) are in CLAUDE.md §5.
 - Animations: CSS transitions or `requestAnimationFrame`. Respect `reducedMotion()`. Start heavy loops only when visible (`onVisible`) and stop them in the cleanup.
 - Must work at 360 px wide and in both themes. No network requests, no external libraries.
 

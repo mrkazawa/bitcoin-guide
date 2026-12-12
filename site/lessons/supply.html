@@ -24,6 +24,22 @@
 
 <h2>Why it’s not exactly 21 million</h2>
 <p>Nodes compute the subsidy in whole <g-t k="satoshi">satoshis</g-t> with a bit shift: <code>5,000,000,000 &gt;&gt; halvings</code>. Each shift rounds down, so tiny fractions are lost. After 33 halvings the subsidy is 0. The real total is <strong>20,999,999.9769 BTC</strong>.</p>
+<figure class="fig"><svg viewBox="0 0 480 120" role="img" aria-label="Subsidy in satoshis for halvings 26 to 33: 74, 37, 18, 9, 4, 2, 1, 0. Halvings 26, 28, 30 and 33 each drop half a satoshi.">
+  <text class="sm mut" x="0" y="26">halving</text>
+  <text class="sm mut" x="0" y="63">sats</text>
+  <text class="sm mut" x="0" y="104">dropped</text>
+  <g class="mono sm mut" text-anchor="middle">
+    <text x="90" y="26">26</text><text x="142" y="26">27</text><text x="194" y="26">28</text><text x="246" y="26">29</text><text x="298" y="26">30</text><text x="350" y="26">31</text><text x="402" y="26">32</text><text x="454" y="26">33</text>
+  </g>
+  <rect class="bx" x="68" y="38" width="44" height="38" rx="3"/><rect class="bx" x="120" y="38" width="44" height="38" rx="3"/><rect class="bx" x="172" y="38" width="44" height="38" rx="3"/><rect class="bx" x="224" y="38" width="44" height="38" rx="3"/><rect class="bx" x="276" y="38" width="44" height="38" rx="3"/><rect class="bx" x="328" y="38" width="44" height="38" rx="3"/><rect class="bx" x="380" y="38" width="44" height="38" rx="3"/>
+  <rect class="acs ac" x="432" y="38" width="44" height="38" rx="3" stroke-width="1.4"/>
+  <g class="mono" text-anchor="middle">
+    <text x="90" y="62">74</text><text x="142" y="62">37</text><text x="194" y="62">18</text><text x="246" y="62">9</text><text x="298" y="62">4</text><text x="350" y="62">2</text><text x="402" y="62">1</text><text x="454" y="62">0</text>
+  </g>
+  <g class="sm bad" text-anchor="middle">
+    <text x="90" y="104">½</text><text x="194" y="104">½</text><text x="298" y="104">½</text><text x="454" y="104">½</text>
+  </g>
+</svg><figcaption>Halving an odd number of satoshis drops the half; at halving 33 the subsidy reaches 0.</figcaption></figure>
 <p>Some coins are also gone for good: lost keys, and the 50 BTC of the genesis block, which by a quirk of the code can never be spent.</p>
 
 <h2>After the subsidy</h2>

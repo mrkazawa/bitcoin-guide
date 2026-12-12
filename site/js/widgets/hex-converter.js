@@ -5,13 +5,13 @@ import { utf8, bytesToHex } from '../lib/bytes.js';
 css('hex-converter', `
 .hx-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 @media (max-width: 640px) { .hx-grid { grid-template-columns: 1fr; } }
-.hx-grid .input { font-family: var(--mono); font-size: 14px; }
-.hx-tiles { display: flex; flex-wrap: wrap; gap: 6px; min-height: 58px; padding: 10px; border-radius: 12px; background: var(--bg-2); border: 1px solid var(--border); position: relative; }
-.hx-tile { width: 46px; flex: none; text-align: center; border-radius: 9px; padding: 6px 0 5px; background: var(--surface-2); border: 1px solid var(--border-2);
-  transition: transform .6s var(--ease), background .3s, border-color .3s; }
-.hx-tile b { display: block; font: 700 15px/1.2 var(--mono); color: var(--text); }
+.hx-grid .input { font-family: var(--mono); }
+.hx-tiles { display: flex; flex-wrap: wrap; gap: 6px; min-height: 58px; padding: 10px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); position: relative; }
+.hx-tile { width: 46px; flex: none; text-align: center; border-radius: var(--r); padding: 6px 0 5px; background: var(--surface); border: 1px solid var(--border-2);
+  transition: transform .25s var(--ease), background-color .2s var(--ease), border-color .2s var(--ease); }
+.hx-tile b { display: block; font: 600 15px/1.2 var(--mono); color: var(--text); }
 .hx-tile small { display: block; font: 10px/1.2 var(--mono); color: var(--muted); }
-.hx-tile.msb { border-color: color-mix(in srgb, var(--chapter) 60%, var(--border-2)); background: color-mix(in srgb, var(--chapter) 12%, var(--surface-2)); }
+.hx-tile.msb { border-color: var(--accent-fill); background: var(--accent-soft); }
 .hx-meta { font-size: 13px; color: var(--muted); }
 .hx-meta b { color: var(--text); font-family: var(--mono); }
 .hx-sec { margin-top: 16px; }
@@ -19,16 +19,16 @@ css('hex-converter', `
 .hx-bin { font: 12.5px/1.7 var(--mono); color: var(--text-2); word-break: break-all; }
 .hx-bin span:nth-child(odd) { color: var(--text); }
 .hx-chars { display: flex; flex-wrap: wrap; gap: 6px; }
-.hx-ch { text-align: center; border-radius: 9px; padding: 5px 7px; background: var(--surface-2); border: 1px solid var(--border-2); animation: pop .35s var(--spring) both; }
-.hx-ch b { display: block; font: 600 15px/1.3 var(--font); color: var(--text); min-width: 16px; }
-.hx-ch small { display: block; font: 11px/1.3 var(--mono); color: var(--chapter); }
+.hx-ch { text-align: center; border-radius: var(--r); padding: 5px 7px; background: var(--surface); border: 1px solid var(--border-2); animation: fade .15s var(--ease) both; }
+.hx-ch b { display: block; font: 600 15px/1.3 var(--sans); color: var(--text); min-width: 16px; }
+.hx-ch small { display: block; font: 11px/1.3 var(--mono); color: var(--text-2); }
 `);
 
 const MAX = (1n << 256n) - 1n;
 
 export default function hexConverter(el, opts) {
   const mode = opts.mode || 'number';
-  const { body } = frame(el, { title: 'Number converter', sub: 'Type in any box. Max 256 bits.', icon: 'hash' });
+  const { body } = frame(el, { title: 'Number converter', sub: 'Type in any box. Max 256 bits.' });
 
   let value = BigInt(opts.value ?? 2009);
   let order = 'be';

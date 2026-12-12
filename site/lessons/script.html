@@ -20,6 +20,16 @@
   <li><code>OP_EQUALVERIFY</code> checks it equals the hash in the lock. Wrong key? Stop here.</li>
   <li><code>OP_CHECKSIG</code> checks the signature against the key and this transaction. Valid → push 1.</li>
 </ol>
+<figure class="fig"><svg viewBox="0 0 480 176" role="img" aria-label="Stack after each P2PKH step, bottom to top: unlock: sig, pubkey. DUP: sig, pubkey, pubkey. HASH160: sig, pubkey, hash. Push hash: sig, pubkey, hash, hash. EQUALVERIFY: sig, pubkey. CHECKSIG: 1">
+<g text-anchor="middle">
+<rect class="bx" x="8" y="122" width="64" height="24" rx="2"/><text class="mono sm" x="40" y="139">sig</text><rect class="bx" x="8" y="94" width="64" height="24" rx="2"/><text class="mono sm" x="40" y="111">pubkey</text><path class="ln" d="M4 150H76"/><text class="t2 sm" x="40" y="170">unlock</text>
+<rect class="bx" x="88" y="122" width="64" height="24" rx="2"/><text class="mono sm" x="120" y="139">sig</text><rect class="bx" x="88" y="94" width="64" height="24" rx="2"/><text class="mono sm" x="120" y="111">pubkey</text><rect class="bx" x="88" y="66" width="64" height="24" rx="2"/><text class="mono sm" x="120" y="83">pubkey</text><path class="ln" d="M84 150H156"/><text class="mono sm t2" x="120" y="170">DUP</text>
+<rect class="bx" x="168" y="122" width="64" height="24" rx="2"/><text class="mono sm" x="200" y="139">sig</text><rect class="bx" x="168" y="94" width="64" height="24" rx="2"/><text class="mono sm" x="200" y="111">pubkey</text><rect class="bx" x="168" y="66" width="64" height="24" rx="2"/><text class="mono sm" x="200" y="83">hash</text><path class="ln" d="M164 150H236"/><text class="mono sm t2" x="200" y="170">HASH160</text>
+<rect class="bx" x="248" y="122" width="64" height="24" rx="2"/><text class="mono sm" x="280" y="139">sig</text><rect class="bx" x="248" y="94" width="64" height="24" rx="2"/><text class="mono sm" x="280" y="111">pubkey</text><rect class="acs ac" x="248" y="66" width="64" height="24" rx="2" stroke-width="1.2"/><text class="mono sm" x="280" y="83">hash</text><rect class="acs ac" x="248" y="38" width="64" height="24" rx="2" stroke-width="1.2"/><text class="mono sm" x="280" y="55">hash</text><path class="ln" d="M244 150H316"/><text class="t2 sm" x="280" y="170">push hash</text>
+<rect class="bx" x="328" y="122" width="64" height="24" rx="2"/><text class="mono sm" x="360" y="139">sig</text><rect class="bx" x="328" y="94" width="64" height="24" rx="2"/><text class="mono sm" x="360" y="111">pubkey</text><path class="ln" d="M324 150H396"/><text class="mono sm t2" x="360" y="170">EQUALVERIFY</text>
+<rect class="goods sgood" x="408" y="122" width="64" height="24" rx="2" stroke-width="1.2"/><text class="mono sm" x="440" y="139">1</text><path class="ln" d="M404 150H476"/><text class="mono sm t2" x="440" y="170">CHECKSIG</text>
+</g>
+</svg><figcaption>The stack after each step, top of the stack at the top. <code>EQUALVERIFY</code> consumes the two matching hashes; <code>CHECKSIG</code> turns sig + pubkey into 1.</figcaption></figure>
 
 <h2>Opcodes worth knowing</h2>
 <table>

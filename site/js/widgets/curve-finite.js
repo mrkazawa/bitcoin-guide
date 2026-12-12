@@ -1,26 +1,27 @@
 // y² = x³ + 7 (mod p) on a small prime. Points become a scatter. k·G hops around
 // unpredictably: easy to compute forward, hard to undo. Includes a guess-k challenge.
-import { h, s, frame, css, seg, btn, icon, reducedMotion, confetti } from '../ui/dom.js';
+import { h, s, frame, css, seg, btn, icon, reducedMotion } from '../ui/dom.js';
 
 css('curve-finite', `
 .cf-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 16px; align-items: start; }
 @media (max-width: 760px) { .cf-wrap { grid-template-columns: 1fr; } }
-.cf-svg { width: 100%; height: auto; background: var(--bg-2); border: 1px solid var(--border); border-radius: 12px; }
+.cf-svg { width: 100%; height: auto; background: var(--bg-2); border: 1px solid var(--border); border-radius: var(--r-lg); }
 .cf-grid { stroke: var(--border); stroke-width: .5; }
-.cf-pt { fill: var(--border-2); transition: fill .25s, r .25s; cursor: pointer; }
+.cf-pt { fill: var(--border-2); transition: fill .2s var(--ease); cursor: pointer; }
 .cf-pt:hover { fill: var(--text-2); }
-.cf-pt.seen { fill: color-mix(in srgb, var(--chapter) 55%, var(--border-2)); }
+.cf-pt.seen { fill: color-mix(in srgb, var(--accent-fill) 45%, var(--border-2)); }
 .cf-pt.g { fill: var(--info); }
-.cf-pt.cur { fill: var(--accent); }
+.cf-pt.cur { fill: var(--accent-fill); }
 .cf-pt.target { fill: var(--bad); }
-.cf-hop { fill: none; stroke: var(--chapter); stroke-width: 1.4; opacity: .55; }
-.cf-ring { fill: none; stroke: var(--accent); stroke-width: 2; }
-.cf-tag { font: 700 11px var(--font); fill: var(--text); paint-order: stroke; stroke: var(--bg-2); stroke-width: 4px; pointer-events: none; }
+.cf-hop { fill: none; stroke: var(--accent); stroke-width: 1.2; opacity: .5; }
+.cf-ring { fill: none; stroke: var(--accent); stroke-width: 1.5; }
+.cf-tag { font: 600 11px var(--sans); fill: var(--text); paint-order: stroke; stroke: var(--bg-2); stroke-width: 4px; pointer-events: none; }
 .cf-ax { font: 10px var(--mono); fill: var(--muted); }
-.cf-side { display: grid; gap: 12px; }
-.cf-box { padding: 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); font-size: 13.5px; color: var(--text-2); }
-.cf-box h5 { margin: 0 0 8px; font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.cf-big { font: 700 20px/1.2 var(--mono); color: var(--accent); }
+.cf-side { display: grid; gap: 0; }
+.cf-box { padding: 12px 0; border-top: 1px solid var(--border); font-size: 13.5px; color: var(--text-2); }
+.cf-box:first-child { border-top: 0; padding-top: 0; }
+.cf-box h5 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.cf-big { font: 600 20px/1.2 var(--mono); color: var(--accent); }
 .cf-hist { font: 12px/1.6 var(--mono); color: var(--muted); max-height: 110px; overflow-y: auto; }
 .cf-hist b { color: var(--text-2); font-weight: 500; }
 .cf-msg { font-size: 13px; min-height: 2.6em; }
@@ -49,7 +50,7 @@ const key = (pt) => `${pt.x},${pt.y}`;
 const KOF = new Map(MULT.slice(1).map((pt, k) => [key(pt), k + 1]));
 
 export default function curveFinite(el) {
-  const { body } = frame(el, { title: `y² = x³ + 7 (mod ${p})`, sub: `${POINTS.length} points. The same curve formula, but with whole numbers.`, icon: 'grid', tag: 'Finite field' });
+  const { body } = frame(el, { title: `y² = x³ + 7 (mod ${p})`, sub: 'Pick k and watch k·G hop around', tag: 'Finite field' });
   const S = 400, pad = 26, u = (S - pad - 6) / (p - 1);
   const X = (x) => pad + x * u, Y = (y) => S - pad - y * u;
   const svg = s('svg', { viewBox: `0 0 ${S} ${S}`, class: 'cf-svg' });
@@ -130,7 +131,7 @@ export default function curveFinite(el) {
     reset();
     if (mode === 'compute') {
       side.replaceChildren(
-        h('div.cf-box', h('h5', 'Private key k'), h('div.row', kIn, btn('Go', () => go(), { cls: 'btn-primary btn-sm', icon: 'play' }), btn('', () => { kIn.value = 2 + Math.floor(Math.random() * (N - 3)); go(); }, { cls: 'btn-sm', icon: 'dice', title: 'Random k' })),
+        h('div.cf-box', h('h5', 'Private key k'), h('div.row', kIn, btn('Go', () => go(), { cls: 'btn-primary btn-sm' }), btn('Random k', () => { kIn.value = 2 + Math.floor(Math.random() * (N - 3)); go(); }, { cls: 'btn-sm' })),
           h('div', { style: { marginTop: '10px' } }, big)),
         h('div.cf-box', h('h5', 'Hops'), hist),
         h('div.cf-box', msg));
@@ -153,7 +154,7 @@ export default function curveFinite(el) {
         dotEl.get(key(pt)).classList.add('seen');
         if (g === secret) {
           msg.innerHTML = `<b style="color:var(--good)">Found it in ${tries} ${tries > 1 ? 'tries' : 'try'}!</b> k = ${secret}. With only ${N - 1} options you can just try them all. Bitcoin has about 1.16 × 10<sup>77</sup>.`;
-          const r = svg.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + 80);
+
         } else {
           msg.innerHTML = `${g}·G = (${pt.x}, ${pt.y}). Not Q. <span style="color:var(--muted)">Tries: ${tries}. Notice: being “close” to k gives no hint where the point lands.</span>`;
           guess.classList.remove('shake'); void guess.offsetWidth; guess.classList.add('shake');
@@ -162,7 +163,7 @@ export default function curveFinite(el) {
       guess.addEventListener('keydown', (e) => { if (e.key === 'Enter') check(); });
       side.replaceChildren(
         h('div.cf-box', h('h5', 'The challenge'), `Someone picked a secret k and published Q = k·G (red, at (${T.x}, ${T.y})). Find k.`),
-        h('div.cf-box', h('div.row', guess, btn('Check', check, { cls: 'btn-primary btn-sm' }), btn('', () => renderSide(), { cls: 'btn-sm btn-ghost', icon: 'reset', title: 'New secret' }))),
+        h('div.cf-box', h('div.row', guess, btn('Check', check, { cls: 'btn-primary btn-sm' }), btn('New secret', () => renderSide(), { cls: 'btn-sm btn-ghost' }))),
         h('div.cf-box', msg));
       msg.textContent = 'There is no formula to “divide” Q by G. You have to try values of k.';
     }

@@ -24,6 +24,26 @@
   <li><strong>Key path</strong>: everyone agrees and signs for <em>Q</em>. One 64-byte signature. The tree stays secret forever.</li>
   <li><strong>Script path</strong>: reveal just one leaf, plus the sibling hashes that prove it was in the tree. The other leaves stay hidden.</li>
 </ul>
+<figure class="fig"><svg viewBox="0 0 480 196" role="img" aria-label="Internal key P and the root of a script tree with leaves A, B and C combine into Q = P + t·G, where t = hash(P ‖ root). The output shows only Q. Spend by key path, one 64-byte signature, or by script path, revealing one leaf plus P and the sibling hashes">
+<defs><marker id="ah-tr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 1L10 5L0 9z"/></marker></defs>
+<rect class="bx" x="0" y="8" width="150" height="36" rx="3"/><text x="75" y="31" text-anchor="middle">internal key <tspan class="mono b">P</tspan></text>
+<path class="ln" d="M82 96L32 122M82 96L130 133L110 168M130 133L162 168"/>
+<g text-anchor="middle">
+<rect class="bx2" x="60" y="74" width="44" height="22" rx="3"/><text class="sm" x="82" y="90">root</text>
+<rect class="bx" x="10" y="122" width="44" height="22" rx="3"/><text class="sm" x="32" y="138">A</text>
+<rect class="bx" x="88" y="168" width="44" height="22" rx="3"/><text class="sm" x="110" y="184">B</text>
+<rect class="bx" x="140" y="168" width="44" height="22" rx="3"/><text class="sm" x="162" y="184">C</text>
+<rect class="acs ac" x="204" y="62" width="110" height="40" rx="3" stroke-width="1.4"/><text class="mono" x="259" y="87">Q = P + t·G</text>
+<text class="mut sm" x="259" y="122">t = hash(P ‖ root)</text>
+<text class="mut sm" x="259" y="140">the output shows only Q</text>
+</g>
+<text class="mut sm" x="0" y="184">script tree</text>
+<g class="ln" marker-end="url(#ah-tr)"><path d="M152 30L202 68"/><path d="M106 85H202"/><path d="M316 72L348 44"/><path d="M316 92L348 136"/></g>
+<rect class="bx" x="350" y="8" width="130" height="72" rx="4"/>
+<text class="b" x="362" y="30">Key path</text><text class="t2 sm" x="362" y="50">one 64-byte sig;</text><text class="t2 sm" x="362" y="68">tree stays secret</text>
+<rect class="bx" x="350" y="96" width="130" height="94" rx="4"/>
+<text class="b" x="362" y="118">Script path</text><text class="t2 sm" x="362" y="138">reveal one leaf,</text><text class="t2 sm" x="362" y="156">plus P and the</text><text class="t2 sm" x="362" y="174">sibling hashes</text>
+</svg><figcaption>Q hides both the internal key and the tree. Sign for Q (key path), or open one leaf with its proof (script path).</figcaption></figure>
 
 <div data-widget="schnorr-lab" data-opts='{"tab":"tree"}'></div>
 

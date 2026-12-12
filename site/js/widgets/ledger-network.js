@@ -6,22 +6,22 @@ css('ledger-network', `
 .ln-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 18px; align-items: start; }
 @media (max-width: 720px) { .ln-wrap { grid-template-columns: 1fr; } }
 .ln-svg { width: 100%; height: auto; }
-.ln-node circle.body { fill: var(--surface-2); stroke: var(--border-2); stroke-width: 2; transition: fill .3s, stroke .3s; }
+.ln-node circle.body { fill: var(--surface-2); stroke: var(--border-2); stroke-width: 1.5; transition: fill .2s var(--ease), stroke .2s var(--ease); }
 .ln-node.hit circle.body { stroke: var(--accent); fill: color-mix(in srgb, var(--accent) 22%, var(--surface-2)); }
 .ln-node.bad circle.body { stroke: var(--bad); fill: color-mix(in srgb, var(--bad) 22%, var(--surface-2)); }
 .ln-node.sel circle.ring { opacity: 1; }
-.ln-node circle.ring { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 4 4; opacity: 0; transition: opacity .2s; }
+.ln-node circle.ring { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 4; opacity: 0; transition: opacity .15s var(--ease); }
 .ln-node { cursor: pointer; }
-.ln-node text { font: 600 12px var(--font); fill: var(--text); text-anchor: middle; pointer-events: none; }
-.ln-node text.cnt { font: 600 10px var(--mono); fill: var(--muted); }
-.ln-edge { stroke: var(--border-2); stroke-width: 1.5; }
-.ln-pkt { fill: var(--accent); filter: drop-shadow(0 0 6px var(--accent)); }
-.ln-pkt.bad { fill: var(--bad); filter: drop-shadow(0 0 6px var(--bad)); }
-.ln-x { font: 800 20px var(--font); fill: var(--bad); text-anchor: middle; }
-.ln-ledger { border: 1px solid var(--border); border-radius: 12px; background: var(--bg-2); overflow: hidden; }
-.ln-ledger h4 { margin: 0; padding: 9px 12px; font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; }
+.ln-node text { font: 600 12px var(--sans); fill: var(--text); text-anchor: middle; pointer-events: none; }
+.ln-node text.cnt { font: 500 10px var(--mono); fill: var(--muted); }
+.ln-edge { stroke: var(--border-2); stroke-width: 1.2; }
+.ln-pkt { fill: var(--accent-fill); }
+.ln-pkt.bad { fill: var(--bad); }
+.ln-x { font: 700 20px var(--sans); fill: var(--bad); text-anchor: middle; }
+.ln-ledger { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--bg-2); overflow: hidden; }
+.ln-ledger h4 { margin: 0; padding: 9px 12px; font: 600 13px var(--sans); color: var(--text-2); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; }
 .ln-ledger ol { list-style: none; margin: 0; padding: 6px; max-height: 230px; overflow-y: auto; font: 12.5px/1.4 var(--mono); }
-.ln-ledger li { padding: 6px 8px; border-radius: 7px; color: var(--text-2); display: flex; justify-content: space-between; gap: 8px; animation: rise .4s var(--ease) both; }
+.ln-ledger li { padding: 6px 8px; border-radius: var(--r); color: var(--text-2); display: flex; justify-content: space-between; gap: 8px; animation: rise .2s var(--ease) both; }
 .ln-ledger li:nth-child(odd) { background: var(--surface); }
 .ln-ledger li b { color: var(--accent); font-weight: 600; }
 .ln-log { font-size: 13px; color: var(--muted); min-height: 1.4em; }
@@ -31,7 +31,7 @@ const NAMES = ['Alice', 'Bob', 'Carol', 'Dan', 'Eve', 'Frank', 'Gus', 'Hana'];
 const BAL_START = 10;
 
 export default function ledgerNetwork(el) {
-  const { body, setFoot } = frame(el, { title: 'One ledger, many copies', sub: 'Click a node to see its copy of the ledger', icon: 'network', tag: 'Simulation' });
+  const { body, setFoot } = frame(el, { title: 'One ledger, many copies', sub: 'Click a node to see its copy of the ledger', tag: 'Simulation' });
   const W = 440, H = 340, cx = W / 2, cy = H / 2, R = 125;
   const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'ln-svg' });
   const gEdges = s('g'), gPk = s('g'), gNodes = s('g');
@@ -119,8 +119,8 @@ export default function ledgerNetwork(el) {
     }
     drawLedger();
     log.innerHTML = isValid
-      ? `<b style="color:var(--good)">✓ Every node</b> checked it and added “${tx.from} → ${tx.to} ${tx.amt} ₿”. All copies are identical.`
-      : `<b style="color:var(--bad)">✕ Rejected</b> by ${rejected} neighbour${rejected > 1 ? 's' : ''}. ${tx.from} doesn’t have ${tx.amt} ₿, so nobody passed it on.`;
+      ? `<b style="color:var(--good)">Every node</b> checked it and added “${tx.from} → ${tx.to} ${tx.amt} ₿”. All copies are identical.`
+      : `<b style="color:var(--bad)">Rejected</b> by ${rejected} neighbour${rejected > 1 ? 's' : ''}. ${tx.from} doesn’t have ${tx.amt} ₿, so nobody passed it on.`;
     busy = false; sendB.disabled = cheatB.disabled = false;
   };
 
@@ -134,14 +134,14 @@ export default function ledgerNetwork(el) {
     const amt = Math.max(1, Math.min(bal, 1 + ((Math.random() * 4) | 0)));
     log.textContent = `${from.name} broadcasts a payment to its peers…`;
     broadcast(from, { from: from.name, to: to.name, amt }, true);
-  }, { cls: 'btn-primary', icon: 'play' });
+  }, { cls: 'btn-primary' });
   const cheatB = btn('Try to cheat', () => {
     if (busy) return;
     const from = nodes[selected];
     const bal = balance(from, from.name);
     log.textContent = `${from.name} tries to spend 1000 ₿ while owning only ${bal} ₿…`;
     broadcast(from, { from: from.name, to: 'Mallory', amt: 1000 }, false);
-  }, { cls: 'btn-bad', icon: 'alert' });
+  }, { cls: 'btn-bad' });
   setFoot(sendB, cheatB, h('span.grow'), h('span', 'Sender = the selected node'));
   paintSel(); drawLedger();
 }

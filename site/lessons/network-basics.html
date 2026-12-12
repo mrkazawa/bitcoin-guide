@@ -18,6 +18,23 @@
   <li>Every node now follows that longer branch. Nodes that had the other block switch over: this is a <g-t>reorg</g-t>. The losing block becomes a <g-t k="stale block">stale block</g-t>, and any of its transactions not in the winning branch go back to waiting.</li>
 </ol>
 
+<figure class="fig"><svg viewBox="0 0 460 140" role="img" aria-label="Block 100 has two children at height 101, A and B; block 102 extends B, so A becomes stale">
+<rect x="10" y="58" width="64" height="34" rx="3" class="bx"/>
+<text x="42" y="80" text-anchor="middle" class="mono sm">#100</text>
+<rect x="110" y="20" width="72" height="34" rx="3" class="bx dash"/>
+<text x="146" y="42" text-anchor="middle" class="mono sm mut">#101 A</text>
+<text x="192" y="42" text-anchor="start" class="mut sm">stale</text>
+<rect x="110" y="96" width="72" height="34" rx="3" class="bx acs"/>
+<text x="146" y="118" text-anchor="middle" class="mono sm">#101 B</text>
+<rect x="212" y="96" width="64" height="34" rx="3" class="bx acs"/>
+<text x="244" y="118" text-anchor="middle" class="mono sm">#102</text>
+<path d="M74 75L110 37" class="ln dash"/>
+<path d="M74 75L110 113" class="ln"/>
+<path d="M182 113H212" class="ln"/>
+<text x="290" y="110" text-anchor="start" class="sm">most work:</text>
+<text x="290" y="127" text-anchor="start" class="sm">every node follows</text>
+</svg><figcaption>A and B both sit at height 101; block 102 lands on B, so every node follows that branch and A goes stale.</figcaption></figure>
+
 <h2>The one rule everyone follows</h2>
 <p>Nodes follow the valid chain with the <g-t k="most work">most total work</g-t> (usually the longest). No vote, no leader. Because every node runs the same rules on the same data, they all end up agreeing. This is Bitcoin’s <g-t>consensus</g-t>.</p>
 

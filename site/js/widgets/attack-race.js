@@ -7,28 +7,28 @@ css('attack-race', `
 .ar-ctrl { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 @media (max-width: 640px) { .ar-ctrl { grid-template-columns: 1fr; } }
 .ar-ctrl .lab { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
-.ar-ctrl .lab b { color: var(--text); font: 700 14px var(--mono); }
+.ar-ctrl .lab b { color: var(--text); font: 600 14px var(--mono); }
 .ar-track { margin: 18px 0 6px; display: grid; gap: 8px; }
 .ar-lane { display: grid; grid-template-columns: 92px minmax(0, 1fr) 34px; gap: 10px; align-items: center; }
-.ar-lane .nm { font-size: 12.5px; font-weight: 650; color: var(--text-2); }
-.ar-lane .cnt { font: 700 14px var(--mono); text-align: right; color: var(--text); }
-.ar-blocks { display: flex; gap: 4px; height: 26px; align-items: center; overflow: hidden; }
-.ar-b { flex: none; width: 22px; height: 22px; border-radius: 6px; animation: pop .35s var(--spring) both; }
+.ar-lane .nm { font-size: 12.5px; font-weight: 600; color: var(--text-2); }
+.ar-lane .cnt { font: 600 14px var(--mono); text-align: right; color: var(--text); }
+.ar-blocks { display: flex; gap: 4px; height: 26px; align-items: center; overflow: hidden; padding-left: 3px; }
+.ar-b { flex: none; width: 20px; height: 20px; border-radius: var(--r); animation: pop .18s var(--ease) both; }
 .ar-lane.hon .ar-b { background: color-mix(in srgb, var(--good) 70%, transparent); }
-.ar-lane.hon .ar-b.pay { background: var(--good); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--good); }
+.ar-lane.hon .ar-b.pay { background: var(--good); outline: 2px solid var(--good); outline-offset: 1px; }
 .ar-lane.att .ar-b { background: color-mix(in srgb, var(--bad) 70%, transparent); }
-.ar-lane.att .ar-b.pay { background: var(--bad); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--bad); }
-.ar-b.ghost { background: transparent !important; border: 1.5px dashed var(--border-2); animation: none; }
-.ar-msg { min-height: 44px; font-size: 14px; color: var(--text-2); padding: 10px 12px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--border); }
+.ar-lane.att .ar-b.pay { background: var(--bad); outline: 2px solid var(--bad); outline-offset: 1px; }
+.ar-b.ghost { background: transparent !important; border: 1px dashed var(--border-2); animation: none; }
+.ar-msg { min-height: 44px; font-size: 14px; color: var(--text-2); padding: 10px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); }
 .ar-msg b { color: var(--text); }
 .ar-table { display: table !important; width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 13px; }
 .ar-table td:last-child { width: 100%; }
 .ar-table th { white-space: nowrap; }
 .ar-table td, .ar-table th { padding: 4px 8px; border-bottom: 1px solid var(--border); text-align: left; }
-.ar-table th { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.ar-table th { font-size: 12.5px; font-weight: 500; color: var(--muted); }
 .ar-table td.num { font-family: var(--mono); white-space: nowrap; width: 110px; }
-.ar-table tr.on td { background: var(--accent-soft); color: var(--text); font-weight: 650; }
-.ar-bar { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--bad), var(--amber)); transition: width .4s var(--ease); min-width: 2px; }
+.ar-table tr.on td { background: var(--accent-soft); color: var(--text); font-weight: 600; }
+.ar-bar { height: 8px; border-radius: 1px; background: color-mix(in srgb, var(--bad) 75%, transparent); transition: width .25s var(--ease); min-width: 2px; }
 `);
 
 // Satoshi's formula (Bitcoin whitepaper, section 11)
@@ -60,7 +60,7 @@ function race(q, z, giveUp = 30) {
 }
 
 export default function attackRace(el) {
-  const { body, setFoot } = frame(el, { title: 'Double-spend race', sub: 'Attacker vs. the honest network', icon: 'shield', tag: 'Simulation' });
+  const { body, setFoot } = frame(el, { title: 'Double-spend race', sub: 'Set the odds, then run a race', tag: 'Simulation' });
   let q = 0.3, z = 2, alive = true, running = false;
   const qIn = h('input.range', { type: 'range', min: 1, max: 50, value: 30, 'aria-label': 'Attacker hashrate' });
   const zIn = h('input.range', { type: 'range', min: 0, max: 10, value: 2, 'aria-label': 'Confirmations' });
@@ -115,14 +115,14 @@ export default function attackRace(el) {
       ? `<b style="color:var(--bad)">Attacker wins.</b> The secret chain caught up (${r.att} vs ${r.hon}). One more block and the attacker publishes a longer chain; nodes reorg to it and the payment vanishes.`
       : `<b style="color:var(--good)">Honest chain wins.</b> The attacker fell ${r.hon - r.att} blocks behind and gave up. Those blocks are worthless.`;
     running = false; raceB.disabled = mcB.disabled = false;
-  }, { cls: 'btn-primary', icon: 'play' });
+  }, { cls: 'btn-primary' });
   const mcB = btn('Run 10,000 races', () => {
     let wins = 0;
     const N = 10000;
     for (let i = 0; i < N; i++) if (race(q, z).success) wins++;
     const P = attackerSuccess(q, z);
     msg.innerHTML = `Attacker won <b>${wins.toLocaleString('en-US')}</b> of ${N.toLocaleString('en-US')} races = <b>${((wins / N) * 100).toFixed(2)}%</b>. Whitepaper formula: <b>${(P * 100).toFixed(2)}%</b>. (Small differences are randomness; the formula is an approximation.)`;
-  }, { icon: 'zap' });
+  });
   setFoot(raceB, mcB, h('span.grow'), h('span', 'At q ≥ 50% the attacker always wins eventually.'));
   resetLanes(); paintTable();
   msg.innerHTML = 'Set the attacker’s hashrate and the number of confirmations, then run a race.';

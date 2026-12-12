@@ -29,6 +29,24 @@
     <tr><td>Examples</td><td>P2SH (2012), <g-t>segwit</g-t> (2017), <g-t>taproot</g-t> (2021)</td><td>Bitcoin Cash split off in 2017</td></tr>
   </tbody>
 </table>
+<figure class="fig"><svg viewBox="0 0 480 186" role="img" aria-label="Soft fork: the set of blocks valid under the new rules lies inside the old set, so old nodes accept a new block. Hard fork: the new set reaches outside the old one, and old nodes reject a block there.">
+  <text class="b" x="20" y="20">Soft fork: stricter</text>
+  <text class="b" x="260" y="20">Hard fork: looser</text>
+  <rect class="bx2" x="20" y="34" width="200" height="112" rx="4"/>
+  <text class="sm t2" x="30" y="54">old rules</text>
+  <rect class="ln ac" x="62" y="68" width="140" height="64" rx="4"/>
+  <text class="sm" x="72" y="88">new rules</text>
+  <rect class="t" x="74" y="106" width="14" height="12"/>
+  <text class="sm" x="96" y="117">new block</text>
+  <text class="sm good b" x="20" y="172">old nodes accept it</text>
+  <rect class="bx2" x="260" y="34" width="140" height="112" rx="4"/>
+  <text class="sm t2" x="270" y="54">old rules</text>
+  <rect class="ln ac" x="330" y="68" width="140" height="64" rx="4"/>
+  <text class="sm" x="340" y="88">new rules</text>
+  <rect class="t" x="428" y="94" width="14" height="12"/>
+  <text class="sm" x="435" y="123" text-anchor="middle">new block</text>
+  <text class="sm bad b" x="260" y="172">old nodes reject it</text>
+</svg><figcaption>A soft fork's valid blocks are a subset of the old ones; a hard fork's reach outside, so old nodes split off.</figcaption></figure>
 
 <div class="key">
   <ul>

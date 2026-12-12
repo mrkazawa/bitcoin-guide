@@ -11,6 +11,29 @@
   <li>The change is limited to 4× in either direction per epoch.</li>
 </ol>
 <p>Too fast → smaller target → harder. Too slow → bigger target → easier. No vote and no coordinator: every node computes the same number from the block timestamps.</p>
+<figure class="fig"><svg viewBox="0 0 480 242" role="img" aria-label="Feedback loop. Hashrate joins: epoch takes 10 days, target times 10/14, harder. Hashrate leaves: epoch takes 21 days, target times 21/14, easier. Both lead back to about 10 minutes per block.">
+  <defs><marker id="ah-dif" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah" d="M0 0L8 4L0 8z"/></marker></defs>
+  <text class="b" x="125" y="18" text-anchor="middle">Hashrate joins</text>
+  <text class="b" x="355" y="18" text-anchor="middle">Hashrate leaves</text>
+  <rect class="bx" x="25" y="30" width="200" height="50" rx="3"/>
+  <rect class="bx" x="255" y="30" width="200" height="50" rx="3"/>
+  <text x="125" y="51" text-anchor="middle">Blocks too fast</text>
+  <text class="sm mut" x="125" y="69" text-anchor="middle">epoch took 10 days</text>
+  <text x="355" y="51" text-anchor="middle">Blocks too slow</text>
+  <text class="sm mut" x="355" y="69" text-anchor="middle">epoch took 21 days</text>
+  <path class="ln" d="M125 80V104" marker-end="url(#ah-dif)"/><path class="ln" d="M355 80V104" marker-end="url(#ah-dif)"/>
+  <rect class="bx" x="25" y="106" width="200" height="50" rx="3"/>
+  <rect class="bx" x="255" y="106" width="200" height="50" rx="3"/>
+  <text class="mono" x="125" y="127" text-anchor="middle">target × 10/14</text>
+  <text class="sm mut" x="125" y="145" text-anchor="middle">smaller target: harder</text>
+  <text class="mono" x="355" y="127" text-anchor="middle">target × 21/14</text>
+  <text class="sm mut" x="355" y="145" text-anchor="middle">bigger target: easier</text>
+  <path class="ln" d="M125 156L200 180" marker-end="url(#ah-dif)"/><path class="ln" d="M355 156L280 180" marker-end="url(#ah-dif)"/>
+  <rect class="acs ac" x="150" y="182" width="180" height="36" rx="3" stroke-width="1.4"/>
+  <text class="b" x="240" y="205" text-anchor="middle">≈ 10 min per block</text>
+  <path class="ln dash" d="M150 200H10V55H23" marker-end="url(#ah-dif)"/><path class="ln dash" d="M330 200H470V55H457" marker-end="url(#ah-dif)"/>
+  <text class="sm mut" x="16" y="234">until hashrate changes again</text>
+</svg><figcaption>Whichever way the hashrate moves, the retarget pushes block times back toward 10 minutes.</figcaption></figure>
 
 <div data-widget="difficulty-sim"></div>
 

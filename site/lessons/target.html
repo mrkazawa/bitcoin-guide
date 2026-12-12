@@ -4,6 +4,24 @@
 <p>A block hash is 256 bits, so it is just a number between 0 and 2²⁵⁶. The <g-t>target</g-t> is another 256-bit number. The rule is a single comparison:</p>
 <p style="text-align:center;font:600 1.15rem var(--mono);color:var(--text)">hash &lt; target → valid block</p>
 <p>Small numbers written in 64 hex digits start with zeros. That is why valid block hashes look like <code>0000000000000000000233…</code>. The zeros are a side effect, not the rule.</p>
+<figure class="fig"><svg viewBox="0 0 480 196" role="img" aria-label="Number line of all hashes from 0 to 2 to the 256. The genesis target sits about 1 in 4.3 billion of the way along. Zoomed in, hashes below the target are valid, hashes above are not.">
+  <text class="sm t2" x="20" y="16">every possible hash</text>
+  <path class="ln" d="M20 46H436M20 40V52M436 40V52"/>
+  <path class="ln ac" d="M22 36V56"/>
+  <text class="sm tac" x="30" y="40">target ≈ 1 / 4.3 billion of the way</text>
+  <text class="mono sm" x="14" y="51" text-anchor="end">0</text>
+  <text class="mono sm" x="442" y="51">2²⁵⁶</text>
+  <path class="ln dash" d="M20 52L20 110M23 52L460 110"/>
+  <rect class="goods" x="20" y="110" width="220" height="32"/>
+  <rect class="bx" x="240" y="110" width="220" height="32"/>
+  <text class="sm" x="130" y="131" text-anchor="middle">hash &lt; target: valid</text>
+  <text class="sm t2" x="350" y="131" text-anchor="middle">too big: invalid</text>
+  <path class="ln ac" d="M240 102V150" stroke-width="1.5"/>
+  <text class="mono sm" x="20" y="166">0</text>
+  <text class="sm" x="460" y="166" text-anchor="end">2 × target</text>
+  <text class="sm tac b" x="240" y="166" text-anchor="middle">target</text>
+  <text class="mono sm mut" x="240" y="184" text-anchor="middle">00000000ffff0000…</text>
+</svg><figcaption>The genesis target covers about 1 in 4.3 billion of all possible hashes; only hashes left of it win.</figcaption></figure>
 
 <h2>Bits: the target in 4 bytes</h2>
 <p>Storing 32 bytes for the target would waste header space, so the header stores it in compact form called <g-t>bits</g-t>:</p>
