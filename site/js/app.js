@@ -2,7 +2,6 @@
 import { CHAPTERS, LESSONS, TOOLS, lessonById, lessonIndex } from './lessons.js';
 import { GLOSSARY, lookup } from './glossary.js';
 import { h, $, $$, icon, store, readOpts, copyText } from './ui/dom.js';
-import { dueCount } from './review-store.js';
 
 const app = $('#app');
 let cleanups = [];
@@ -58,9 +57,8 @@ function milestone(ch) {
     h('h3', all ? `You passed all ${LESSONS.length} quizzes` : ch.title),
     h('p', `${ch.lessons.length} of ${ch.lessons.length} quizzes passed · ${fmtDay(store.get().chDone?.[ch.id] || Date.now())}`),
     h('ul.milestone-list', ch.lessons.map((l) => h('li', h('span.dot.done', { 'aria-hidden': 'true' }), l.title))),
-    h('p.milestone-note', 'Anything you missed along the way comes back on the Review page, spaced over the next weeks.'),
     h('div.row',
-      nextCh && !all ? h('a.btn.btn-primary', { href: `#/learn/${nextCh.lessons[0].id}` }, `Start chapter ${nextCh.n}: ${nextCh.title}`) : h('a.btn.btn-primary', { href: '#/review' }, 'Go to review'),
+      nextCh && !all ? h('a.btn.btn-primary', { href: `#/learn/${nextCh.lessons[0].id}` }, `Start chapter ${nextCh.n}: ${nextCh.title}`) : h('a.btn.btn-primary', { href: '#/tools' }, 'Open the tools'),
       h('button.btn', { on: { click: () => copyText(text) } }, 'Copy as text')));
 }
 
@@ -81,7 +79,6 @@ function shell() {
     h('a.brand', { href: '#/' }, h('span.brand-mark', '₿'), h('span', 'Bitcoin, Byte by Byte')),
     h('nav.top-links',
       h('a', { href: '#/learn/what-is-bitcoin', 'data-nav': 'learn' }, 'Learn'),
-      h('a', { href: '#/review', 'data-nav': 'review' }, 'Review', h('span.count.review-count', { hidden: true })),
       h('a', { href: '#/tools', 'data-nav': 'tools' }, 'Tools'),
       h('a', { href: '#/glossary', 'data-nav': 'glossary' }, 'Glossary')),
     h('div.spacer'),
@@ -119,8 +116,6 @@ function sidebar() {
     frag.append(sec);
   }
   frag.append(h('div.side-foot',
-    statusLegend(),
-    h('a', { href: '#/review' }, 'Review missed questions', h('span.count.review-count', { hidden: true })),
     h('a', { href: '#/tools' }, 'All tools'),
     h('a', { href: '#/glossary' }, 'Glossary'),
     h('div', { style: { marginTop: '8px' } }, 'Progress is saved in this browser.')));
@@ -130,7 +125,6 @@ function sidebar() {
 // two states only: completed (quiz passed) or not
 const STATUS = { done: 'Completed (quiz passed)', '': 'Not completed' };
 const statusDot = (st = '', attrs = {}) => { st = st === 'done' ? 'done' : ''; return h('span.dot', { class: st, role: 'img', 'aria-label': STATUS[st], title: STATUS[st], ...attrs }); };
-const statusLegend = () => h('div.status-legend', ['', 'done'].map((st) => h('span', h('span.dot', { class: st, 'aria-hidden': 'true' }), st ? 'Completed' : 'Not completed')));
 
 function renderSidebarState() {
   const p = progress.get();
@@ -139,8 +133,6 @@ function renderSidebarState() {
     const st = p[d.dataset.dot] === 'done' ? 'done' : '';
     d.setAttribute('aria-label', STATUS[st]); d.title = STATUS[st];
   }
-  const due = dueCount();
-  for (const c of $$('.review-count')) { c.textContent = due; c.hidden = !due; c.title = `${due} due`; }
   for (const c of $$('[data-count]')) {
     const ch = CHAPTERS.find((x) => x.id === c.dataset.count);
     c.textContent = `${ch.lessons.filter((l) => p[l.id] === 'done').length}/${ch.lessons.length}`;
@@ -179,7 +171,6 @@ async function route() {
     else if (kind === 'tools') renderTools(main);
     else if (kind === 'tool' && TOOLS.find((t) => t.id === id)) await renderTool(main, TOOLS.find((t) => t.id === id));
     else if (kind === 'glossary') renderGlossary(main, id);
-    else if (kind === 'review') await (await import('./review.js')).renderReview(main, { fetchLesson, lessonById, onChange: renderSidebarState });
     else await renderHome(main);
   };
   if (document.startViewTransition && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches && main.childElementCount) {
@@ -378,8 +369,7 @@ async function renderHome(main) {
     h('p.lead', `How Bitcoin works, from the shared ledger down to the bytes. ${LESSONS.length} short lessons; each one has something to click, change and break.`),
     h('div.row',
       h('a.btn.btn-primary.btn-lg', { href: `#/learn/${start.id}` }, resume ? `Continue: ${resume.title}` : 'Start lesson 1'),
-      done ? h('span.resume', `${done} of ${LESSONS.length} lessons passed`) : h('a', { href: '#/tools' }, 'or open the tools')),
-    dueCount() ? h('a.review-due', { href: '#/review' }, h('span.count', dueCount()), `review question${dueCount() === 1 ? '' : 's'} waiting from earlier quizzes`, h('span.go', 'Review now →')) : null);
+      done ? h('span.resume', `${done} of ${LESSONS.length} lessons passed`) : h('a', { href: '#/tools' }, 'or open the tools')));
 
   // A real instrument on the front page: SHA-256 of whatever you type.
   const FIRST = 'Hello, Bitcoin', FIRST_HASH = 'd8125d715a1f87012093af8dfd389e1d96d9c68ab58bf024a7a8d9e73056724b';
@@ -397,7 +387,7 @@ async function renderHome(main) {
       h('p', h('a', { href: '#/learn/hashing' }, 'Lesson 2.2: Hash functions'))),
     h('div', h('label.label', { for: 'try-in' }, 'Text'), Object.assign(input, { id: 'try-in' }), h('div.label', { style: { marginTop: '10px' } }, 'SHA-256'), outEl));
 
-  const toc = h('section.toc-home', h('h2', 'Contents'), statusLegend(), h('div.toc-chs', CHAPTERS.map((ch) =>
+  const toc = h('section.toc-home', h('h2', 'Contents'), h('div.toc-chs', CHAPTERS.map((ch) =>
     h('div.toc-ch',
       h('h3', h('span.n', ch.n), ch.title, store.get().chDone?.[ch.id] && h('span.ch-done', { title: 'Every quiz in this chapter passed' }, h('span.dot.done', { 'aria-hidden': 'true' }), `Complete · ${fmtDay(store.get().chDone[ch.id])}`)), h('p', ch.blurb),
       h('ol', ch.lessons.map((l, i) => h('li', h('a', { href: `#/learn/${l.id}` },
@@ -457,19 +447,31 @@ function openPalette() {
     ...Object.entries(GLOSSARY).map(([k, g]) => ({ type: 'Term', name: g.t, desc: g.d, href: g.l ? `#/learn/${g.l}` : '#/glossary', s: `${g.t} ${k}` })),
   ];
   let sel = 0, shown = [];
-  const input = h('input', { placeholder: 'Search lessons, tools and terms…', 'aria-label': 'Search' });
-  const list = h('ul');
-  const wrap = h('div.palette-wrap', { on: { click: (e) => { if (e.target === wrap) close(); } } }, h('div.palette', input, list));
+  const input = h('input', { placeholder: 'Search lessons, tools and terms', 'aria-label': 'Search', autocomplete: 'off', spellcheck: 'false' });
+  const list = h('div.palette-list', { role: 'listbox' });
+  const wrap = h('div.palette-wrap', { on: { click: (e) => { if (e.target === wrap) close(); } } },
+    h('div.palette', { role: 'dialog', 'aria-label': 'Search' },
+      h('div.palette-head', icon('search', 18), input, h('button.palette-esc', { 'aria-label': 'Close search', on: { click: () => close() } }, 'Esc')),
+      list));
   const close = () => wrap.remove();
   const go = (it) => { if (it) { location.hash = it.href; close(); } };
+  const GROUPS = { Lesson: 'Lessons', Tool: 'Tools', Term: 'Terms' };
   const draw = () => {
     const q = input.value.toLowerCase().trim();
     const words = q.split(/\s+/).filter(Boolean);
-    shown = (q ? items.filter((it) => words.every((w) => it.s.toLowerCase().includes(w)))
-      .sort((a, b) => (b.name.toLowerCase().startsWith(q) - a.name.toLowerCase().startsWith(q))) : items.filter((i) => i.type !== 'Term')).slice(0, 40);
+    const hits = q ? items.filter((it) => words.every((w) => it.s.toLowerCase().includes(w))) : items.filter((i) => i.type !== 'Term');
+    // grouped (Lessons, Tools, Terms); inside a group, names starting with the query first
+    shown = Object.keys(GROUPS).flatMap((t) => hits.filter((it) => it.type === t)
+      .sort((a, b) => q ? b.name.toLowerCase().startsWith(q) - a.name.toLowerCase().startsWith(q) : 0).slice(0, 15));
     sel = Math.min(sel, Math.max(0, shown.length - 1));
-    list.replaceChildren(...(shown.length ? shown.map((it, i) => h(`li${i === sel ? '.on' : ''}`, { on: { click: () => go(it), mousemove: () => { if (sel !== i) { sel = i; draw(); } } } },
-      h('span.pt', it.type), h('span.pn', it.name), h('span.pd', it.desc))) : [h('div.empty', 'Nothing found')]));
+    const rows = [];
+    shown.forEach((it, i) => {
+      if (it.type !== shown[i - 1]?.type) rows.push(h('div.palette-group', GROUPS[it.type]));
+      rows.push(h(`a.palette-item${i === sel ? '.on' : ''}`, { href: it.href, role: 'option', 'aria-selected': String(i === sel),
+        on: { click: (e) => { e.preventDefault(); go(it); }, mousemove: () => { if (sel !== i) { sel = i; draw(); } } } },
+        h('span.pn', it.name), h('span.pd', it.desc)));
+    });
+    list.replaceChildren(...(rows.length ? rows : [h('p.palette-empty', `Nothing matches “${input.value.trim()}”.`)]));
     list.querySelector('.on')?.scrollIntoView({ block: 'nearest' });
   };
   input.addEventListener('input', () => { sel = 0; draw(); });

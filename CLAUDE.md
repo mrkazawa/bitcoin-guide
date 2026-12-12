@@ -29,7 +29,7 @@ These rules are the project's philosophy. Every change must follow them. If a ch
 
 - **Visible finish line**: per-chapter "2/5", overall "N of 30 passed", and the "Continue: <lesson>" button on the home page.
 - **Short lessons that end in a win**: 3-7 minutes, completed only by passing the quiz.
-- **Spaced review** (`js/review-store.js`, page `#/review`): every missed quiz question comes back after 1 day, then 3, 7, 21 days per correct answer, then it is mastered; a miss resets to 1 day. The home page and the Review link show how many are due. Questions are keyed by lesson id + hash of the question text, so editing a question's wording drops it from the queue (fine).
+- **No review feature** (user decision): no spaced-review queue, no Review page. A missed quiz is retaken from the lesson.
 - **Chapter milestone**: passing the last quiz of a chapter shows an inline completion panel (lesson list, date, next chapter, copy-as-text) and marks the chapter "Complete" in the home contents. No confetti, no modal, no points, streaks or leaderboards.
 
 ## 3. Fast and light
@@ -68,7 +68,7 @@ A clean technical book: white page, near-black text, gray hairlines, real data i
 ### Good UI/UX rules (researched; follow them)
 
 Status and keys (learned the hard way)
-- Lesson status has **two states only** (user decision): **empty gray ring** = not completed, **solid green circle with a check** = completed (quiz passed). No "read" or "in progress" state. Always with a text label (title/aria-label) and a visible legend near the list. Never a ring with a center dot: it reads as a radio button.
+- Lesson status has **two states only** (user decision): **empty gray ring** = not completed, **solid green circle with a check** = completed (quiz passed). No "read" or "in progress" state. Always with a text label (title/aria-label). **No legend** for it (user decision): the check mark explains itself. Never a ring with a center dot: it reads as a radio button.
 - The current page is marked with a neutral highlight (gray fill + bold), never the same green as "passed".
 - Show progress where it matters: "2/5" quizzes passed per chapter, "N of 30 passed" overall.
 - Every chart or drawing that uses color has a **legend with real swatches** (`legend()` in `ui/dom.js`: box, line, dash, dot, ring, outline) right under it. Never explain colors in prose ("green line = ...").
@@ -89,6 +89,7 @@ Layout and spacing
 - Hierarchy through weight and color before size. One primary element per view (Refactoring UI).
 - Few borders: separate with spacing or a background shift first.
 - Keep conventions: sidebar contents, prev/next, search (Jakob's Law, NN/g heuristic 4).
+- Every popup window (quiz, search) is the same window: blurred backdrop, `--surface` panel, `--border-2` frame, `--r-lg`, one shadow, accent-soft selected row like the nav. Full screen on phones.
 
 Interaction and feedback
 - Every action shows a visible result within ~400 ms; longer work shows progress (NN/g heuristic 1, Doherty threshold).
@@ -134,7 +135,7 @@ Components and decoration
 - An icon above or beside every heading; generic line icons as decoration; emoji as icons.
 - Pill badges everywhere; every button styled as primary.
 - Decorative sparklines, fake charts, particles, confetti, sparkles.
-- Modals for things that can be inline. The one exception is the lesson quiz: it runs in a focus window (native `<dialog>`: Esc and the ✕ close it, focus stays inside, full screen on phones) opened from a "Check yourself" card in the lesson, so the learner answers without the lesson text in view. Its backdrop blurs the page (`backdrop-filter`); that is the only allowed blur, never on panels or cards.
+- Modals for things that can be inline. The one exception is the lesson quiz: it runs in a focus window (native `<dialog>`: Esc and the ✕ close it, focus stays inside, full screen on phones) opened from a "Check yourself" card in the lesson, so the learner answers without the lesson text in view. Search (Ctrl K) uses the same window. Their backdrop blurs the page (`backdrop-filter`); that is the only allowed blur, never on panels or cards.
 
 Motion
 - Bounce/elastic/spring easing, hover-scale on every card, fade-up-on-scroll reveals, `transition: all`.
@@ -150,14 +151,13 @@ Before finishing any UI change, check the screen against these lists. Two or mor
 ```
 site/            static site (served as-is, no build)
   index.html     shell; css/ base.css (tokens, layout) + components.css
-  js/app.js      router (#/learn/<id>, #/review, #/tools, #/tool/<id>, #/glossary), sidebar, search, quiz gating, chapter milestone
-  js/review.js   review page (lazy); js/review-store.js schedule
+  js/app.js      router (#/learn/<id>, #/tools, #/tool/<id>, #/glossary), sidebar, search, quiz gating, chapter milestone
   js/lessons.js  course outline · js/glossary.js terms · js/ui/ shared DOM helpers
   js/lib/        Bitcoin crypto from scratch (BigInt), fully tested
   js/widgets/    one file per widget, lazy-loaded
   lessons/*.html lesson fragments
   sw.js          service worker (version stamped in CI)
-tests/           node tests: library vectors, quiz pools, size budgets, style rules, contrast, review schedule
+tests/           node tests: library vectors, quiz pools, size budgets, style rules, contrast
 ```
 
 - Progress lives in `localStorage` key `bbb:v1`. A lesson is complete only after its quiz is passed (all 5 drawn questions right).
@@ -168,7 +168,7 @@ tests/           node tests: library vectors, quiz pools, size budgets, style ru
 The host has no Node; run everything in Docker (Git Bash: prefix with `MSYS_NO_PATHCONV=1`).
 
 ```bash
-# all tests (library, quiz pools, budgets, style rules, contrast, review schedule)
+# all tests (library, quiz pools, budgets, style rules, contrast)
 docker run --rm -v "$PWD":/w -w /w node:24-alpine sh -c 'for t in tests/*.test.mjs; do node $t || exit 1; done'
 # dev server with live files
 docker run -d --rm --name bbb-dev -p 8890:80 -v "$PWD/site":/usr/share/nginx/html:ro -v "$PWD/nginx.conf":/etc/nginx/conf.d/default.conf:ro nginx:1.31.10-alpine

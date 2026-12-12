@@ -181,9 +181,6 @@ kbd { font: 500 12px/1 var(--mono); padding: 3px 5px; border-radius: var(--r); b
 .dot { box-sizing: border-box; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border-2); flex: none; display: grid; place-items: center; }
 .dot.done { background: var(--good); border-color: var(--good); }
 .dot.done::after { content: ''; width: 8px; height: 4px; border-left: 2px solid var(--on-good); border-bottom: 2px solid var(--on-good); transform: translateY(-1px) rotate(-45deg); }
-.status-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--text-2); margin: 0 0 14px; }
-.status-legend span { display: inline-flex; align-items: center; gap: 7px; }
-.side-foot .status-legend { flex-direction: column; margin-bottom: 14px; }
 .side-ch-count { margin-left: auto; font: 400 14px/1 var(--sans); color: var(--muted); }
 .side-ch-count + .chev { margin-left: 6px; }
 .side-foot { margin: 20px 8px 0; padding-top: 14px; border-top: 1px solid var(--border); font-size: 14px; color: var(--muted); }

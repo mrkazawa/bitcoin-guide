@@ -199,16 +199,30 @@
 .gloss-item:target { background: var(--accent-soft); }
 
 /* Search palette */
-.palette-wrap { position: fixed; inset: 0; z-index: 100; display: grid; place-items: start center; padding-top: 12vh; background: rgba(20, 18, 14, 0.4); animation: fade 0.12s; }
-.palette { width: min(600px, 94vw); border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--border-2); box-shadow: var(--shadow-lg); overflow: hidden; }
-.palette input { width: 100%; padding: 14px 16px; border: 0; border-bottom: 1px solid var(--border); background: transparent; font-size: 16px; outline: none; color: var(--text); }
-.palette ul { list-style: none; margin: 0; padding: 4px; max-height: 55vh; overflow-y: auto; }
-.palette li { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: var(--r); cursor: pointer; }
-.palette li.on { background: var(--surface-2); }
-.palette li .pt { font-size: 14px; color: var(--muted); width: 52px; flex: none; }
-.palette li .pn { color: var(--text); font-weight: 500; }
-.palette li .pd { color: var(--muted); font-size: 14px; margin-left: auto; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
-.palette .empty { padding: 18px; color: var(--muted); }
+/* same window as the quiz: blurred backdrop, surface panel, border-2 frame, accent-soft selection like the nav */
+.palette-wrap { position: fixed; inset: 0; z-index: 100; display: grid; place-items: start center; padding: 12vh 16px 16px; background: color-mix(in srgb, var(--bg) 55%, transparent); -webkit-backdrop-filter: blur(14px) saturate(0.8); backdrop-filter: blur(14px) saturate(0.8); animation: fade 0.15s var(--ease); }
+@supports not (backdrop-filter: blur(1px)) { .palette-wrap { background: color-mix(in srgb, var(--bg) 94%, transparent); } }
+html:has(.palette-wrap) { overflow: hidden; }
+.palette { box-sizing: border-box; width: min(640px, 100%); border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--border-2); box-shadow: var(--shadow-lg); overflow: hidden; display: flex; flex-direction: column; max-height: 76vh; }
+.palette-head { display: flex; align-items: center; gap: 10px; padding: 0 12px 0 16px; border-bottom: 1px solid var(--border); color: var(--muted); } /* divider */
+.palette-head input { flex: 1; min-width: 0; height: 56px; padding: 0; border: 0; background: transparent; font: 400 1.1rem var(--sans); color: var(--text); outline: none; }
+.palette-head input::placeholder { color: var(--muted); opacity: 1; }
+.palette-esc { flex: none; min-height: 32px; padding: 0 9px; border: 1px solid var(--border-2); border-radius: var(--r); background: var(--surface); color: var(--text-2); font: 400 14px var(--sans); cursor: pointer; }
+.palette-esc:hover { background: var(--surface-2); color: var(--text); }
+.palette-list { overflow-y: auto; overscroll-behavior: contain; padding: 6px 8px 10px; }
+.palette-group { padding: 12px 10px 6px; font: 700 14px var(--sans); color: var(--text-2); }
+.palette-item { display: flex; align-items: center; gap: 16px; min-height: 44px; padding: 8px 10px; border-radius: var(--r); color: var(--text); text-decoration: none; }
+.palette-item .pn { flex: none; max-width: 60%; font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.palette-item .pd { flex: 1; min-width: 0; color: var(--muted); font-size: 14px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.palette-item.on { background: var(--accent-soft); }
+.palette-item.on .pn { color: var(--accent); font-weight: 700; }
+.palette-empty { margin: 0; padding: 20px 10px; color: var(--muted); }
+@media (max-width: 640px) {
+  .palette-wrap { padding: 0; place-items: stretch; }
+  .palette { width: 100%; max-height: none; height: 100dvh; border: 0; border-radius: 0; }
+  .palette-item .pd { display: none; }
+  .palette-item .pn { max-width: none; white-space: normal; }
+}
 
 /* Toast */
 .toast { position: fixed; bottom: 20px; left: 50%; z-index: 120; transform: translate(-50%, 8px); opacity: 0; padding: 9px 14px; border-radius: var(--r); background: var(--text); color: var(--bg); font-size: 14px; box-shadow: var(--shadow-lg); transition: opacity 0.15s, transform 0.15s var(--ease); pointer-events: none; }
@@ -253,21 +267,6 @@
 .lg-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--c); }
 .lg-outline { box-sizing: border-box; width: 16px; height: 14px; border: 1.5px dashed var(--c); border-radius: 2px; }
 
-/* due-count badge (Review link, home) */
-.count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; margin-left: 6px; border-radius: 11px; background: var(--accent-fill); color: var(--accent-ink); font: 700 14px/1 var(--sans); }
-.count[hidden] { display: none; }
-.review-due { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 18px; padding: 12px 14px; border: 1px solid var(--border-2); border-radius: var(--r-lg); color: var(--text); text-decoration: none; max-width: 560px; }
-.review-due .count { margin: 0; }
-.review-due .go { margin-left: auto; color: var(--accent); font-weight: 700; }
-.review-due:hover { background: var(--surface-2); }
-.review-from { font-size: 15px; color: var(--muted); margin-bottom: 8px; }
-.review-list { list-style: none; padding: 0 !important; margin: 14px 0 !important; text-align: left; }
-.review-list li { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 15px; margin: 0 !important; } /* divider */
-.rv-mark { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; }
-.rv-mark svg { width: 14px; height: 14px; }
-.rv-mark.good { background: var(--good); color: var(--on-good); }
-.rv-mark.bad { background: var(--bad-soft); color: var(--bad); }
-.review-next { color: var(--muted); white-space: nowrap; }
 
 /* chapter milestone */
 .milestone { margin: 24px 0; padding: 22px 24px; border: 1px solid var(--border-2); border-radius: var(--r-lg); background: var(--surface); }
@@ -287,7 +286,7 @@
 .quiz-launch .quiz-launch-state { display: flex; align-items: center; gap: 9px; color: var(--text); font-weight: 700; }
 .quiz-modal { box-sizing: border-box; width: min(700px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 48px); padding: 0; border: 1px solid var(--border-2); border-radius: var(--r-lg); background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg); overflow: auto; overscroll-behavior: contain; }
 .quiz-modal[open] { animation: fade 0.15s var(--ease); }
-.quiz-modal::backdrop { background: color-mix(in srgb, var(--bg) 55%, transparent); -webkit-backdrop-filter: blur(14px) saturate(0.8); backdrop-filter: blur(14px) saturate(0.8); } /* focus mode: the lesson blurs away (the one allowed blur, CLAUDE.md §5) */
+.quiz-modal::backdrop { background: color-mix(in srgb, var(--bg) 55%, transparent); -webkit-backdrop-filter: blur(14px) saturate(0.8); backdrop-filter: blur(14px) saturate(0.8); } /* focus mode: the lesson blurs away (popup backdrops are the one allowed blur, CLAUDE.md §5) */
 @supports not (backdrop-filter: blur(1px)) { .quiz-modal::backdrop { background: color-mix(in srgb, var(--bg) 94%, transparent); } }
 .quiz-modal .quiz { margin: 0; border: 0; border-radius: 0; }
 .quiz-modal .quiz-head { position: sticky; top: 0; z-index: 1; background: var(--surface); padding: 14px 18px; }

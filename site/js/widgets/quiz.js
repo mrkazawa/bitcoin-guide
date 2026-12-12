@@ -1,12 +1,11 @@
 // Lesson quiz. The lesson holds a POOL of questions; each attempt draws a
 // random set, and the lesson is completed only when every drawn question is
-// answered correctly. Missed questions go to the spaced-review queue. Usage:
+// answered correctly. Usage:
 // <div data-widget="quiz"><script type="application/json">[
 //   {"q":"…","a":["correct","wrong","wrong","wrong"],"why":"…"},     multiple choice: first answer is correct (shuffled on screen)
 //   {"q":"…","input":["50000000"],"hint":"in sats","why":"…"}         typed answer: any listed form is accepted
 // ]</script></div>
 import { h, store, icon } from '../ui/dom.js';
-import { addMissed } from '../review-store.js';
 
 export const DRAW = 5;        // questions per attempt
 export const PASS_RATIO = 1;  // fraction that must be correct to complete the lesson
@@ -160,7 +159,6 @@ export default function quiz(el, opts, ctx) {
       nextLabel: i === qs.length - 1 ? 'See result' : 'Next',
       onResult: (ok) => {
         results[i] = ok; if (ok) score++;
-        if (!ok && lessonId) addMissed(lessonId, q);
         paint();
       },
       onNext: () => { i++; show(); },
@@ -184,7 +182,6 @@ export default function quiz(el, opts, ctx) {
     body.replaceChildren(h('div.quiz-result',
       h('div.score.pop', { style: { color: passed ? 'var(--good)' : 'var(--text)' } }, `${score}/${qs.length}`),
       h('p', passed ? 'Passed. This lesson is complete.' : `Not yet: you need ${need === n ? 'every answer' : need + ' answers'} right. Read the explanations, then try a new set of questions.`),
-      missed.length ? h('p.quiz-sub', `The ${missed.length === 1 ? 'question you missed comes' : missed.length + ' questions you missed come'} back for review tomorrow.`) : null,
       missed.length ? h('div', { style: { textAlign: 'left', margin: '14px 0' } }, missed.map((q) =>
         h('div.quiz-why', h('div', { html: `<b>${q.q}</b>` }), h('div', { style: { marginTop: '4px' }, html: `Answer: <b>${answerText(q)}</b>. ${q.why || ''}` })))) : null,
       h('div.row', { style: { justifyContent: 'center' } }, passed ? [back, again] : [again, back])));

@@ -6,7 +6,7 @@ import { sha256, hash256 } from '../lib/hash.js';
 
 css('merkle-tree', `
 .mk-wrap { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 18px; }
-@media (max-width: 760px) { .mk-wrap { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .mk-wrap { grid-template-columns: minmax(0, 1fr); } }
 .mk-list { display: grid; gap: 6px; align-content: start; }
 .mk-tx { display: flex; gap: 6px; align-items: center; animation: rise .2s var(--ease) both; }
 .mk-tx .input { padding: 6px 9px; }
