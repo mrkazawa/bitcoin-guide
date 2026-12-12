@@ -75,7 +75,7 @@ a.blk:hover { border-color: var(--c1); background: color-mix(in srgb, var(--c1) 
 .blk .full i { display: block; height: 100%; background: var(--c1); border-radius: 3px; }
 .blk.next { border-style: dashed; border-color: var(--c3); background: color-mix(in srgb, var(--c3) 9%, var(--surface)); }
 .blk.fresh { animation: rise .35s var(--ease) both; }
-@media (max-width: 1180px) { .panels { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pn.w2, .pn.wl { grid-column: 1 / -1; } }
+@media (max-width: 1180px) { .panels { grid-template-columns: repeat(2, minmax(0, 1fr)); } .panels { grid-auto-flow: row dense; } .pn.w2 { grid-column: 1 / -1; } }
 @media (max-width: 760px) {
   .panels { grid-template-columns: minmax(0, 1fr); }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -257,8 +257,8 @@ export function dashboard({ cta } = {}) {
     const B = d.blocks || [], tipB = B[0], Ht = tipB?.height, nx = d.next || [], m = d.mempool, L = '…';
     const delta = d.usd && d.usd24 ? (d.usd / d.usd24 - 1) * 100 : null;
     kpis.replaceChildren(
-      kpi('Block height', 'var(--c1)', Ht ? n0(Ht) : L, tipB ? `mined ${ago(tipB.timestamp)}` : '', '#/learn/blockchain-basics'),
       kpi('Price', 'var(--c2)', d.usd ? `$${n0(d.usd)}` : L, delta == null ? '' : h('span', { class: delta >= 0 ? 'up' : 'down' }, `${delta >= 0 ? '▲' : '▼'} ${Math.abs(delta).toFixed(2)}% in 24 h`), '#/learn/what-is-bitcoin'),
+      kpi('Block height', 'var(--c1)', Ht ? n0(Ht) : L, tipB ? `mined ${ago(tipB.timestamp)}` : '', '#/learn/blockchain-basics'),
       kpi('Next-block fee', 'var(--c3)', nx[0] ? [fee(nx[0].medianFee), h('small', 'sat/vB')] : L, nx[0] ? `${n0(nx[0].nTx)} txs in line` : '', '#/learn/fees'),
       kpi('Mempool', 'var(--c3)', m ? [n0(m.count), h('small', 'txs')] : L, m ? `${(m.vsize / 1e6).toFixed(1)} MvB waiting` : '', '#/learn/fees'));
 
@@ -272,40 +272,23 @@ export function dashboard({ cta } = {}) {
     const py = pr.length > 1 ? (pr.at(-1).v / pr[0].v - 1) * 100 : null;
     const ma = hd.map((p, i) => ({ t: p.t, v: hd.slice(Math.max(0, i - 6), i + 1).reduce((a, q) => a + q.v, 0) / Math.min(7, i + 1) }));
 
+    // most important first: reading order is top-left → bottom-right
     panels.replaceChildren(
+      panel('.w2', 'Price, past year', d.usd ? [`$${n0(d.usd)}`, py != null && h('small', `${py >= 0 ? '▲' : '▼'} ${Math.abs(py).toFixed(1)}% in 1 y`)] : L, 260,
+        (w, hgt) => pr.length > 1 && lines(w, hgt, [{ pts: pr, color: 'var(--c2)', width: 2.25, wash: true }],
+          { fmtY: usdK, xTicks: monthTicks, fmtX: (t) => day(t, { month: 'short' }), tagText: (p) => usdK(p.v),
+            tipOf: (p) => `<b>${day(p.t)}</b><br>$${n0(p.v)}` }),
+        'what-is-bitcoin', 'What is Bitcoin?'),
+      panel('', 'Fees, next 8 blocks', nx[0] ? [fee(nx[0].medianFee), h('small', 'sat/vB')] : L, 210,
+        (w, hgt) => nx.length && columns(w, hgt, nx.map((b, i) => ({ v: b.medianFee, label: `+${i + 1}`, tip: `<b>Block +${i + 1}</b><br>median ${fee(b.medianFee)} sat/vB<br>${n0(b.nTx)} txs` })),
+          { color: 'var(--c3)', fmtY: (t) => (t ? fee(t) : '0') }),
+        'fees', 'Fees & the mempool'),
       panel('.w2', 'Hashrate, past year', d.hashNow ? [n0(d.hashNow), h('small', 'EH/s')] : L, 260,
         (w, hgt) => hd.length > 1 && [lines(w, hgt, [{ pts: ma, color: 'var(--c1)', width: 2.25, wash: true }, { pts: hd, color: 'var(--c1)', width: 1, opacity: 0.35 }],
           { fmtY: (t) => n0(t), xTicks: monthTicks, fmtX: (t) => day(t, { month: 'short' }), tagText: (p) => n0(p.v),
             tipOf: (p) => { const raw = hd.find((q) => q.t === p.t); return `<b>${day(p.t)}</b><br>7-day avg ${n0(p.v)} EH/s<br>Daily ${n0(raw?.v)} EH/s`; } }),
         key([['line', 'var(--c1)', '7-day average'], ['line', 'color-mix(in srgb, var(--c1) 40%, transparent)', 'Daily']])],
         'mining-basics', 'Mining'),
-      panel('', 'Who mined last week', d.pools ? [n0(d.pools.total), h('small', 'blocks')] : L, 0,
-        () => {
-          if (!d.pools) return null;
-          const top = d.pools.list, rest = d.pools.total - top.reduce((a, [, c]) => a + c, 0);
-          const rows = [...top, ['Others', rest]], mx = Math.max(...rows.map(([, c]) => c));
-          return h('div.bars', rows.map(([n, c]) => h('div.bar-r', { title: `${n}: ${n0(c)} blocks` }, h('span', n),
-            h('span.bar-t', h('i', { style: { width: `${(c / mx) * 100}%`, background: n === 'Others' ? 'var(--border-2)' : 'var(--c1)' } })), h('b', `${Math.round((c / d.pools.total) * 100)}%`))));
-        }, 'double-spend', 'Why no pool should pass 50%'),
-      panel('', 'Time between blocks', avgGap ? [avgGap.toFixed(1), h('small', 'min avg')] : L, 210,
-        (w, hgt) => gaps.length && columns(w, hgt, gaps.map((g, i) => ({ v: g.min, label: i % 3 === 2 ? `…${String(g.h).slice(-3)}` : null, tip: `<b>Block ${n0(g.h)}</b><br>${g.min.toFixed(1)} min after the previous one` })),
-          { color: 'var(--c1)', ref: 10, refLabel: '10 min target', fmtY: (t) => `${t} min` }),
-        'difficulty-adjustment', 'Why 10 minutes'),
-      panel('', 'Fees, next 8 blocks', nx[0] ? [fee(nx[0].medianFee), h('small', 'sat/vB')] : L, 210,
-        (w, hgt) => nx.length && columns(w, hgt, nx.map((b, i) => ({ v: b.medianFee, label: `+${i + 1}`, tip: `<b>Block +${i + 1}</b><br>median ${fee(b.medianFee)} sat/vB<br>${n0(b.nTx)} txs` })),
-          { color: 'var(--c3)', fmtY: (t) => (t ? fee(t) : '0') }),
-        'fees', 'Fees & the mempool'),
-      panel('', 'Difficulty adjustments', d.diff ? [pct(d.diff.change), h('small', 'next')] : L, 210,
-        (w, hgt) => d.adj?.length && [columns(w, hgt, d.adj.map(([t, ht, p], i) => ({ v: p, label: i % 6 === 0 ? day(t * 1000, { month: 'short' }) : null, tip: `<b>${pct(p, 2)}</b><br>block ${n0(ht)}<br>${day(t * 1000)}` })),
-          { color: (x) => (x.v >= 0 ? 'var(--c2)' : 'var(--c3)'), neg: true, fmtY: (t) => `${t > 0 ? '+' : ''}${t}%` }),
-        key([['box', 'var(--c2)', 'Harder'], ['box', 'var(--c3)', 'Easier']]),
-        d.diff && meter(`Next in ${n0(d.diff.left)} blocks`, `~${day(Date.now() + d.diff.time, { day: 'numeric', month: 'short' })}`, d.diff.progress / 100, 'var(--c2)')],
-        'difficulty-adjustment', 'Difficulty adjustment'),
-      panel('.w2', 'Price, past year', d.usd ? [`$${n0(d.usd)}`, py != null && h('small', `${py >= 0 ? '▲' : '▼'} ${Math.abs(py).toFixed(1)}% in 1 y`)] : L, 260,
-        (w, hgt) => pr.length > 1 && lines(w, hgt, [{ pts: pr, color: 'var(--c2)', width: 2.25, wash: true }],
-          { fmtY: usdK, xTicks: monthTicks, fmtX: (t) => day(t, { month: 'short' }), tagText: (p) => usdK(p.v),
-            tipOf: (p) => `<b>${day(p.t)}</b><br>$${n0(p.v)}` }),
-        'what-is-bitcoin', 'What is Bitcoin?'),
       panel('.wl', 'Coins issued', Ht ? [`${((supply / 21e14) * 100).toFixed(2)}%`, h('small', 'of 21M')] : L, 230,
         (w, hgt) => {
           if (!Ht) return null;
@@ -324,7 +307,25 @@ export function dashboard({ cta } = {}) {
               tipOf: (p) => `<b>${p.hh === Ht ? 'Now' : new Date(p.t).getUTCFullYear()}</b><br>${p.v.toFixed(3)}M BTC<br>reward ${rewardAt(p.hh)} BTC` }),
             key([['line', 'var(--c3)', 'Issued'], ['line', 'color-mix(in srgb, var(--c3) 45%, transparent)', 'Scheduled'], ['dot', 'var(--c3)', 'Halving']]),
             meter(`Next halving in ${n0(left)} blocks`, `${rewardAt(Ht)} → ${rewardAt(Ht + HALVING)} BTC`, (Ht % HALVING) / HALVING, 'var(--c3)')];
-        }, 'supply', 'Block reward & 21 million'));
+        }, 'supply', 'Block reward & 21 million'),
+      panel('', 'Time between blocks', avgGap ? [avgGap.toFixed(1), h('small', 'min avg')] : L, 210,
+        (w, hgt) => gaps.length && columns(w, hgt, gaps.map((g, i) => ({ v: g.min, label: i % 3 === 2 ? `…${String(g.h).slice(-3)}` : null, tip: `<b>Block ${n0(g.h)}</b><br>${g.min.toFixed(1)} min after the previous one` })),
+          { color: 'var(--c1)', ref: 10, refLabel: '10 min target', fmtY: (t) => `${t} min` }),
+        'difficulty-adjustment', 'Why 10 minutes'),
+      panel('', 'Difficulty adjustments', d.diff ? [pct(d.diff.change), h('small', 'next')] : L, 210,
+        (w, hgt) => d.adj?.length && [columns(w, hgt, d.adj.map(([t, ht, p], i) => ({ v: p, label: i % 6 === 0 ? day(t * 1000, { month: 'short' }) : null, tip: `<b>${pct(p, 2)}</b><br>block ${n0(ht)}<br>${day(t * 1000)}` })),
+          { color: (x) => (x.v >= 0 ? 'var(--c2)' : 'var(--c3)'), neg: true, fmtY: (t) => `${t > 0 ? '+' : ''}${t}%` }),
+        key([['box', 'var(--c2)', 'Harder'], ['box', 'var(--c3)', 'Easier']]),
+        d.diff && meter(`Next in ${n0(d.diff.left)} blocks`, `~${day(Date.now() + d.diff.time, { day: 'numeric', month: 'short' })}`, d.diff.progress / 100, 'var(--c2)')],
+        'difficulty-adjustment', 'Difficulty adjustment'),
+      panel('', 'Who mined last week', d.pools ? [n0(d.pools.total), h('small', 'blocks')] : L, 0,
+        () => {
+          if (!d.pools) return null;
+          const top = d.pools.list, rest = d.pools.total - top.reduce((a, [, c]) => a + c, 0);
+          const rows = [...top, ['Others', rest]], mx = Math.max(...rows.map(([, c]) => c));
+          return h('div.bars', rows.map(([n, c]) => h('div.bar-r', { title: `${n}: ${n0(c)} blocks` }, h('span', n),
+            h('span.bar-t', h('i', { style: { width: `${(c / mx) * 100}%`, background: n === 'Others' ? 'var(--border-2)' : 'var(--c1)' } })), h('b', `${Math.round((c / d.pools.total) * 100)}%`))));
+        }, 'double-spend', 'Why no pool should pass 50%'));
     drawCharts();
 
     row.replaceChildren(
