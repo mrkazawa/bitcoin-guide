@@ -75,7 +75,7 @@ a.blk:hover { border-color: var(--c1); background: color-mix(in srgb, var(--c1) 
 .blk .full i { display: block; height: 100%; background: var(--c1); border-radius: 3px; }
 .blk.next { border-style: dashed; border-color: var(--c3); background: color-mix(in srgb, var(--c3) 9%, var(--surface)); }
 .blk.fresh { animation: rise .35s var(--ease) both; }
-@media (max-width: 1180px) { .panels { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pn.w2 { grid-column: 1 / -1; } }
+@media (max-width: 1180px) { .panels { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pn.w2, .pn.wl { grid-column: 1 / -1; } }
 @media (max-width: 760px) {
   .panels { grid-template-columns: minmax(0, 1fr); }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -89,6 +89,7 @@ const n0 = (x) => Math.round(x).toLocaleString('en-US');
 const fee = (v) => (v == null ? '…' : v < 1 ? v.toFixed(2) : v < 10 ? String(+v.toFixed(1)) : n0(v));
 const ago = (sec) => { const m = Math.max(0, Date.now() / 1000 - sec) / 60; return m < 1 ? 'just now' : m < 60 ? `${Math.floor(m)} min ago` : `${Math.floor(m / 60)} h ago`; };
 const day = (t, o = { day: 'numeric', month: 'short', year: 'numeric' }) => new Date(t).toLocaleDateString('en-GB', o);
+const usdK = (v) => (v >= 1000 ? `$${+(v / 1000).toFixed(v >= 1e5 ? 0 : 1)}K` : `$${n0(v)}`);
 const pct = (x, d = 1) => `${x > 0 ? '+' : ''}${x.toFixed(d)}%`;
 const step = (x) => { const p = 10 ** Math.floor(Math.log10(x || 1)); const m = x / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; };
 function ticks(lo, hi, n = 4) {
@@ -218,12 +219,13 @@ async function load() {
     const r = await get('/v1/difficulty-adjustment').catch(() => null);
     if (r) d.diff = { change: r.difficultyChange, progress: r.progressPercent, left: r.remainingBlocks, time: r.remainingTime };
   }
-  if (!d.slowAt || Date.now() - d.slowAt > SLOW) {
-    const [hr, pools, adj, p24] = await Promise.allSettled([get('/v1/mining/hashrate/1y'), get('/v1/mining/pools/1w'), get('/v1/mining/difficulty-adjustments/1y'), get(`/v1/historical-price?currency=USD&timestamp=${Math.floor(Date.now() / 1000) - 86400}`)]);
+  if (!d.slowAt || !d.price || Date.now() - d.slowAt > SLOW) {
+    const [hr, pools, adj, p24, fy] = await Promise.allSettled([get('/v1/mining/hashrate/1y'), get('/v1/mining/pools/1w'), get('/v1/mining/difficulty-adjustments/1y'), get(`/v1/historical-price?currency=USD&timestamp=${Math.floor(Date.now() / 1000) - 86400}`), get('/v1/mining/blocks/fees/1y')]);
     if (hr.status === 'fulfilled') { d.hash = hr.value.hashrates.map((p) => [p.timestamp, Math.round(p.avgHashrate / 1e16) / 100]); d.hashNow = hr.value.currentHashrate / 1e18; }
     if (pools.status === 'fulfilled') d.pools = { total: pools.value.blockCount, list: pools.value.pools.slice(0, 6).map((p) => [p.name, p.blockCount]) };
     if (adj.status === 'fulfilled') d.adj = adj.value.slice(0, 26).reverse().map(([t, ht, , r]) => [t, ht, Math.round((r - 1) * 10000) / 100]);
     if (p24.status === 'fulfilled') d.usd24 = p24.value.prices?.[0]?.USD;
+    if (fy.status === 'fulfilled') { const byDay = new Map(); for (const p of fy.value) if (p.USD) byDay.set(Math.floor(p.timestamp / 86400), [p.timestamp, p.USD]); d.price = [...byDay.values()]; }
     if ([hr, pools, adj].every((r) => r.status === 'fulfilled')) d.slowAt = Date.now();
   }
   if (blocks.status === 'fulfilled') d.at = Date.now();
@@ -265,14 +267,17 @@ export function dashboard({ cta } = {}) {
     const supply = Ht ? supplyAt(Ht) : 0;
     // 7-day moving average over the daily hashrate
     const hd = (d.hash || []).map(([t, v]) => ({ t: t * 1000, v }));
+    const pr = (d.price || []).map(([t, v]) => ({ t: t * 1000, v }));
+    if (pr.length && d.usd) pr.push({ t: Date.now(), v: d.usd });
+    const py = pr.length > 1 ? (pr.at(-1).v / pr[0].v - 1) * 100 : null;
     const ma = hd.map((p, i) => ({ t: p.t, v: hd.slice(Math.max(0, i - 6), i + 1).reduce((a, q) => a + q.v, 0) / Math.min(7, i + 1) }));
 
     panels.replaceChildren(
       panel('.w2', 'Hashrate, past year', d.hashNow ? [n0(d.hashNow), h('small', 'EH/s')] : L, 260,
-        (w, hgt) => hd.length > 1 && [lines(w, hgt, [{ pts: ma, color: 'var(--c2)', width: 2.25, wash: true }, { pts: hd, color: 'var(--c2)', width: 1, opacity: 0.35 }],
+        (w, hgt) => hd.length > 1 && [lines(w, hgt, [{ pts: ma, color: 'var(--c1)', width: 2.25, wash: true }, { pts: hd, color: 'var(--c1)', width: 1, opacity: 0.35 }],
           { fmtY: (t) => n0(t), xTicks: monthTicks, fmtX: (t) => day(t, { month: 'short' }), tagText: (p) => n0(p.v),
             tipOf: (p) => { const raw = hd.find((q) => q.t === p.t); return `<b>${day(p.t)}</b><br>7-day avg ${n0(p.v)} EH/s<br>Daily ${n0(raw?.v)} EH/s`; } }),
-        key([['line', 'var(--c2)', '7-day average'], ['line', 'color-mix(in srgb, var(--c2) 40%, transparent)', 'Daily']])],
+        key([['line', 'var(--c1)', '7-day average'], ['line', 'color-mix(in srgb, var(--c1) 40%, transparent)', 'Daily']])],
         'mining-basics', 'Mining'),
       panel('', 'Who mined last week', d.pools ? [n0(d.pools.total), h('small', 'blocks')] : L, 0,
         () => {
@@ -296,7 +301,12 @@ export function dashboard({ cta } = {}) {
         key([['box', 'var(--c2)', 'Harder'], ['box', 'var(--c3)', 'Easier']]),
         d.diff && meter(`Next in ${n0(d.diff.left)} blocks`, `~${day(Date.now() + d.diff.time, { day: 'numeric', month: 'short' })}`, d.diff.progress / 100, 'var(--c2)')],
         'difficulty-adjustment', 'Difficulty adjustment'),
-      panel('.w3', 'Coins issued', Ht ? [`${(supply / 1e14).toFixed(3)}M`, h('small', `${((supply / 21e14) * 100).toFixed(2)}% of 21M`)] : L, 230,
+      panel('.w2', 'Price, past year', d.usd ? [`$${n0(d.usd)}`, py != null && h('small', `${py >= 0 ? '▲' : '▼'} ${Math.abs(py).toFixed(1)}% in 1 y`)] : L, 260,
+        (w, hgt) => pr.length > 1 && lines(w, hgt, [{ pts: pr, color: 'var(--c2)', width: 2.25, wash: true }],
+          { fmtY: usdK, xTicks: monthTicks, fmtX: (t) => day(t, { month: 'short' }), tagText: (p) => usdK(p.v),
+            tipOf: (p) => `<b>${day(p.t)}</b><br>$${n0(p.v)}` }),
+        'what-is-bitcoin', 'What is Bitcoin?'),
+      panel('.wl', 'Coins issued', Ht ? [`${((supply / 21e14) * 100).toFixed(2)}%`, h('small', 'of 21M')] : L, 230,
         (w, hgt) => {
           if (!Ht) return null;
           // by height: past blocks over the real 2009→now span, future ones at 10 min each
@@ -310,7 +320,7 @@ export function dashboard({ cta } = {}) {
           const left = HALVING - (Ht % HALVING);
           return [lines(w, hgt, [{ pts: [...past, ...future.slice(1)], color: 'var(--c3)', opacity: 0 }, { pts: past, color: 'var(--c3)', width: 2.5, wash: true }, { pts: future, color: 'var(--c3)', width: 2, opacity: 0.45 }],
             { yMin: 0, yMax: 21, yTicks: [0, 5, 10, 15, 21], fmtY: (t) => `${t}M`, ref: 21, refLabel: '21M cap', marks: [...halvings, { ...nowPt, r: 6 }],
-              xTicks: () => [2010, 2015, 2020, 2025, 2030, 2035, 2040].map((y) => Date.UTC(y, 0, 1)), fmtX: (t) => new Date(t).getUTCFullYear(),
+              xTicks: () => [2010, 2020, 2030, 2040].map((y) => Date.UTC(y, 0, 1)), fmtX: (t) => new Date(t).getUTCFullYear(),
               tipOf: (p) => `<b>${p.hh === Ht ? 'Now' : new Date(p.t).getUTCFullYear()}</b><br>${p.v.toFixed(3)}M BTC<br>reward ${rewardAt(p.hh)} BTC` }),
             key([['line', 'var(--c3)', 'Issued'], ['line', 'color-mix(in srgb, var(--c3) 45%, transparent)', 'Scheduled'], ['dot', 'var(--c3)', 'Halving']]),
             meter(`Next halving in ${n0(left)} blocks`, `${rewardAt(Ht)} → ${rewardAt(Ht + HALVING)} BTC`, (Ht % HALVING) / HALVING, 'var(--c3)')];
