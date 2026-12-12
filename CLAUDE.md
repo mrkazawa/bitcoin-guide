@@ -68,7 +68,7 @@ A clean technical book: white page, near-black text, gray hairlines, real data i
 ### Good UI/UX rules (researched; follow them)
 
 Status and keys (learned the hard way)
-- Lesson status uses three states that never look like form controls: **empty gray ring** = not started, **half-filled amber ring** = read but quiz not passed, **solid green circle with a check** = quiz passed. Always with a text label (title/aria-label) and a visible legend near the list. Never a ring with a center dot: it reads as a radio button.
+- Lesson status has **two states only** (user decision): **empty gray ring** = not completed, **solid green circle with a check** = completed (quiz passed). No "read" or "in progress" state. Always with a text label (title/aria-label) and a visible legend near the list. Never a ring with a center dot: it reads as a radio button.
 - The current page is marked with a neutral highlight (gray fill + bold), never the same green as "passed".
 - Show progress where it matters: "2/5" quizzes passed per chapter, "N of 30 passed" overall.
 - Every chart or drawing that uses color has a **legend with real swatches** (`legend()` in `ui/dom.js`: box, line, dash, dot, ring, outline) right under it. Never explain colors in prose ("green line = ...").
@@ -134,7 +134,7 @@ Components and decoration
 - An icon above or beside every heading; generic line icons as decoration; emoji as icons.
 - Pill badges everywhere; every button styled as primary.
 - Decorative sparklines, fake charts, particles, confetti, sparkles.
-- Modals for things that can be inline.
+- Modals for things that can be inline. The one exception is the lesson quiz: it runs in a focus window (native `<dialog>`: Esc and the ✕ close it, focus stays inside, full screen on phones) opened from a "Check yourself" card in the lesson, so the learner answers without the lesson text in view.
 
 Motion
 - Bounce/elastic/spring easing, hover-scale on every card, fade-up-on-scroll reveals, `transition: all`.

@@ -279,3 +279,26 @@
 .milestone-note { font-size: 15px; }
 .ch-done { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; font: 400 14px var(--sans); color: var(--good); vertical-align: 2px; }
 .side-foot .count { vertical-align: 1px; }
+
+/* quiz: launcher card in the lesson + focus window (native <dialog>) */
+.quiz-launch { margin: 3em 0 1em; padding: 20px 22px; border: 1px solid var(--border-2); border-radius: var(--r-lg); background: var(--surface); }
+.quiz-launch h3 { margin: 0 0 6px !important; font: 700 1.25rem/1.3 var(--sans) !important; }
+.quiz-launch p { margin: 0 0 14px; color: var(--text-2); }
+.quiz-launch .quiz-launch-state { display: flex; align-items: center; gap: 9px; color: var(--text); font-weight: 700; }
+.quiz-modal { box-sizing: border-box; width: min(700px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 48px); padding: 0; border: 1px solid var(--border-2); border-radius: var(--r-lg); background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg); overflow: auto; overscroll-behavior: contain; }
+.quiz-modal[open] { animation: fade 0.15s var(--ease); }
+.quiz-modal::backdrop { background: color-mix(in srgb, var(--bg) 94%, transparent); } /* hides the lesson: focus mode */
+.quiz-modal .quiz { margin: 0; border: 0; border-radius: 0; }
+.quiz-modal .quiz-head { position: sticky; top: 0; z-index: 1; background: var(--surface); padding: 14px 18px; }
+.quiz-modal .quiz-body { padding: 22px 24px 26px; }
+.quiz-modal .quiz-q { font-size: 1.2rem; }
+.quiz-lesson { font-size: 14px; color: var(--muted); }
+.quiz-modal .quiz-head { padding-right: 60px; }
+.quiz-close { position: absolute; top: 10px; right: 10px; }
+.quiz-chapter { color: var(--good); font-weight: 700; }
+html:has(.quiz-modal[open]) { overflow: hidden; }
+@media (max-width: 640px) {
+  .quiz-modal { width: 100vw; height: 100dvh; max-height: 100dvh; border: 0; border-radius: 0; }
+  .quiz-modal .quiz-body { padding: 18px 16px 24px; }
+}
+.article:has(.quiz-launch) .done-banner { display: none; } /* the quiz card shows the status */

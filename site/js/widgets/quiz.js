@@ -5,7 +5,7 @@
 //   {"q":"…","a":["correct","wrong","wrong","wrong"],"why":"…"},     multiple choice: first answer is correct (shuffled on screen)
 //   {"q":"…","input":["50000000"],"hint":"in sats","why":"…"}         typed answer: any listed form is accepted
 // ]</script></div>
-import { h, store } from '../ui/dom.js';
+import { h, store, icon } from '../ui/dom.js';
 import { addMissed } from '../review-store.js';
 
 export const DRAW = 5;        // questions per attempt
@@ -92,19 +92,60 @@ export default function quiz(el, opts, ctx) {
   const n = Math.min(DRAW, pool.length);
   const need = Math.ceil(n * PASS_RATIO);
   const lessonId = ctx.lesson?.id;
-  el.className = 'quiz';
+  const isDone = () => (store.get().progress || {})[lessonId] === 'done';
+
+  // In the lesson: a short card. The quiz itself runs in a focus window (native <dialog>).
+  el.className = 'quiz-launch';
   el.id = 'quiz';
-  let qs, i, score, results;
+  const state = h('p.quiz-launch-state');
+  const startBtn = h('button.btn.btn-primary.btn-lg.quiz-start', { on: { click: () => open() } });
+  el.replaceChildren(
+    h('h3', 'Check yourself'),
+    h('p', `${n} questions drawn at random from ${pool.length}. Get ${need === n ? 'all' : need} right to complete the lesson. It opens in a focus window.`),
+    state, startBtn);
+
+  let qs, i, score, results, finished = true, justPassed = false;
   const prog = h('div.qprog');
   const body = h('div.quiz-body');
   const sub = h('span.quiz-sub');
-  el.replaceChildren(h('div.quiz-head', h('div', h('h3', 'Check yourself'), sub), prog), body);
+  const dlg = h('dialog.quiz-modal', { 'aria-labelledby': 'quiz-title' },
+    h('div.quiz',
+      h('div.quiz-head',
+        h('div', h('div.quiz-lesson', ctx.lesson?.title || ''), h('h3#quiz-title', 'Check yourself'), sub),
+        prog,
+        h('button.icon-btn.quiz-close', { type: 'button', 'aria-label': 'Close quiz', title: 'Close (Esc)', on: { click: () => closeQuiz() } }, icon('x'))),
+      body));
+  document.body.append(dlg);
+  optionKeys(dlg);
+  // every way out goes through closeQuiz (the native 'close' event can arrive late or not at all)
+  const afterClose = () => {
+    paintLaunch();
+    const m = justPassed && document.querySelector('.milestone');
+    justPassed = false;
+    if (m) m.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    else startBtn.focus({ preventScroll: true });
+  };
+  const closeQuiz = () => { if (dlg.open) dlg.close(); afterClose(); };
+  dlg.addEventListener('cancel', (e) => { e.preventDefault(); closeQuiz(); }); // Esc
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) closeQuiz(); }); // click on the backdrop
+  dlg.addEventListener('close', () => paintLaunch());
+
+  const paintLaunch = () => {
+    const done = isDone();
+    state.replaceChildren(h('span.dot', { class: done ? 'done' : '', 'aria-hidden': 'true' }), done ? 'Completed: you passed this quiz.' : 'Not completed yet.');
+    startBtn.textContent = !finished ? 'Continue quiz' : done ? 'Practice again' : 'Start quiz';
+  };
+
+  const open = () => {
+    if (finished) start();
+    dlg.showModal();
+  };
 
   const start = () => {
     qs = shuffle(pool).slice(0, n).map(prepare);
-    i = 0; score = 0; results = [];
+    i = 0; score = 0; results = []; finished = false;
     prog.replaceChildren(...qs.map(() => h('i')));
-    sub.textContent = `${n} questions drawn from ${pool.length}. Get ${need === n ? 'all' : need} right to complete the lesson.`;
+    sub.textContent = `${n} questions · get ${need === n ? 'all' : need} right · Esc to close`;
     show();
   };
 
@@ -124,9 +165,11 @@ export default function quiz(el, opts, ctx) {
       },
       onNext: () => { i++; show(); },
     }));
+    body.scrollTop = 0;
   };
 
   const finish = () => {
+    finished = true;
     const passed = score >= need;
     if (lessonId) {
       const best = store.get().quiz || {};
@@ -136,18 +179,26 @@ export default function quiz(el, opts, ctx) {
       store.set({ quiz: best, passed: pass });
     }
     const missed = qs.filter((_, k) => !results[k]);
+    const back = h('button.btn' + (passed ? '.btn-primary' : ''), { on: { click: () => closeQuiz() } }, 'Back to the lesson');
+    const again = h('button.btn' + (passed ? '' : '.btn-primary'), { on: { click: start } }, passed ? 'Practice again' : 'Try a new set');
     body.replaceChildren(h('div.quiz-result',
       h('div.score.pop', { style: { color: passed ? 'var(--good)' : 'var(--text)' } }, `${score}/${qs.length}`),
       h('p', passed ? 'Passed. This lesson is complete.' : `Not yet: you need ${need === n ? 'every answer' : need + ' answers'} right. Read the explanations, then try a new set of questions.`),
       missed.length ? h('p.quiz-sub', `The ${missed.length === 1 ? 'question you missed comes' : missed.length + ' questions you missed come'} back for review tomorrow.`) : null,
       missed.length ? h('div', { style: { textAlign: 'left', margin: '14px 0' } }, missed.map((q) =>
         h('div.quiz-why', h('div', { html: `<b>${q.q}</b>` }), h('div', { style: { marginTop: '4px' }, html: `Answer: <b>${answerText(q)}</b>. ${q.why || ''}` })))) : null,
-      h('div.row', { style: { justifyContent: 'center' } },
-        h('button.btn' + (passed ? '' : '.btn-primary'), { on: { click: start } }, passed ? 'Practice again' : 'Try a new set'))));
-    // after the result is on screen, so a chapter milestone can follow it
-    if (passed && lessonId) ctx.markDone(lessonId);
+      h('div.row', { style: { justifyContent: 'center' } }, passed ? [back, again] : [again, back])));
+    (passed ? back : again).focus({ preventScroll: true });
+    if (passed && lessonId) {
+      const hadMilestone = !!document.querySelector('.milestone');
+      ctx.markDone(lessonId);
+      if (!hadMilestone && document.querySelector('.milestone')) {
+        justPassed = true;
+        body.querySelector('.quiz-result p').after(h('p.quiz-chapter', `You also finished chapter ${ctx.lesson.chapter.n}, ${ctx.lesson.chapter.title}. Close this window to see it.`));
+      }
+    }
   };
 
-  optionKeys(el);
-  start();
+  paintLaunch();
+  return () => dlg.remove();
 }

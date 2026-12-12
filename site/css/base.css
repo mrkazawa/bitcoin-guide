@@ -177,9 +177,8 @@ kbd { font: 500 12px/1 var(--mono); padding: 3px 5px; border-radius: var(--r); b
 }
 .side-ch li a:hover { color: var(--text); background: var(--surface-2); }
 .side-ch li a.active { color: var(--text); background: var(--surface-3); font-weight: 700; }
-/* lesson status: empty ring = not started, half-filled amber = read (quiz not passed), green check = quiz passed */
+/* lesson status, two states: empty ring = not completed, green check = completed (quiz passed) */
 .dot { box-sizing: border-box; width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--border-2); flex: none; display: grid; place-items: center; }
-.dot.seen { border-color: var(--amber); box-shadow: inset 7px 0 0 0 var(--amber); }
 .dot.done { background: var(--good); border-color: var(--good); }
 .dot.done::after { content: ''; width: 8px; height: 4px; border-left: 2px solid var(--on-good); border-bottom: 2px solid var(--on-good); transform: translateY(-1px) rotate(-45deg); }
 .status-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--text-2); margin: 0 0 14px; }

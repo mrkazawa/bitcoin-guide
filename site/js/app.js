@@ -127,16 +127,16 @@ function sidebar() {
   return frag;
 }
 
-const STATUS = { done: 'Quiz passed', seen: 'Read, quiz not passed yet', '': 'Not started' };
-const statusDot = (st = '', attrs = {}) => h('span.dot', { class: st, role: 'img', 'aria-label': STATUS[st], title: STATUS[st], ...attrs });
-const statusLegend = () => h('div.status-legend', ['', 'seen', 'done'].map((st) => h('span', h('span.dot', { class: st, 'aria-hidden': 'true' }), STATUS[st])));
+// two states only: completed (quiz passed) or not
+const STATUS = { done: 'Completed (quiz passed)', '': 'Not completed' };
+const statusDot = (st = '', attrs = {}) => { st = st === 'done' ? 'done' : ''; return h('span.dot', { class: st, role: 'img', 'aria-label': STATUS[st], title: STATUS[st], ...attrs }); };
+const statusLegend = () => h('div.status-legend', ['', 'done'].map((st) => h('span', h('span.dot', { class: st, 'aria-hidden': 'true' }), st ? 'Completed' : 'Not completed')));
 
 function renderSidebarState() {
   const p = progress.get();
   for (const d of $$('[data-dot]')) {
     d.classList.toggle('done', p[d.dataset.dot] === 'done');
-    d.classList.toggle('seen', p[d.dataset.dot] === 'seen');
-    const st = p[d.dataset.dot] || '';
+    const st = p[d.dataset.dot] === 'done' ? 'done' : '';
     d.setAttribute('aria-label', STATUS[st]); d.title = STATUS[st];
   }
   const due = dueCount();
@@ -260,7 +260,7 @@ function setDoneBanner(b, done) {
   b.replaceChildren(
     statusDot(done ? 'done' : ''),
     h('span.grow', done ? 'Lesson complete: you passed the quiz.' : 'Pass the quiz (every answer right) to complete this lesson.'),
-    ...(done ? [] : [h('button.btn.btn-sm', { on: { click: () => $('.quiz, [data-widget="quiz"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) } }, 'Go to quiz')]),
+    ...(done ? [] : [h('button.btn.btn-sm', { on: { click: () => $('.quiz-start')?.click() } }, 'Take the quiz')]),
   );
 }
 
@@ -402,7 +402,7 @@ async function renderHome(main) {
       h('h3', h('span.n', ch.n), ch.title, store.get().chDone?.[ch.id] && h('span.ch-done', { title: 'Every quiz in this chapter passed' }, h('span.dot.done', { 'aria-hidden': 'true' }), `Complete · ${fmtDay(store.get().chDone[ch.id])}`)), h('p', ch.blurb),
       h('ol', ch.lessons.map((l, i) => h('li', h('a', { href: `#/learn/${l.id}` },
         h('span.ln', `${ch.n}.${i + 1}`), h('span.t', l.title), l.deep && h('span.badge', 'deep dive'),
-        h('span.m', `${l.min} min`), statusDot(p[l.id] || '')))))))));
+        h('span.m', `${l.min} min`), statusDot(p[l.id])))))))));
 
   main.replaceChildren(h('div.home', head, tryIt, toc,
     h('footer.home-foot',
