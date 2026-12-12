@@ -364,28 +364,16 @@ async function renderHome(main) {
   const start = resume || LESSONS[0];
   const done = progress.doneCount();
 
+  // Live dashboard first (lazy, so the course part paints at once); each figure links to its lesson.
+  const dashSlot = h('div.dash-slot');
+  import('./dashboard.js').then((m) => dashSlot.replaceWith(m.dashboard())).catch(() => dashSlot.remove());
+
   const head = h('header.home-head',
-    h('h1', 'Bitcoin, Byte by Byte'),
-    h('p.lead', `How Bitcoin works, from the shared ledger down to the bytes. ${LESSONS.length} short lessons; each one has something to click, change and break.`),
+    h('h2', 'Learn how it works'),
+    h('p.lead', `Every number above, explained from the shared ledger down to the bytes. ${LESSONS.length} short lessons; each one has something to click, change and break.`),
     h('div.row',
       h('a.btn.btn-primary.btn-lg', { href: `#/learn/${start.id}` }, resume ? `Continue: ${resume.title}` : 'Start lesson 1'),
       done ? h('span.resume', `${done} of ${LESSONS.length} lessons passed`) : h('a', { href: '#/tools' }, 'or open the tools')));
-
-  // A real instrument on the front page: SHA-256 of whatever you type.
-  const FIRST = 'Hello, Bitcoin', FIRST_HASH = 'd8125d715a1f87012093af8dfd389e1d96d9c68ab58bf024a7a8d9e73056724b';
-  const input = h('input.input.mono', { value: FIRST, 'aria-label': 'Text to hash', spellcheck: 'false', autocomplete: 'off' });
-  const outEl = h('div.out', { 'aria-live': 'polite' }, FIRST_HASH);
-  let lib;
-  input.addEventListener('input', async () => {
-    lib ||= await Promise.all([import('./lib/hash.js'), import('./lib/bytes.js')]);
-    const hex = lib[1].bytesToHex(lib[0].sha256(lib[1].utf8(input.value)));
-    outEl.innerHTML = [...hex].map((c, i) => (c === FIRST_HASH[i] ? c : `<span class="hdiff">${c}</span>`)).join('');
-  });
-  const tryIt = h('section.try',
-    h('div', h('h2', 'Try it: a digital fingerprint'),
-      h('p', 'Edit the text. Its SHA-256 hash changes completely, even for one letter. Green marks every digit that differs from the original. Bitcoin uses this to seal every block.'),
-      h('p', h('a', { href: '#/learn/hashing' }, 'Lesson 2.2: Hash functions'))),
-    h('div', h('label.label', { for: 'try-in' }, 'Text'), Object.assign(input, { id: 'try-in' }), h('div.label', { style: { marginTop: '10px' } }, 'SHA-256'), outEl));
 
   const toc = h('section.toc-home', h('h2', 'Contents'), h('div.toc-chs', CHAPTERS.map((ch) =>
     h('div.toc-ch',
@@ -394,9 +382,9 @@ async function renderHome(main) {
         h('span.ln', `${ch.n}.${i + 1}`), h('span.t', l.title), l.deep && h('span.badge', 'deep dive'),
         h('span.m', `${l.min} min`), statusDot(p[l.id])))))))));
 
-  main.replaceChildren(h('div.home', head, tryIt, toc,
+  main.replaceChildren(h('div.home', dashSlot, head, toc,
     h('footer.home-foot',
-      h('div', 'Everything runs in your browser: no account, no tracking. Pages you have opened also work offline.'),
+      h('div', 'No account, no tracking. Lessons run in your browser and work offline once opened. The live figures on this page come from the public mempool.space API.'),
       h('div', 'Run it on your own machine: ', h('code', 'docker run -p 8080:80 yoktian/bitcoin-guide')),
       h('div', 'Teaching code only. Never paste a real private key or seed phrase into any website, including this one.'),
       h('div', 'Made for students at Universitas Ciputra · ', h('a', { href: 'https://github.com/mrkazawa/bitcoin-guide' }, 'Source on GitHub')))));

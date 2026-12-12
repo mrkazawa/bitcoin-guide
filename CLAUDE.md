@@ -31,12 +31,13 @@ These rules are the project's philosophy. Every change must follow them. If a ch
 - **Short lessons that end in a win**: 3-7 minutes, completed only by passing the quiz.
 - **No review feature** (user decision): no spaced-review queue, no Review page. A missed quiz is retaken from the lesson.
 - **Chapter milestone**: passing the last quiz of a chapter shows an inline completion panel (lesson list, date, next chapter, copy-as-text) and marks the chapter "Complete" in the home contents. No confetti, no modal, no points, streaks or leaderboards.
+- **Home is a live dashboard** (user decision): "Bitcoin right now" (height, price, fees, mempool, hashrate, difficulty change, coins mined, next halving, latest blocks), every figure a link to the lesson that explains it; refresh every 30 s while visible; fails soft to the last snapshot or "unavailable". Below it the course: Continue button and contents.
 
 ## 3. Fast and light
 
 The site must feel instant on a cheap phone on a slow connection.
 
-- No frameworks, no build step, no npm packages in the site, no web fonts, no images except inline SVG, no third-party requests (the CSP forbids them).
+- No frameworks, no build step, no npm packages in the site, no web fonts, no images except inline SVG, no third-party requests except one: the home dashboard reads the public mempool.space API (user decision; CSP `connect-src` allows only that host). Lessons, tools and quizzes never touch the network beyond this site.
 - **Budgets** (uncompressed): first load (HTML + CSS + JS needed for the home page) ≤ 120 KB; fonts ≤ 40 KB (two Atkinson weights, preloaded); one widget ≤ 25 KB; one lesson HTML ≤ 25 KB. `tests/budget.test.mjs` enforces them.
 - Widgets load lazily (`import()` when the lesson opens). Heavy loops start only when visible (`onVisible`) and stop in cleanup.
 - Links prefetch the next page's files on hover/touch. A service worker caches everything for repeat visits and offline use (not registered on localhost).
@@ -151,13 +152,15 @@ Before finishing any UI change, check the screen against these lists. Two or mor
 ```
 site/            static site (served as-is, no build)
   index.html     shell; css/ base.css (tokens, layout) + components.css
-  js/app.js      router (#/learn/<id>, #/tools, #/tool/<id>, #/glossary), sidebar, search, quiz gating, chapter milestone
+  js/app.js      router (#/learn/<id>, #/tools, #/tool/<id>, #/glossary), sidebar, search, quiz gating, chapter milestone, home (course part)
+  js/dashboard.js  home "Bitcoin right now" (lazy): live figures from mempool.space, each card links to its lesson; last snapshot kept in localStorage for offline
+  js/lib/supply.js  block subsidy and coin supply (consensus math)
   js/lessons.js  course outline · js/glossary.js terms · js/ui/ shared DOM helpers
   js/lib/        Bitcoin crypto from scratch (BigInt), fully tested
   js/widgets/    one file per widget, lazy-loaded
   lessons/*.html lesson fragments
   sw.js          service worker (version stamped in CI)
-tests/           node tests: library vectors, quiz pools, size budgets, style rules, contrast
+tests/           node tests: library vectors, quiz pools, size budgets, style rules, contrast, supply math
 ```
 
 - Progress lives in `localStorage` key `bbb:v1`. A lesson is complete only after its quiz is passed (all 5 drawn questions right).
@@ -168,7 +171,7 @@ tests/           node tests: library vectors, quiz pools, size budgets, style ru
 The host has no Node; run everything in Docker (Git Bash: prefix with `MSYS_NO_PATHCONV=1`).
 
 ```bash
-# all tests (library, quiz pools, budgets, style rules, contrast)
+# all tests (library, quiz pools, budgets, style rules, contrast, supply math)
 docker run --rm -v "$PWD":/w -w /w node:24-alpine sh -c 'for t in tests/*.test.mjs; do node $t || exit 1; done'
 # dev server with live files
 docker run -d --rm --name bbb-dev -p 8890:80 -v "$PWD/site":/usr/share/nginx/html:ro -v "$PWD/nginx.conf":/etc/nginx/conf.d/default.conf:ro nginx:1.31.10-alpine
