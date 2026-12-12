@@ -9,23 +9,23 @@ css('network-sim', `
 .ns-node .body { fill: var(--surface-2); stroke-width: 3; transition: stroke .2s var(--ease), fill .2s var(--ease); }
 .ns-node.flash .body { fill: color-mix(in srgb, var(--accent) 25%, var(--surface-2)); }
 .ns-node.reorg .body { fill: color-mix(in srgb, var(--violet) 30%, var(--surface-2)); }
-.ns-node text { font: 600 11.5px var(--sans); fill: var(--text); text-anchor: middle; pointer-events: none; }
-.ns-node text.tip { font: 600 10px var(--mono); fill: var(--muted); }
+.ns-node text { font: 600 14px var(--sans); fill: var(--text); text-anchor: middle; pointer-events: none; }
+.ns-node text.tip { font: 600 14px var(--mono); fill: var(--muted); }
 .ns-node .mp { fill: var(--info); }
-.ns-node text.mpt { font: 600 9.5px var(--mono); fill: var(--bg); }
-.ns-node text.pick { font-size: 13px; }
+.ns-node text.mpt { font: 600 12px var(--mono); fill: var(--bg); } /* svg-scaled */
+.ns-node text.pick { font-size: 14px; }
 .ns-tx { fill: var(--info); opacity: .9; }
 .ns-blk { stroke: var(--bg); stroke-width: 1.5; }
-.ns-tag { font: 600 11px var(--sans); fill: var(--violet); text-anchor: middle; }
-.ns-chain { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 10px; }
-.ns-chain .lbl { font-size: 13px; font-weight: 500; color: var(--muted); }
-.ns-key { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.ns-tag { font: 600 14px var(--sans); fill: var(--violet); text-anchor: middle; }
+.ns-chain { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 10px; } /* divider */
+.ns-chain .lbl { font-size: 14px; font-weight: 500; color: var(--muted); }
+.ns-key { font-size: 14px; color: var(--muted); margin-top: 4px; }
 .ns-cb rect { stroke-width: 2; transition: opacity .2s var(--ease); }
-.ns-cb text { font: 600 10.5px var(--mono); fill: var(--text); text-anchor: middle; }
+.ns-cb text { font: 600 14px var(--mono); fill: var(--text); text-anchor: middle; }
 .ns-cb.stale rect { opacity: .35; stroke-dasharray: 4 3; }
 .ns-cb.stale text { fill: var(--muted); }
 .ns-cl { stroke: var(--border-2); stroke-width: 2; fill: none; }
-.ns-log { font-size: 13.5px; color: var(--text-2); min-height: 1.5em; margin-top: 6px; }
+.ns-log { font-size: 14px; color: var(--text-2); min-height: 1.5em; margin-top: 6px; }
 .ns-log b { color: var(--text); }
 `);
 
@@ -58,8 +58,8 @@ export default function networkSim(el) {
     const mpT = s('text', { class: 'mpt', x: x + 17, y: y - 12.5 }, '0');
     const g = s('g', { class: 'ns-node' }, ring,
       miner ? s('text', { class: 'pick', x, y: y + 4.5 }, NAMES[i].slice(-1)) : s('text', { x, y: y + 4 }, '●'),
-      s('text', { x, y: y - 28, style: 'font-size:10px;fill:var(--muted)' }, NAMES[i]), tip, mpC, mpT);
-    if (!miner) g.querySelector('text:nth-of-type(1)').setAttribute('style', 'fill:var(--muted);font-size:10px');
+      s('text', { x, y: y - 28, style: 'font-size:14px;fill:var(--muted)' }, NAMES[i]), tip, mpC, mpT);
+    if (!miner) g.querySelector('text:nth-of-type(1)').setAttribute('style', 'fill:var(--muted);font-size:14px');
     gN.append(g);
     return { g, ring, tip, mpT, mpC };
   });
@@ -177,7 +177,7 @@ export default function networkSim(el) {
       const g = s('g', { class: `ns-cb${stale ? ' stale' : ''}` },
         s('rect', { x: p[0] - 22, y: p[1] - 14, width: 44, height: 28, rx: 3, fill: `color-mix(in srgb, ${b.color} 22%, var(--surface))`, stroke: b.color }),
         s('text', { x: p[0], y: p[1] + 4 }, `#${b.h}`));
-      if (stale || competing) g.append(s('text', { x: p[0], y: p[1] + 27, style: 'font:500 9.5px var(--sans);fill:var(--muted)' }, stale ? 'stale' : 'competing'));
+      if (stale || competing) g.append(s('text', { x: p[0], y: p[1] + 27, style: 'font:500 14px var(--sans);fill:var(--muted)' }, stale ? 'stale' : 'competing'));
       chainSvg.append(g);
     }
   };

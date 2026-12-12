@@ -14,15 +14,16 @@ css('script-debugger', `
 @media (max-width: 680px) { .sd-ed { grid-template-columns: 1fr; } }
 .sd-ed .textarea { min-height: 64px; }
 .sd-ed .lab-u { color: var(--f-input); } .sd-ed .lab-l { color: var(--f-output); }
-.sd-desc { font-size: 13.5px; color: var(--muted); margin: 8px 0 0; }
+.sd-desc { font-size: 14px; color: var(--muted); margin: 8px 0 0; }
+.w .sd-foot code { font-size: 14px; }
 .sd-ops { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px; border-radius: var(--r-lg); background: var(--bg-2); border: 1px solid var(--border); margin: 14px 0; }
-.sd-op { font: 600 12px/1 var(--mono); padding: 7px 9px; border-radius: var(--r); border: 1px solid color-mix(in srgb, var(--oc) 40%, transparent); color: var(--oc); background: color-mix(in srgb, var(--oc) 8%, transparent); transition: background-color .2s var(--ease), color .2s var(--ease), opacity .2s var(--ease); cursor: default; }
+.sd-op { font: 600 14px/1 var(--mono); padding: 7px 9px; border-radius: var(--r); border: 1px solid color-mix(in srgb, var(--oc) 40%, transparent); color: var(--oc); background: color-mix(in srgb, var(--oc) 8%, transparent); transition: background-color .2s var(--ease), color .2s var(--ease), opacity .2s var(--ease); cursor: default; }
 .sd-op.unlock { --oc: var(--f-input); } .sd-op.lock { --oc: var(--f-output); } .sd-op.redeem { --oc: var(--f-script); }
 .sd-op.done { opacity: .38; }
 .sd-op.cur { background: var(--oc); color: var(--bg); outline: 2px solid var(--accent-fill); outline-offset: 1px; opacity: 1; }
 .sd-op.skip { text-decoration: line-through; }
 .sd-op.err { --oc: var(--bad); background: var(--bad); color: var(--bg); animation: shake .3s; }
-.sd-phase { width: 100%; font: 500 12px/1 var(--sans); color: var(--muted); margin-top: 4px; }
+.sd-phase { width: 100%; font: 500 14px/1 var(--sans); color: var(--muted); margin-top: 4px; }
 .sd-main { display: grid; grid-template-columns: 1fr 260px; gap: 14px; align-items: stretch; }
 @media (max-width: 720px) { .sd-main { grid-template-columns: 1fr; } }
 .sd-explain { padding: 14px; border-radius: var(--r-lg); background: var(--bg-2); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; min-height: 180px; }
@@ -30,14 +31,14 @@ css('script-debugger', `
 .sd-explain .opi { color: var(--text-2); font-size: 14px; }
 .sd-explain .note { font-size: 14px; color: var(--text); font-weight: 600; margin: 0; padding: 0; border: 0; background: none; }
 .sd-explain .note::before { content: none; }
-.sd-explain .counter { margin-top: auto; font: 12px var(--mono); color: var(--muted); }
-.sd-stackbox h4 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--muted); display: flex; justify-content: space-between; }
+.sd-explain .counter { margin-top: auto; font: 14px var(--mono); color: var(--muted); }
+.sd-stackbox h4 { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--muted); display: flex; justify-content: space-between; }
 .sd-stack { min-height: 180px; }
 .sd-stack .stack-item { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
-.sd-stack .stack-item .tag { font: 500 11px var(--sans); color: var(--muted); flex: none; }
+.sd-stack .stack-item .tag { font: 500 14px var(--sans); color: var(--muted); flex: none; }
 .sd-stack .stack-item.top { border-color: var(--accent-fill); }
 .sd-stack .stack-item.out { animation: sdOut .28s var(--ease) forwards; }
-.sd-stack .empty { margin: auto; color: var(--muted); font-size: 13px; }
+.sd-stack .empty { margin: auto; color: var(--muted); font-size: 14px; }
 @keyframes sdOut { to { opacity: 0; transform: translateX(16px); } }
 .sd-ctrl { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
 .sd-result { margin-top: 14px; }
@@ -147,7 +148,7 @@ export default function scriptDebugger(el, opts = {}) {
       h('div.sd-stackbox', h('h4', h('span', 'Stack'), altInfo), stackEl)),
     h('div.sd-ctrl', resetB, backB, playB, stepB, h('span.grow'), speedSeg),
     result);
-  setFoot(h('span', 'Write ASM: OP_ codes, numbers, ', h('code', '<hex>'), ' pushes, or ', h('code', "'text'"), '. Edit and the trace updates.'));
+  setFoot(h('span.sd-foot', 'Write ASM: OP_ codes, numbers, ', h('code', '<hex>'), ' pushes, or ', h('code', "'text'"), '. Edit and the trace updates.'));
 
   let trace = null, tokens = [], idx = 0, timer = null, shown = [];
 
@@ -201,7 +202,7 @@ export default function scriptDebugger(el, opts = {}) {
       t.el = h(`span.sd-op.${t.cls}`, { title: o.data ? `push ${o.data.length} bytes: ${bytesToHex(o.data)}` : o.name }, label);
       ops.append(t.el);
     });
-    if (!tokens.length) ops.append(h('span', { style: { color: 'var(--muted)', fontSize: '13px' } }, 'Empty script'));
+    if (!tokens.length) ops.append(h('span', { style: { color: 'var(--muted)', fontSize: '14px' } }, 'Empty script'));
   };
 
   const paint = () => {

@@ -32,7 +32,7 @@ export function hexView(bytes, fields, { showTable = true, formatValue, compact 
     if (showTable) {
       let shown = formatValue ? formatValue(f) : defaultValue(f, raw);
       const row = h(`div.fr.f-${f.group}`,
-        h('div.fl', f.label, h('span', { style: { color: 'var(--muted)', fontWeight: 400, fontSize: '12px', marginLeft: '6px' } }, `${f.end - f.start}B`)),
+        h('div.fl', f.label, h('span', { style: { color: 'var(--muted)', fontWeight: 400, fontSize: '14px', marginLeft: '6px' } }, `${f.end - f.start}B`)),
         h('div.fv', shown),
         f.info && h('div.fi', f.info),
       );

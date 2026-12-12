@@ -10,16 +10,16 @@ css('ecdsa-lab', `
 @media (max-width: 760px) { .ec-cols { grid-template-columns: 1fr; } }
 .ec-side { border-radius: var(--r-lg); border: 1px solid var(--border); background: var(--bg-2); padding: 14px; display: grid; gap: 12px; align-content: start; position: relative; min-width: 0; }
 .ec-side h4 { margin: 0; display: flex; align-items: center; gap: 8px; font: 600 14px var(--sans); color: var(--text); }
-.ec-side h4 .who { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 600 12px var(--sans); color: var(--bg); }
+.ec-side h4 .who { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font: 600 14px var(--sans); color: var(--bg); }
 .ec-steps { display: grid; gap: 6px; }
-.ec-step { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 7px 10px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--border); font-size: 13px; animation: rise .2s var(--ease) both; }
-.ec-step .k { font: 600 13px var(--mono); color: var(--text-2); }
-.ec-step .v { font: 12px/1.45 var(--mono); color: var(--text); word-break: break-all; }
-.ec-step .v small { display: block; font: 12px var(--sans); color: var(--muted); }
-.ec-der { font: 12.5px/1.7 var(--mono); word-break: break-all; }
+.ec-step { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 7px 10px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--border); font-size: 14px; animation: rise .2s var(--ease) both; }
+.ec-step .k { font: 600 14px var(--mono); color: var(--text-2); }
+.ec-step .v { font: 14px/1.45 var(--mono); color: var(--text); word-break: break-all; }
+.ec-step .v small { display: block; font: 14px var(--sans); color: var(--muted); }
+.ec-der { font: 14px/1.7 var(--mono); word-break: break-all; }
 .ec-der span { padding: 2px 1px; border-radius: 2px; }
 .ec-der .t { color: var(--f-version); } .ec-der .l { color: var(--f-count); } .ec-der .r { color: var(--f-input); } .ec-der .s { color: var(--f-output); }
-.ec-pipe { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 2px 0; color: var(--muted); font-size: 13px; font-weight: 500; }
+.ec-pipe { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 2px 0; color: var(--muted); font-size: 14px; font-weight: 500; }
 .ec-arrow { position: absolute; top: 50%; right: -26px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--border-2); z-index: 2; color: var(--muted); transform: translateY(-50%); }
 @media (max-width: 760px) { .ec-arrow { display: none; } }
 .ec-tamper { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -106,7 +106,7 @@ export default function ecdsaLab(el, opts) {
     const rl = parseInt(derB.slice(6, 8), 16) * 2;
     const sOff = 8 + rl;
     der.innerHTML = `<span class="t">30</span><span class="l">${derB.slice(2, 4)}</span> <span class="t">02</span><span class="l">${derB.slice(6, 8)}</span><span class="r">${derB.slice(8, sOff)}</span> <span class="t">02</span><span class="l">${derB.slice(sOff + 2, sOff + 4)}</span><span class="s">${derB.slice(sOff + 4)}</span>` +
-      `<div style="font-family:var(--sans);font-size:12px;color:var(--muted);margin-top:4px">${derB.length / 2} bytes: <span class="t">30</span> sequence, <span class="t">02</span> integer, <span class="l">lengths</span>, <span class="r">r</span>, <span class="s">s</span></div>`;
+      `<div style="font-family:var(--sans);font-size:14px;color:var(--muted);margin-top:4px">${derB.length / 2} bytes: <span class="t">30</span> sequence, <span class="t">02</span> integer, <span class="l">lengths</span>, <span class="r">r</span>, <span class="s">s</span></div>`;
     flash(der);
     copyToVerifier();
   };

@@ -28,7 +28,7 @@ export default function quiz(el, opts, ctx) {
   let qs, i, score, results;
   const prog = h('div.qprog');
   const body = h('div.quiz-body');
-  const sub = h('span', { style: { color: 'var(--muted)', fontSize: '13px', fontWeight: 500 } });
+  const sub = h('span', { style: { color: 'var(--muted)', fontSize: '14px', fontWeight: 500 } });
   el.replaceChildren(h('div.quiz-head', h('div', h('h3', 'Check yourself'), sub), prog), body);
 
   const start = () => {

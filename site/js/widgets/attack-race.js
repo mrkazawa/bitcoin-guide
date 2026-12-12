@@ -6,11 +6,11 @@ import { h, frame, css, btn, sleep, reducedMotion } from '../ui/dom.js';
 css('attack-race', `
 .ar-ctrl { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 @media (max-width: 640px) { .ar-ctrl { grid-template-columns: 1fr; } }
-.ar-ctrl .lab { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.ar-ctrl .lab { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
 .ar-ctrl .lab b { color: var(--text); font: 600 14px var(--mono); }
 .ar-track { margin: 18px 0 6px; display: grid; gap: 8px; }
 .ar-lane { display: grid; grid-template-columns: 92px minmax(0, 1fr) 34px; gap: 10px; align-items: center; }
-.ar-lane .nm { font-size: 12.5px; font-weight: 600; color: var(--text-2); }
+.ar-lane .nm { font-size: 14px; font-weight: 600; color: var(--text-2); }
 .ar-lane .cnt { font: 600 14px var(--mono); text-align: right; color: var(--text); }
 .ar-blocks { display: flex; gap: 4px; height: 26px; align-items: center; overflow: hidden; padding-left: 3px; }
 .ar-b { flex: none; width: 20px; height: 20px; border-radius: var(--r); animation: pop .18s var(--ease) both; }
@@ -21,11 +21,11 @@ css('attack-race', `
 .ar-b.ghost { background: transparent !important; border: 1px dashed var(--border-2); animation: none; }
 .ar-msg { min-height: 44px; font-size: 14px; color: var(--text-2); padding: 10px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); }
 .ar-msg b { color: var(--text); }
-.ar-table { display: table !important; width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 13px; }
+.ar-table { display: table !important; width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 14px; }
 .ar-table td:last-child { width: 100%; }
 .ar-table th { white-space: nowrap; }
-.ar-table td, .ar-table th { padding: 4px 8px; border-bottom: 1px solid var(--border); text-align: left; }
-.ar-table th { font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.ar-table td, .ar-table th { padding: 4px 8px; border-bottom: 1px solid var(--border); text-align: left; } /* divider */
+.ar-table th { font-size: 14px; font-weight: 500; color: var(--muted); }
 .ar-table td.num { font-family: var(--mono); white-space: nowrap; width: 110px; }
 .ar-table tr.on td { background: var(--accent-soft); color: var(--text); font-weight: 600; }
 .ar-bar { height: 8px; border-radius: 1px; background: color-mix(in srgb, var(--bad) 75%, transparent); transition: width .25s var(--ease); min-width: 2px; }

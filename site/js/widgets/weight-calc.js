@@ -20,16 +20,16 @@ css('weight-calc', `
 .wc-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) 150px; gap: 14px; align-items: center; }
 @media (max-width: 640px) { .wc-row { grid-template-columns: 1fr; gap: 6px; } }
 .wc-name b { display: block; color: var(--text); font-size: 14.5px; }
-.wc-name span { font: 12px var(--mono); color: var(--muted); }
+.wc-name span { font: 14px var(--mono); color: var(--muted); }
 .wc-bar { height: 26px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); overflow: hidden; display: flex; }
 .wc-bar i { display: block; height: 100%; transition: width .25s var(--ease); }
 .wc-bar i.base { background: var(--accent-fill); }
 .wc-bar i.wit { background: var(--f-witness); }
-.wc-num { text-align: right; font: 13px/1.35 var(--mono); color: var(--text-2); }
+.wc-num { text-align: right; font: 14px/1.35 var(--mono); color: var(--text-2); }
 .wc-num b { color: var(--text); font-size: 15px; }
-.wc-num .save { color: var(--good); font-size: 12px; }
+.wc-num .save { color: var(--good); font-size: 14px; }
 @media (max-width: 640px) { .wc-num { text-align: left; } }
-.wc-key { display: flex; gap: 16px; font-size: 12.5px; color: var(--muted); margin-top: 14px; flex-wrap: wrap; }
+.wc-key { display: flex; gap: 16px; font-size: 14px; color: var(--muted); margin-top: 14px; flex-wrap: wrap; }
 .wc-key span::before { content: ''; display: inline-block; width: 12px; height: 12px; border-radius: var(--r); margin-right: 6px; vertical-align: -2px; }
 .wc-key .k1::before { background: var(--accent-fill); } .wc-key .k2::before { background: var(--f-witness); }
 .wc-tx .hex .f.dim { opacity: .18; text-decoration: line-through; }
@@ -41,7 +41,7 @@ css('weight-calc', `
 @media (max-width: 560px) { .wc-stats { grid-template-columns: 1fr 1fr; } }
 .wc-stats div { padding: 10px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); text-align: center; }
 .wc-stats b { display: block; font: 600 1.25rem var(--mono); color: var(--text); }
-.wc-stats span { font-size: 13px; color: var(--muted); }
+.wc-stats span { font-size: 14px; color: var(--muted); }
 `);
 
 // Typical sizes in bytes (72-byte DER signature incl. sighash byte, 33-byte compressed key).

@@ -7,25 +7,25 @@ css('target-lab', `
 @media (max-width: 640px) { .tl-row { grid-template-columns: 1fr; } }
 .tl-bits { display: flex; gap: 6px; align-items: stretch; }
 .tl-bits .input { font: 600 18px var(--mono); }
-.tl-split { display: flex; gap: 4px; margin-top: 6px; font: 12.5px var(--mono); }
+.tl-split { display: flex; gap: 4px; margin-top: 6px; font: 14px var(--mono); }
 .tl-split span { padding: 3px 7px; border-radius: var(--r); }
 .tl-split .e { background: color-mix(in srgb, var(--violet) 18%, transparent); color: var(--violet); }
 .tl-split .m { background: color-mix(in srgb, var(--info) 18%, transparent); color: var(--info); }
-.tl-target { font: 13.5px/1.6 var(--mono); word-break: break-all; padding: 10px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); }
+.tl-target { font: 14px/1.6 var(--mono); word-break: break-all; padding: 10px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); }
 .tl-target .z { color: var(--muted); opacity: .55; }
 .tl-target .m { color: var(--info); font-weight: 600; }
 .tl-target .r { color: var(--text-2); }
 .tl-scale { position: relative; height: 46px; margin: 16px 0 4px; }
 .tl-scale .track { position: absolute; left: 0; right: 0; top: 14px; height: 12px; border-radius: var(--r); background: var(--surface-3); }
 .tl-scale .fill { position: absolute; left: 0; top: 14px; height: 12px; border-radius: var(--r); background: var(--accent-fill); transition: width .25s var(--ease); }
-.tl-scale .tick { position: absolute; top: 30px; font: 11px var(--mono); color: var(--muted); transform: translateX(-50%); }
+.tl-scale .tick { position: absolute; top: 30px; font: 14px var(--mono); color: var(--muted); transform: translateX(-50%); }
 .tl-scale .knob { position: absolute; top: 6px; width: 4px; height: 28px; border-radius: var(--r); background: var(--text); transform: translateX(-50%); transition: left .25s var(--ease); }
 .tl-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
 @media (max-width: 640px) { .tl-cards { grid-template-columns: 1fr; } }
 .tl-card { padding: 12px 14px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); }
-.tl-card .k { font-size: 13px; font-weight: 500; color: var(--muted); }
+.tl-card .k { font-size: 14px; font-weight: 500; color: var(--muted); }
 .tl-card .v { font: 600 1.25rem/1.3 var(--sans); color: var(--text); margin-top: 4px; word-break: break-word; }
-.tl-card .s { font-size: 12.5px; color: var(--muted); }
+.tl-card .s { font-size: 14px; color: var(--muted); }
 .tl-time { margin-top: 14px; padding: 14px; border-radius: var(--r-lg); border: 1px dashed var(--border-2); }
 .tl-time .big { font: 600 1.6rem/1.2 var(--sans); color: var(--accent); margin-top: 8px; }
 `);
@@ -71,7 +71,7 @@ export default function targetLab(el) {
   const scale = h('div.tl-scale', h('div.track'), fill, knob,
     ...[0, 64, 128, 192, 256].map((b) => h('div.tick', { style: { left: (b / 256) * 100 + '%' } }, `2^${b}`)));
   const cDiff = h('div.v'), cZero = h('div.v'), cHashes = h('div.v'), cHashesS = h('div.s');
-  const timeBig = h('div.big'), timeSub = h('div.s', { style: { fontSize: '13px', color: 'var(--muted)' } });
+  const timeBig = h('div.big'), timeSub = h('div.s', { style: { fontSize: '14px', color: 'var(--muted)' } });
   const machSeg = seg(MACHINES.map(([v, l]) => [v, l]), machine, (v) => { machine = v; paint(); });
 
   body.append(
@@ -79,7 +79,7 @@ export default function targetLab(el) {
       h('div.field', h('label', 'Bits (header field, hex)'), h('div.tl-bits', inp), split),
       h('div.field', h('label', 'Presets'), h('div.row.tight', PRESETS.map(([b, l]) => btn(l, () => { inp.value = b; paint(true); }, { cls: 'btn-sm' }))))),
     h('div.label', { style: { margin: '16px 0 6px' } }, 'Target (256-bit). A block hash must be below this number.'), tgt,
-    scale, h('div', { style: { fontSize: '12.5px', color: 'var(--muted)' } }, 'Size of the target on a log scale. Shorter bar = smaller target = harder.'),
+    scale, h('div', { style: { fontSize: '14px', color: 'var(--muted)' } }, 'Size of the target on a log scale. Shorter bar = smaller target = harder.'),
     h('div.tl-cards',
       h('div.tl-card', h('div.k', 'Difficulty'), cDiff, h('div.s', 'vs. the genesis target')),
       h('div.tl-card', h('div.k', 'Leading zero bits'), cZero, h('div.s', 'a hash needs at least this many')),

@@ -6,17 +6,17 @@ import { B58, base58Decode, base58CheckEncode, checksum } from '../lib/encoding.
 css('base58-lab', `
 .b5-alpha { display: grid; grid-template-columns: repeat(31, 1fr); gap: 3px; }
 @media (max-width: 720px) { .b5-alpha { grid-template-columns: repeat(16, 1fr); } }
-.b5-alpha span { aspect-ratio: 1; display: grid; place-items: center; border-radius: var(--r); font: 600 12px/1 var(--mono); background: var(--bg-2); border: 1px solid var(--border); color: var(--muted); transition: background-color .15s var(--ease), color .15s var(--ease), border-color .15s var(--ease); }
+.b5-alpha span { aspect-ratio: 1; display: grid; place-items: center; border-radius: var(--r); font: 600 14px/1 var(--mono); background: var(--bg-2); border: 1px solid var(--border); color: var(--muted); transition: background-color .15s var(--ease), color .15s var(--ease), border-color .15s var(--ease); }
 .b5-alpha span.used { color: var(--bg); background: var(--text-2); border-color: var(--text-2); }
 .b5-alpha span.ban { color: var(--bad); text-decoration: line-through; background: var(--bad-soft); border-color: color-mix(in srgb, var(--bad) 30%, transparent); }
-.b5-bytes { font: 13.5px/1.9 var(--mono); word-break: break-all; }
+.b5-bytes { font: 14px/1.9 var(--mono); word-break: break-all; }
 .b5-bytes span { padding: 2px 3px; border-radius: 2px; }
 .b5-v { color: var(--violet); background: color-mix(in srgb, var(--violet) 12%, transparent); }
 .b5-p { color: var(--info); background: color-mix(in srgb, var(--info) 10%, transparent); }
 .b5-c { color: var(--good); background: var(--good-soft); }
 .b5-c.bad { color: var(--bad); background: var(--bad-soft); }
-.b5-cmp { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font: 13px/1.5 var(--mono); align-items: center; }
-.b5-cmp dt { font: 500 13px var(--sans); color: var(--muted); }
+.b5-cmp { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font: 14px/1.5 var(--mono); align-items: center; }
+.b5-cmp dt { font: 500 14px var(--sans); color: var(--muted); }
 .b5-cmp dd { margin: 0; }
 .b5-typo { color: var(--bad); font-weight: 700; text-decoration: underline wavy; }
 `);
@@ -74,7 +74,7 @@ export default function base58Lab(el) {
     typoNote.replaceChildren('Changed character ', h('b', String(i + 1)), ': ', h('span.mono', s[i]), ' → ', h('span.b5-typo', c));
     decode();
   };
-  const typoNote = h('div', { style: { fontSize: '13px', color: 'var(--muted)', minHeight: '1.3em' } });
+  const typoNote = h('div', { style: { fontSize: '14px', color: 'var(--muted)', minHeight: '1.3em' } });
   inp.addEventListener('input', () => { typoNote.replaceChildren(); decode(); });
   const decodePane = h('div.stack',
     h('div.field', h('label', 'Paste an address or WIF key'), inp),

@@ -9,7 +9,7 @@ css('privkey-gen', `
 @media (max-width: 640px) { .pk-coins { grid-template-columns: repeat(16, 1fr); } }
 .pk-coin { aspect-ratio: 1; border-radius: 50%; border: 0; padding: 0; cursor: pointer; position: relative; transform-style: preserve-3d;
   transition: transform .25s var(--ease); background: transparent; }
-.pk-coin span { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; font: 600 9px/1 var(--mono); backface-visibility: hidden; }
+.pk-coin span { position: absolute; inset: 0; border-radius: 50%; display: grid; place-items: center; font: 600 14px/1 var(--mono); backface-visibility: hidden; }
 .pk-coin .q { background: var(--surface-3); color: var(--muted); border: 1px dashed var(--border-2); }
 .pk-coin .v { transform: rotateY(180deg); }
 .pk-coin.b0 .v { background: var(--surface-2); color: var(--text-2); border: 1px solid var(--border-2); }
@@ -22,9 +22,9 @@ css('privkey-gen', `
 .pk-die { width: 30px; height: 30px; border-radius: var(--r); display: grid; place-items: center; font: 600 14px/1 var(--mono); background: var(--surface-2); border: 1px solid var(--border-2); color: var(--text); animation: rise .2s var(--ease) both; }
 .pk-scale { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 4px; }
 @media (max-width: 640px) { .pk-scale { grid-template-columns: 1fr; } }
-.pk-scale div { padding: 10px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+.pk-scale div { padding: 10px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); font-size: 14px; color: var(--muted); }
 .pk-scale b { display: block; font: 600 16px/1.3 var(--mono); color: var(--text); }
-.pk-bin { font: 11px/1.6 var(--mono); color: var(--muted); word-break: break-all; }
+.pk-bin { font: 14px/1.6 var(--mono); color: var(--muted); word-break: break-all; }
 .pk-bin .o { color: var(--accent); }
 `);
 
@@ -61,7 +61,7 @@ export default function privkeyGen(el) {
     if (done === 256) setKey(BigInt('0b' + bits.join('')));
   };
   const coinPane = h('div.stack',
-    h('p', { style: { margin: 0, fontSize: '14px' } }, 'Click coins to flip them (orange = 1), or flip them all at once.'),
+    h('p', { style: { margin: 0, fontSize: '14px' } }, 'Click coins to flip them (green = 1), or flip them all at once.'),
     h('div.pk-coins', coins),
     h('div.row', h('div.pk-meter.grow', meter), count),
     h('div.row', btn('Flip 32', () => flipMany(32)), btn('Flip all', () => flipMany(256), { cls: 'btn-primary' }),

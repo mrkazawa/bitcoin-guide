@@ -8,9 +8,9 @@ css('pubkey-lab', `
 .pb-steps i { width: 6px; height: 14px; border-radius: 2px; background: var(--surface-3); transition: background-color .2s var(--ease); }
 .pb-steps i.d.on { background: var(--violet); }
 .pb-steps i.a.on { background: var(--accent-fill); }
-.pb-legend { font-size: 12.5px; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; }
+.pb-legend { font-size: 14px; color: var(--muted); display: flex; gap: 14px; flex-wrap: wrap; }
 .pb-legend b { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
-.pb-key { font: 13px/1.7 var(--mono); word-break: break-all; padding: 10px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); }
+.pb-key { font: 14px/1.7 var(--mono); word-break: break-all; padding: 10px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); }
 .pb-key span { border-radius: 2px; padding: 1px 2px; transition: background-color .2s var(--ease), color .2s var(--ease); }
 .pb-key .pre { background: color-mix(in srgb, var(--violet) 22%, transparent); color: var(--violet); font-weight: 600; }
 .pb-key .x { color: var(--info); }
@@ -21,7 +21,7 @@ css('pubkey-lab', `
 .pb-par .chip { font-family: var(--mono); }
 .pb-rev { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 @media (max-width: 640px) { .pb-rev { grid-template-columns: 1fr; } }
-.pb-rev div { padding: 10px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+.pb-rev div { padding: 10px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); font-size: 14px; color: var(--muted); }
 .pb-rev b { display: block; font: 600 16px/1.3 var(--mono); color: var(--text); }
 `);
 
@@ -78,7 +78,7 @@ export default function pubkeyLab(el) {
     parity.replaceChildren(
       h('span', 'Last hex digit of y:'), h('span.chip', y.slice(-1)),
       h('span', '→'), h(`span.chip.${even ? 'good' : 'accent'}`, even ? 'even → prefix 02' : 'odd → prefix 03'),
-      h('span', { style: { color: 'var(--muted)', fontSize: '13px' } }, 'For each x there are only two possible y values (one even, one odd), so one bit is enough.'));
+      h('span', { style: { color: 'var(--muted)', fontSize: '14px' } }, 'For each x there are only two possible y values (one even, one odd), so one bit is enough.'));
   };
 
   const fmtSeg = seg([['compressed', 'Compressed'], ['uncompressed', 'Uncompressed']], fmtMode, (v) => { fmtMode = v; paintKey(); });

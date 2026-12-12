@@ -12,8 +12,8 @@ import { DATA } from '../lib/data.js';
 
 css('sign-verify-tx', `
 .svt-steps { display: flex; gap: 6px; margin-bottom: 16px; overflow-x: auto; padding-bottom: 4px; }
-.svt-steps button { flex: 1 0 auto; min-width: 40px; min-height: 40px; display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: var(--r); border: 1px solid var(--border); background: var(--bg-2); color: var(--muted); font-size: 12.5px; font-weight: 600; cursor: pointer; transition: border-color .15s var(--ease), background-color .15s var(--ease), color .15s var(--ease); white-space: nowrap; }
-.svt-steps button .n { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-3); font: 600 11px/1 var(--mono); transition: background-color .15s var(--ease), color .15s var(--ease); }
+.svt-steps button { flex: 1 0 auto; min-width: 40px; min-height: 40px; display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: var(--r); border: 1px solid var(--border); background: var(--bg-2); color: var(--muted); font-size: 14px; font-weight: 600; cursor: pointer; transition: border-color .15s var(--ease), background-color .15s var(--ease), color .15s var(--ease); white-space: nowrap; }
+.svt-steps button .n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-3); font: 600 14px/1 var(--mono); transition: background-color .15s var(--ease), color .15s var(--ease); }
 .svt-steps button.done .n { background: var(--good); color: var(--bg); }
 .svt-steps button.on { border-color: var(--accent-fill); color: var(--text); background: var(--surface); }
 .svt-steps button.on .n { background: var(--accent-fill); color: var(--accent-ink); }
@@ -24,23 +24,24 @@ css('sign-verify-tx', `
 .svt-stage > *:nth-child(2) { animation-delay: .04s; } .svt-stage > *:nth-child(3) { animation-delay: .08s; } .svt-stage > *:nth-child(4) { animation-delay: .12s; } .svt-stage > *:nth-child(5) { animation-delay: .16s; }
 .svt-h { font-weight: 600; color: var(--text); font-size: 1.05rem; margin: 0 0 6px; }
 .svt-p { color: var(--text-2); font-size: 14.5px; margin: 0 0 14px; }
+.w .svt-p code { font-size: 14px; }
 .svt-cut { text-decoration: line-through; text-decoration-color: var(--bad); text-decoration-thickness: 2px; animation: svtcut .25s var(--ease) .3s both; }
 @keyframes svtcut { to { opacity: .3; } }
 .svt-new { outline: 2px solid var(--fc); background: color-mix(in srgb, var(--fc) 22%, transparent) !important; animation: rise .2s var(--ease) .2s both; }
 .svt-box { padding: 12px; border-radius: var(--r-lg); background: var(--bg-2); border: 1px solid var(--border); max-height: 240px; overflow-y: auto; }
-.svt-arrow { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--muted); font: 600 13px var(--mono); margin: 10px 0; }
+.svt-arrow { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--muted); font: 600 14px var(--mono); margin: 10px 0; }
 .svt-der { display: flex; flex-wrap: wrap; gap: 6px; }
 .svt-der .svt-sg { display: grid; gap: 3px; text-align: center; padding: 0; border: 0; background: none; }
-.svt-der .svt-sg .b { font: 13px/1.5 var(--mono); padding: 4px 6px; border-radius: var(--r); color: var(--fc); background: color-mix(in srgb, var(--fc) 12%, transparent); border: 1px solid color-mix(in srgb, var(--fc) 35%, transparent); word-break: break-all; max-width: 100%; }
-.svt-der .svt-sg small { font-size: 12px; color: var(--muted); }
+.svt-der .svt-sg .b { font: 14px/1.5 var(--mono); padding: 4px 6px; border-radius: var(--r); color: var(--fc); background: color-mix(in srgb, var(--fc) 12%, transparent); border: 1px solid color-mix(in srgb, var(--fc) 35%, transparent); word-break: break-all; max-width: 100%; }
+.svt-der .svt-sg small { font-size: 14px; color: var(--muted); }
 .svt-der .wide { flex: 1 1 220px; }
 .svt-eq { display: grid; gap: 8px; }
 .svt-eq .row { display: grid; grid-template-columns: 70px minmax(0,1fr); gap: 10px; align-items: center; animation: rise .2s var(--ease) both; }
 .svt-eq .row b { font: 600 14px var(--mono); color: var(--text); }
-.svt-match { font: 13px/1.6 var(--mono); word-break: break-all; padding: 8px 11px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); }
+.svt-match { font: 14px/1.6 var(--mono); word-break: break-all; padding: 8px 11px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); }
 .svt-match i { font-style: normal; transition: color .15s var(--ease), background-color .15s var(--ease); border-radius: 2px; }
 .svt-match i.ok { color: var(--good); background: var(--good-soft); }
-.svt-bytes { font: 12.5px/1.9 var(--mono); word-break: break-all; padding: 10px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); max-height: 220px; overflow-y: auto; user-select: none; }
+.svt-bytes { font: 14px/1.9 var(--mono); word-break: break-all; padding: 10px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); max-height: 220px; overflow-y: auto; user-select: none; }
 .svt-bytes span { padding: 2px 1px; border-radius: var(--r); cursor: pointer; color: var(--fc); transition: background-color .15s var(--ease), color .15s var(--ease); }
 .svt-bytes span:hover { background: var(--fc); color: var(--bg); }
 .svt-bytes span.flip { background: var(--bad); color: var(--bg); animation: shake .3s; }
@@ -79,7 +80,7 @@ function verifyTab() {
   const stage = h('div.svt-stage');
   const back = btn('Back', () => go(i - 1));
   const next = btn('Next', () => go(i + 1), { cls: 'btn-primary' });
-  const counter = h('span.grow', { style: { color: 'var(--muted)', fontSize: '13px' } });
+  const counter = h('span.grow', { style: { color: 'var(--muted)', fontSize: '14px' } });
   STEPS.forEach(([t], j) => nav.append(h('button', { type: 'button', on: { click: () => go(j) } }, h('span.n', j), h('span.t', t))));
 
   function go(j) {
@@ -166,7 +167,7 @@ function verifyTab() {
     return [
       h('p.svt-h', '6 · Do the ECDSA math'),
       h('p.svt-p', { html: 'With only public data (z, r, s and the public key Q), compute a point R on the curve. Only someone who knew the private key could have chosen an s that makes this work.' }),
-      h('div.svt-eq', rows.map(([k, d, val], j) => h('div.row', { style: { animationDelay: `${0.1 + j * 0.12}s` } }, h('b', k), h('div', h('div', { style: { fontSize: '12.5px', color: 'var(--muted)', marginBottom: '3px' } }, d), out(val))))),
+      h('div.svt-eq', rows.map(([k, d, val], j) => h('div.row', { style: { animationDelay: `${0.1 + j * 0.12}s` } }, h('b', k), h('div', h('div', { style: { fontSize: '14px', color: 'var(--muted)', marginBottom: '3px' } }, d), out(val))))),
     ];
   }
   function s7() {
@@ -193,7 +194,7 @@ function verifyTab() {
     ];
   }
 
-  const root = h('div', nav, stage, h('div.row', { style: { marginTop: '16px', borderTop: '1px solid var(--border)', paddingTop: '14px' } }, back, counter, next));
+  const root = h('div', nav, stage, h('div.row', { style: { marginTop: '16px', borderTop: '1px solid var(--border)', paddingTop: '14px' } }, back, counter, next)); // divider
   go(0);
   return root;
 }

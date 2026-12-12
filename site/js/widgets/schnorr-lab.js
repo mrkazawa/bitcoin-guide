@@ -10,26 +10,26 @@ import { segwitEncode } from '../lib/encoding.js';
 css('schnorr-lab', `
 .sl-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 640px) { .sl-keys { grid-template-columns: 1fr; } }
-.sl-x { font: 12.5px/1.55 var(--mono); word-break: break-all; padding: 8px 11px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); color: var(--text); }
+.sl-x { font: 14px/1.55 var(--mono); word-break: break-all; padding: 8px 11px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); color: var(--text); }
 .sl-x .pre { color: var(--bad); text-decoration: line-through; opacity: .7; }
 .sl-steps { display: grid; gap: 10px; margin-top: 14px; }
 .sl-step { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; animation: rise .2s var(--ease) both; }
-.sl-step .n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 600 12px var(--mono); background: var(--surface-2); border: 1px solid var(--border-2); color: var(--text-2); }
+.sl-step .n { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 600 14px var(--mono); background: var(--surface-2); border: 1px solid var(--border-2); color: var(--text-2); }
 .sl-step .d { font-size: 14px; color: var(--text-2); }
-.sl-step .d code { font-size: 12.5px; }
+.sl-step .d code { font-size: 14px; }
 .sl-step .d .out { margin-top: 5px; }
-.sl-sig { font: 12.5px/1.6 var(--mono); word-break: break-all; padding: 10px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); }
+.sl-sig { font: 14px/1.6 var(--mono); word-break: break-all; padding: 10px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); }
 .sl-sig .r { color: var(--f-input); } .sl-sig .s { color: var(--f-output); }
 .sl-size { display: grid; gap: 8px; margin-top: 14px; }
-.sl-size .bar { display: grid; grid-template-columns: 120px minmax(0,1fr) 70px; gap: 10px; align-items: center; font-size: 13px; color: var(--text-2); }
+.sl-size .bar { display: grid; grid-template-columns: 120px minmax(0,1fr) 70px; gap: 10px; align-items: center; font-size: 14px; color: var(--text-2); }
 .sl-size .bar div { height: 16px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); overflow: hidden; }
 .sl-size .bar i { display: block; height: 100%; width: 0; transition: width .25s var(--ease); }
 .sl-size .bar b { font-family: var(--mono); text-align: right; color: var(--text); }
 .sl-agg { display: grid; grid-template-columns: 1fr 60px 1fr; gap: 10px; align-items: stretch; }
 @media (max-width: 640px) { .sl-agg { grid-template-columns: 1fr; } .sl-agg .plus { transform: rotate(90deg); } }
-.sl-party { padding: 12px; border-radius: var(--r-lg); background: var(--bg-2); border: 1px solid var(--border); display: grid; gap: 6px; font-size: 13px; color: var(--muted); animation: rise .2s var(--ease) both; }
+.sl-party { padding: 12px; border-radius: var(--r-lg); background: var(--bg-2); border: 1px solid var(--border); display: grid; gap: 6px; font-size: 14px; color: var(--muted); animation: rise .2s var(--ease) both; }
 .sl-party b { color: var(--text); font-size: 14px; }
-.sl-party .v { font: 12px var(--mono); color: var(--text-2); word-break: break-all; }
+.sl-party .v { font: 14px var(--mono); color: var(--text-2); word-break: break-all; }
 .sl-agg .plus { display: grid; place-items: center; font: 500 24px var(--sans); color: var(--muted); }
 .sl-merge { margin: 14px auto 0; padding: 14px; border-radius: var(--r-lg); border: 1px solid var(--accent-fill); background: var(--surface); display: grid; gap: 8px; animation: rise .2s var(--ease) .3s both; }
 .sl-merge .t { font-weight: 600; color: var(--text); }
@@ -38,8 +38,9 @@ css('schnorr-lab', `
 .mt-edge.on { stroke: var(--accent-fill); stroke-width: 2.5; }
 .mt-node rect { fill: var(--surface-2); stroke: var(--border-2); stroke-width: 1.5; transition: fill .2s var(--ease), stroke .2s var(--ease); }
 .mt-node text { font-family: var(--sans); text-anchor: middle; transition: opacity .2s var(--ease); }
-.mt-node .t1 { font-size: 13px; font-weight: 600; fill: var(--text); }
-.mt-node .t2 { font-size: 11px; fill: var(--muted); font-family: var(--mono); }
+.mt-node .t1 { font-size: 14px; font-weight: 600; fill: var(--text); }
+.mt-node .t2 { font-size: 14px; fill: var(--muted); }
+.mt-node .t2.hx { font-family: var(--mono); }
 .mt-node.hidden rect { stroke-dasharray: 5 4; fill: var(--bg-2); }
 .mt-node.hidden text { opacity: .25; }
 .mt-node.hash rect { stroke-dasharray: 3 3; stroke: var(--muted); }
@@ -48,11 +49,11 @@ css('schnorr-lab', `
 .mt-node.used rect { stroke: var(--accent-fill); stroke-width: 2.5; fill: var(--accent-soft); }
 .mt-info { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
 @media (max-width: 640px) { .mt-info { grid-template-columns: 1fr; } }
-.mt-info > div { padding: 12px; border-radius: var(--r-lg); background: var(--bg-2); border: 1px solid var(--border); font-size: 13.5px; color: var(--text-2); animation: rise .2s var(--ease) both; }
-.mt-info h5 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.mt-info > div { padding: 12px; border-radius: var(--r-lg); background: var(--bg-2); border: 1px solid var(--border); font-size: 14px; color: var(--text-2); animation: rise .2s var(--ease) both; }
+.mt-info h5 { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--muted); }
 .mt-info ul { margin: 0; padding-left: 1.1em; }
 .mt-info li { margin: 3px 0; }
-.mt-info code { font-size: 12px; word-break: break-all; }
+.w .mt-info code { font-size: 14px; word-break: break-all; }
 `);
 
 const randKey = () => { let d; do { d = bytesToBig(randomBytes(32)); } while (!validPriv(d)); return d; };
@@ -147,8 +148,8 @@ function aggTab() {
       h('div.sl-agg', party('Alice', A, mul(ka), sa, '0s'), h('div.plus', '+'), party('Bob', B, mul(kb), sb, '.15s')),
       h('div.sl-merge',
         h('div.t', 'What the blockchain sees'),
-        h('div', { style: { fontSize: '13px', color: 'var(--muted)' } }, 'One public key P = A + B'), h('div.sl-x', bigToHex(P.x)),
-        h('div', { style: { fontSize: '13px', color: 'var(--muted)' } }, 'One 64-byte signature (R, sₐ + s_b)'), h('div.sl-sig', h('span.r', bytesToHex(Rx)), h('span.s', bigToHex(sAll))),
+        h('div', { style: { fontSize: '14px', color: 'var(--muted)' } }, 'One public key P = A + B'), h('div.sl-x', bigToHex(P.x)),
+        h('div', { style: { fontSize: '14px', color: 'var(--muted)' } }, 'One 64-byte signature (R, sₐ + s_b)'), h('div.sl-sig', h('span.r', bytesToHex(Rx)), h('span.s', bigToHex(sAll))),
         status(ok, ok ? 'Valid ordinary Schnorr signature. Nobody can tell two people signed.' : 'Invalid')),
       h('div.warn', { style: { margin: '6px 0 0' } }, h('p', { html: 'This simple sum is <b>insecure</b>: a cheater can pick a key that cancels yours (a rogue-key attack). Real wallets use <b>MuSig2</b> (BIP 327), which weights every key with a hash. The idea is the same.' })),
       h('div.row', btn('Run again with new keys', run)));
@@ -177,11 +178,12 @@ function treeTab() {
   const Qx = bigToBytes(Q.x);
   const addr = segwitEncode(Qx, 1);
 
-  const pos = { Q: [340, 40], P: [165, 135], R: [505, 135], AB: [420, 228], C: [600, 228], A: [345, 320], B: [490, 320] };
+  const pos = { Q: [340, 40], P: [165, 135], R: [505, 135], AB: [420, 228], C: [600, 228], A: [330, 320], B: [490, 320] };
   const info = {
     Q: ['Output key Q', short(bytesToHex(Qx), 6)], P: ['Internal key P', 'Alice + Bob'], R: ['Merkle root', short(bytesToHex(root), 6)],
     AB: ['Branch', short(bytesToHex(AB), 6)], C: [leaves.C.title, leaves.C.sub], A: [leaves.A.title, leaves.A.sub], B: [leaves.B.title, leaves.B.sub],
   };
+  const HEX = ['Q', 'R', 'AB']; // nodes whose subtitle is a hash (mono); the rest are words (sans)
   const hashOf = { A: leaves.A.hash, B: leaves.B.hash, C: leaves.C.hash, AB, R: root };
   const edges = [['Q', 'P'], ['Q', 'R'], ['R', 'AB'], ['R', 'C'], ['AB', 'A'], ['AB', 'B']];
   const svg = s('svg', { viewBox: '0 0 680 360', class: 'mt-svg', role: 'img', 'aria-label': 'Taproot script tree' });
@@ -191,12 +193,12 @@ function treeTab() {
     const p = s('path', { class: 'mt-edge', d: `M${x1},${y1 + 23} C${x1},${(y1 + y2) / 2 + 10} ${x2},${(y1 + y2) / 2 - 10} ${x2},${y2 - 23}` });
     eEls[`${a}-${b}`] = p; svg.append(p);
   }
-  svg.append(s('text', { x: 236, y: 74, 'font-size': 11, fill: 'var(--muted)', 'text-anchor': 'end' }, 'Q = P + t·G'), s('text', { x: 444, y: 74, 'font-size': 11, fill: 'var(--muted)', 'text-anchor': 'start' }, 't = H(P ‖ root)'));
+  svg.append(s('text', { x: 236, y: 74, 'font-size': 14, fill: 'var(--muted)', 'text-anchor': 'end' }, 'Q = P + t·G'), s('text', { x: 444, y: 74, 'font-size': 14, fill: 'var(--muted)', 'text-anchor': 'start' }, 't = H(P ‖ root)'));
   const nEls = {};
   for (const [k, [x, y]] of Object.entries(pos)) {
-    const w = ['A', 'B', 'C'].includes(k) ? 138 : 150;
+    const w = ['A', 'B', 'C'].includes(k) ? 152 : 150;
     const t1 = s('text', { class: 't1', x, y: y - 3 }, info[k][0]);
-    const t2 = s('text', { class: 't2', x, y: y + 13 }, info[k][1]);
+    const t2 = s('text', { class: `t2${HEX.includes(k) ? ' hx' : ''}`, x, y: y + 13 }, info[k][1]);
     const g = s('g', { class: 'mt-node hidden' }, s('rect', { x: x - w / 2, y: y - 23, width: w, height: 46, rx: 3 }), t1, t2);
     nEls[k] = { g, t2 };
     svg.append(g);
@@ -204,6 +206,7 @@ function treeTab() {
   const panel = h('div.mt-info');
   const setState = (k, st) => {
     nEls[k].g.setAttribute('class', `mt-node ${st}`);
+    nEls[k].t2.classList.toggle('hx', st === 'hash' || HEX.includes(k));
     if (st === 'hash') nEls[k].t2.textContent = short(bytesToHex(hashOf[k]), 6);
     else nEls[k].t2.textContent = info[k][1];
   };
@@ -249,5 +252,5 @@ function treeTab() {
   return h('div',
     h('div', { style: { overflowX: 'auto', marginBottom: '10px' } }, modes),
     svg, panel,
-    h('p', { style: { fontSize: '12.5px', color: 'var(--muted)', margin: '10px 0 0' } }, 'Hashes are real BIP 341 tagged hashes (TapLeaf, TapBranch, TapTweak) of these example scripts.'));
+    h('p', { style: { fontSize: '14px', color: 'var(--muted)', margin: '10px 0 0' } }, 'Hashes are real BIP 341 tagged hashes (TapLeaf, TapBranch, TapTweak) of these example scripts.'));
 }

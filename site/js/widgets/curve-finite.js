@@ -15,16 +15,16 @@ css('curve-finite', `
 .cf-pt.target { fill: var(--bad); }
 .cf-hop { fill: none; stroke: var(--accent); stroke-width: 1.2; opacity: .5; }
 .cf-ring { fill: none; stroke: var(--accent); stroke-width: 1.5; }
-.cf-tag { font: 600 11px var(--sans); fill: var(--text); paint-order: stroke; stroke: var(--bg-2); stroke-width: 4px; pointer-events: none; }
-.cf-ax { font: 10px var(--mono); fill: var(--muted); }
+.cf-tag { font: 600 14px var(--sans); fill: var(--text); paint-order: stroke; stroke: var(--bg-2); stroke-width: 4px; pointer-events: none; }
+.cf-ax { font: 13px var(--mono); fill: var(--muted); } /* svg-scaled */
 .cf-side { display: grid; gap: 0; }
-.cf-box { padding: 12px 0; border-top: 1px solid var(--border); font-size: 13.5px; color: var(--text-2); }
+.cf-box { padding: 12px 0; border-top: 1px solid var(--border); font-size: 14px; color: var(--text-2); } /* divider */
 .cf-box:first-child { border-top: 0; padding-top: 0; }
-.cf-box h5 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.cf-box h5 { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--muted); }
 .cf-big { font: 600 20px/1.2 var(--mono); color: var(--accent); }
-.cf-hist { font: 12px/1.6 var(--mono); color: var(--muted); max-height: 110px; overflow-y: auto; }
+.cf-hist { font: 14px/1.6 var(--mono); color: var(--muted); max-height: 110px; overflow-y: auto; }
 .cf-hist b { color: var(--text-2); font-weight: 500; }
-.cf-msg { font-size: 13px; min-height: 2.6em; }
+.cf-msg { font-size: 14px; min-height: 2.6em; }
 `);
 
 const p = 97;

@@ -8,13 +8,13 @@ css('bech32-lab', `
 .b32-tiles { display: flex; flex-wrap: wrap; gap: 3px; }
 .b32-t { display: grid; grid-template-rows: auto auto; justify-items: center; min-width: 22px; padding: 4px 2px 3px; border-radius: var(--r); border: 1px solid transparent; cursor: pointer;
   background: color-mix(in srgb, var(--tc) 12%, transparent); color: var(--tc); font: 600 14px/1.1 var(--mono); transition: background-color .15s var(--ease), border-color .15s var(--ease); user-select: none; }
-.b32-t small { font: 500 9px/1 var(--mono); color: var(--muted); margin-top: 3px; }
+.b32-t small { font: 500 14px/1 var(--mono); color: var(--muted); margin-top: 3px; }
 .b32-t:hover { border-color: var(--tc); }
 .b32-t.changed { background: var(--bad); color: var(--bg); animation: pop .18s var(--ease); }
 .b32-t.changed small { color: var(--bg); }
 .b32-hrp { --tc: var(--violet); } .b32-sep { --tc: var(--slate); } .b32-ver { --tc: var(--teal); }
 .b32-prog { --tc: var(--info); } .b32-cs { --tc: var(--pink); }
-.b32-leg { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+.b32-leg { display: flex; gap: 12px; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
 .b32-leg span::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--tc); margin-right: 5px; vertical-align: -1px; }
 `);
 

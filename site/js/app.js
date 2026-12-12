@@ -232,6 +232,8 @@ function enhance(root) {
     if (!h2.id) h2.id = h2.textContent.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     h2.prepend(h('a.anchor', { href: `#${location.hash.slice(1).split('#')[0]}#${h2.id}`, 'aria-hidden': 'true', on: { click: (e) => { e.preventDefault(); h2.scrollIntoView({ behavior: 'smooth' }); } } }, '#'));
   }
+  // figures never shrink below their drawn size (labels stay >= 14px); on phones they scroll sideways
+  for (const svg of $$('.fig svg', root)) { const w = svg.viewBox?.baseVal?.width; if (w) svg.style.minWidth = w + 'px'; }
   // internal lesson links: <a data-l="id">
   for (const a of $$('a[data-l]', root)) {
     a.href = `#/learn/${a.dataset.l}`;
@@ -346,7 +348,7 @@ async function renderHome(main) {
   });
   const tryIt = h('section.try',
     h('div', h('h2', 'Try it: a digital fingerprint'),
-      h('p', 'Edit the text. Its SHA-256 hash changes completely, even for one letter. Orange marks every digit that differs from the original. Bitcoin uses this to seal every block.'),
+      h('p', 'Edit the text. Its SHA-256 hash changes completely, even for one letter. Green marks every digit that differs from the original. Bitcoin uses this to seal every block.'),
       h('p', h('a', { href: '#/learn/hashing' }, 'Lesson 2.2: Hash functions'))),
     h('div', h('label.label', { for: 'try-in' }, 'Text'), Object.assign(input, { id: 'try-in' }), h('div.label', { style: { marginTop: '10px' } }, 'SHA-256'), outEl));
 

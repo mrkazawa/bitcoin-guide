@@ -4,8 +4,8 @@ import { h, s, frame, css, btn, seg, sleep, reducedMotion } from '../ui/dom.js';
 
 css('fork-sim', `
 .fk-svg { width: 100%; height: auto; }
-.fk-svg text { font: 600 11.5px var(--sans); fill: var(--text); text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
-.fk-svg text.sm { font: 500 10.5px var(--sans); fill: var(--muted); }
+.fk-svg text { font: 600 13px var(--sans); fill: var(--text); text-anchor: middle; dominant-baseline: middle; pointer-events: none; } /* svg-scaled */
+.fk-svg text.sm { font: 500 13px var(--sans); fill: var(--muted); } /* svg-scaled */
 .fk-blk rect { fill: var(--surface-2); stroke: var(--border-2); stroke-width: 1.5; transition: fill .2s var(--ease), stroke .2s var(--ease); }
 .fk-blk { transition: opacity .25s var(--ease), transform .25s var(--ease); transform-box: fill-box; transform-origin: center; }
 .fk-blk.hidden { opacity: 0; transform: scale(.9); }
@@ -89,7 +89,7 @@ export default function forkSim(el) {
   const wait = (ms) => (reducedMotion() ? Promise.resolve() : sleep(ms));
   const show = (...gs) => gs.forEach((g) => g.classList.remove('hidden'));
 
-  const paintPool = (txs) => pool.replaceChildren(...(txs.length ? txs.map((t) => h('span.chip', t)) : [h('span', { style: { color: 'var(--muted)', fontSize: '13px' } }, 'empty')]));
+  const paintPool = (txs) => pool.replaceChildren(...(txs.length ? txs.map((t) => h('span.chip', t)) : [h('span', { style: { color: 'var(--muted)', fontSize: '14px' } }, 'empty')]));
 
   const reset = () => {
     step = 0;

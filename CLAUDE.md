@@ -39,23 +39,60 @@ The site must feel instant on a cheap phone on a slow connection.
 ## 4. Mobile first
 
 - Must work at 360 px wide with no horizontal scroll (wide hex/code scrolls inside its own box).
-- Touch targets ≥ 40 px. Nothing important hidden behind hover. Inputs ≥ 16 px font (no iOS zoom).
+- Touch targets ≥ 44 px for primary controls (≥ 24 px minimum). Nothing important hidden behind hover. Inputs ≥ 16 px font (no iOS zoom).
 - Test every change at 375 px and 1280 px, in both themes.
 
 ## 5. Design: must not look AI-made or templated
 
-### Our look: an engineering notebook
+### Our look: white paper, black ink, ledger green
 
-Cool white graph paper, black ink, sans-serif text, real data in monospace. Precise, calm and dense, like an engineer's notebook with working instruments taped in. Bitcoin orange marks only the thing that is active right now.
+A clean technical book: white page, near-black text, gray hairlines, real data in monospace. One accent, **ledger green** (a nod to "Bitcoin is a ledger"), marks only the thing that is active or actionable right now.
 
 | Token | Rule |
 |---|---|
-| Color | Cool white paper (`--bg`) with a faint 24 px graph grid (`--grid`, the only allowed background pattern) and black ink (`--text`). Links in blue ink (`--link`). **Orange (`--accent-fill`) only for the active element**: the primary button, the current step, the changed bit, the selected tab. Semantic colors (good/bad/info) and byte-field colors only where they carry meaning. All colors are CSS variables in `css/base.css`; never hard-code colors in widgets. |
-| Dark theme | Neutral graphite, not navy, not pure black, faint grid. Same rules, no glow. |
-| Type | Everything in system sans (`--sans`), headings bold and tight. Hex, code, numbers from the protocol, section numbers: `--mono`. `--serif` exists only to quote print (the Times headline). Sizes from the scale in `base.css`, not ad hoc. Sentence case everywhere. |
-| Shape | Hairline 1 px borders and rules. Radius `--r` (2 px) for controls, `--r-lg` (4 px) max for panels. **No shadows** except a single subtle one on floating layers (popover, palette, toast). |
-| Layout | Left-aligned reading column (~68ch). Asymmetric, content-led pages. Lists and tables before cards. |
+| Color | White (`--bg`), ink (`--text`), grays (`--text-2`, `--muted`, `--border*`). **Ledger green** `--accent` / `--accent-fill` (#0b6e4f; white `--accent-ink` on it) for: the primary button, the current step, the selected tab or item, links, changed bits. `--accent-soft` for selected rows. Semantic good/bad/info and byte-field colors only where they carry meaning, always paired with text or an icon. All colors are CSS variables in `css/base.css`; never hard-code colors in widgets. |
+| Dark theme | Neutral graphite (#121416), not navy, not pure black. Lighter green. Same rules, no glow. |
+| Type | System sans (`--sans`) everywhere; headings 700, tight. Hex, code, protocol numbers, section numbers: `--mono`. `--serif` only to quote print (the Times headline). Sentence case everywhere. |
+| Type size | **Body 17 px. Nothing below 14 px** (captions, labels, badges, hex, chart and figure labels included; the only exception is the 12 px `kbd` key cap). Smallest text ≥ 0.8 × body. De-emphasize with weight and color, never with tiny size. At most 3 sizes per component. Lesson figures never render below their viewBox width (they scroll sideways on phones), so their 14 px labels stay 14 px. The one exception: SVG text inside a widget drawing that scales with the panel may be set lower (never below 12) only if it renders ≥ 13 px at a 640 px panel; mark that line `/* svg-scaled */`. Full-width section dividers and table row lines are marked `/* divider */`. `tests/style.test.mjs` enforces all of this. |
+| Shape | Hairline 1 px borders. Radius `--r` (3 px) controls, `--r-lg` (6 px) max panels. **No shadows** except one subtle shadow on floating layers (popover, search, toast). |
+| Layout | Left-aligned reading column (~70ch). Content-led pages. Lists and tables before cards. |
 | Motion | Short (120-250 ms), ease-out (`--ease`). No bounce or overshoot. Animate specific properties, never `all`. |
+
+### Good UI/UX rules (researched; follow them)
+
+Typography
+- Body 16-18 px, line-height 1.5-1.7; headings 1.2-1.3; line length 45-90 characters, aim ~70 (Butterick).
+- Weights: 400 body, 500-600 labels and buttons, 700 headings; no 300 or 800+ (Refactoring UI).
+- Paragraphs separated by space, not indents. Bold only the one key term in a passage (NN/g).
+
+Color and contrast
+- Text ≥ 4.5:1 contrast, large text ≥ 3:1; borders of controls, icons, chart marks, focus rings ≥ 3:1 (WCAG 1.4.3, 1.4.11).
+- Never color alone for meaning: pair with text or an icon (WCAG 1.4.1). No gray text on colored backgrounds; use a shade of that background's hue.
+- Palette is fixed: the grays, one accent, the semantic colors. No ad-hoc lighten/darken (Refactoring UI).
+
+Layout and spacing
+- Spacing from the scale 4, 8, 12, 16, 24, 32, 48, 64. Related things closer than unrelated ones (Law of Proximity).
+- Hierarchy through weight and color before size. One primary element per view (Refactoring UI).
+- Few borders: separate with spacing or a background shift first.
+- Keep conventions: sidebar contents, prev/next, search (Jakob's Law, NN/g heuristic 4).
+
+Interaction and feedback
+- Every action shows a visible result within ~400 ms; longer work shows progress (NN/g heuristic 1, Doherty threshold).
+- Every widget has a reset and never traps the user (NN/g heuristic 3).
+- Few visible choices; advanced options behind a toggle (Hick's Law). Frequent controls large and next to what they change (Fitts's Law).
+- Error text says what went wrong and how to fix it, in plain words (NN/g heuristic 9).
+
+Mobile and accessibility
+- Tap targets ≥ 44 × 44 px for primary controls, ≥ 24 px minimum, ≥ 8 px apart (WCAG 2.5.5/2.5.8, NN/g).
+- No page-level horizontal scroll at 320 px (WCAG 1.4.10); wide code, hex, tables and figures scroll in their own box.
+- Visible focus ring ≥ 2 px (WCAG 2.4.7); sticky header never hides the focused element (`scroll-padding-top`).
+- Everything works by keyboard and has an accessible name (WCAG 2.1.1, 4.1.2). Respect `prefers-reduced-motion` in CSS and JS.
+
+Content
+- People scan: descriptive headings, short paragraphs, lists; key point first in headings, sentences and links (NN/g, How People Read Online).
+- Learner's words, not jargon; help sits next to the thing it explains (NN/g heuristics 2, 10).
+
+Sources: practicaltypography.com, nngroup.com (ten usability heuristics, how people read online, touch target size), lawsofux.com, w3.org/WAI/WCAG22 (contrast, target size, focus), refactoringui.com.
 
 ### Banned patterns (the common AI/template tells)
 
@@ -63,24 +100,24 @@ Layout
 - Hero with giant headline + subtitle + two CTA buttons + floating mockup.
 - Stats rows ("30+ widgets · 0 trackers"), "hero metric" layouts.
 - Three (or N) identical cards with icon, heading and blurb ("Why this site" sections).
-- Cards wrapping everything, cards inside cards. Use rules, spacing and headings instead.
+- Cards wrapping everything, cards inside cards. Use spacing and headings instead.
 - Everything centered. Same spacing everywhere.
 
 Color and effects
-- Gradients on text, buttons or backgrounds; purple/indigo/blue gradients above all.
-- Glows, neon accents, colored or soft drop shadows, `box-shadow` halos, blurred blobs, glassmorphism/`backdrop-filter`.
-- Pure `#000` backgrounds and flat empty `#fff` pages; cyan-on-black "tech" palettes.
+- **The Claude/Anthropic look**: cream or beige paper, serif headings, clay/terracotta/coral orange accent. It is the house style of AI products, so it reads as AI-made. Also avoid orange as the UI accent in general (we tried; it still read as Claude). Bitcoin orange is not used in the UI.
+- Purple/indigo/violet-to-blue palettes and gradients; cyan or neon on black.
+- Gradients on text, buttons or backgrounds; background patterns (dots, grids, noise).
+- Glows, colored or soft drop shadows, `box-shadow` halos, blurred blobs, glassmorphism/`backdrop-filter`.
 - Gray text on colored backgrounds with poor contrast.
 
 Typography
+- Text below 14 px next to 17 px body (tiny gray captions, 11-12 px labels and badges).
 - Gradient or glowing headings; all-caps letter-spaced eyebrow labels ("CHAPTER 2 · CRYPTO TOOLKIT").
-- Monospace for non-data text to look "techy".
-- Default Inter/Roboto look with no choice made.
-- **The Claude/Anthropic look**: cream or beige paper + serif headings + clay/terracotta orange. It is the house style of AI products now, so it reads as AI-made. (We had it once; don't drift back.)
+- Monospace for non-data text to look "techy". Default Inter look with no choice made.
 
 Components and decoration
+- **One-sided borders on any component**: a colored (or gray) `border-left`/`border-top` bar on a card, callout, list item, nav item, tab or row. Use a full 1 px border, a tinted background, or a small marker dot instead. (Full-width section dividers, table row lines and dividers inside one control are fine.)
 - An icon above or beside every heading; generic line icons as decoration; emoji as icons.
-- Thick colored left-border callouts on every box.
 - Pill badges everywhere; every button styled as primary.
 - Decorative sparklines, fake charts, particles, confetti, sparkles.
 - Modals for things that can be inline.
@@ -92,7 +129,7 @@ Copy
 - Weightless slogans ("Learn smarter. Master Bitcoin."), heading + subheading saying the same thing, generic CTAs, "Unlock", "Dive in", "Seamless", "Powerful", "Journey".
 - Feature blurbs about the site itself. Let the content show it.
 
-Before finishing any UI change, check the screen against this list. Two or more hits means redo it.
+Before finishing any UI change, check the screen against these lists. Two or more banned hits means redo it.
 
 ## 6. Structure
 
@@ -105,7 +142,7 @@ site/            static site (served as-is, no build)
   js/widgets/    one file per widget, lazy-loaded
   lessons/*.html lesson fragments
   sw.js          service worker (version stamped in CI)
-tests/           node tests: library vectors, quiz pools, size budgets
+tests/           node tests: library vectors, quiz pools, size budgets, style rules
 ```
 
 - Progress lives in `localStorage` key `bbb:v1`. A lesson is complete only after its quiz is passed (all 5 drawn questions right).
@@ -116,7 +153,7 @@ tests/           node tests: library vectors, quiz pools, size budgets
 The host has no Node; run everything in Docker (Git Bash: prefix with `MSYS_NO_PATHCONV=1`).
 
 ```bash
-# all tests (library, quiz pools, budgets)
+# all tests (library, quiz pools, budgets, style rules)
 docker run --rm -v "$PWD":/w -w /w node:24-alpine sh -c 'for t in tests/*.test.mjs; do node $t || exit 1; done'
 # dev server with live files
 docker run -d --rm --name bbb-dev -p 8890:80 -v "$PWD/site":/usr/share/nginx/html:ro -v "$PWD/nginx.conf":/etc/nginx/conf.d/default.conf:ro nginx:1.31.10-alpine

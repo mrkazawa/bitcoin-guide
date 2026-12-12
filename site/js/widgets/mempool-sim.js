@@ -6,13 +6,13 @@ css('mempool-sim', `
 .mp-main { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 14px; }
 @media (max-width: 720px) { .mp-main { grid-template-columns: 1fr; } }
 .mp-box { border-radius: var(--r-lg); border: 1px solid var(--border); background: var(--bg-2); padding: 10px; min-width: 0; }
-.mp-box h4 { margin: 0 0 8px; display: flex; justify-content: space-between; gap: 8px; font: 600 13px var(--sans); color: var(--text-2); }
+.mp-box h4 { margin: 0 0 8px; display: flex; justify-content: space-between; gap: 8px; font: 600 14px var(--sans); color: var(--text-2); }
 .mp-box h4 span + span { font-weight: 400; color: var(--muted); }
 .mp-pool { display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; min-height: 230px; max-height: 300px; overflow: hidden; position: relative; }
-.mp-tx { height: 24px; border-radius: 2px; flex: none; display: grid; place-items: center; font: 600 10px/1 var(--mono); color: var(--text); position: relative; border: 1px solid transparent; will-change: transform; }
+.mp-tx { height: 24px; border-radius: 2px; flex: none; display: grid; place-items: center; font: 600 14px/1 var(--mono); color: var(--text); position: relative; border: 1px solid transparent; will-change: transform; }
 .mp-tx.nb { border-color: color-mix(in srgb, var(--text) 45%, transparent); }
 .mp-tx.you { outline: 2px solid var(--accent); outline-offset: 1px; z-index: 2; }
-.mp-tx.you::after { content: 'You'; position: absolute; top: -10px; right: -4px; font: 600 9px/1 var(--sans); background: var(--accent-fill); color: var(--accent-ink); padding: 2px 3px; border-radius: 2px; }
+.mp-tx.you::after { content: 'You'; position: absolute; top: -15px; right: -4px; font: 600 14px/1 var(--sans); background: var(--accent-fill); color: var(--accent-ink); padding: 2px 3px; border-radius: 2px; }
 .mp-block { min-height: 120px; display: flex; flex-wrap: wrap; gap: 3px; align-content: flex-start; padding: 8px; border-radius: var(--r); border: 1px dashed var(--border-2); transition: border-color .2s var(--ease), background-color .2s var(--ease); }
 .mp-block.sealing { border-style: solid; border-color: var(--good); background: var(--good-soft); }
 .mp-cap { height: 6px; border-radius: 1px; background: var(--surface-3); overflow: hidden; margin: 8px 0 4px; }
@@ -20,14 +20,14 @@ css('mempool-sim', `
 .mp-timer { height: 3px; border-radius: 1px; background: var(--surface-3); overflow: hidden; margin-top: 6px; }
 .mp-timer i { display: block; height: 100%; width: 0; background: var(--muted); }
 .mp-chain { display: grid; gap: 6px; margin-top: 10px; }
-.mp-chain .bk { padding: 8px 10px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--border); font-size: 12px; color: var(--text-2); animation: rise .2s var(--ease) both; }
+.mp-chain .bk { padding: 8px 10px; border-radius: var(--r); background: var(--surface); border: 1px solid var(--border); font-size: 14px; color: var(--text-2); animation: rise .2s var(--ease) both; }
 .mp-chain .bk b { color: var(--text); font-family: var(--mono); }
 .mp-chain .bk.mine { border-color: var(--accent); }
 .mp-you { margin-top: 14px; display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; border-radius: var(--r-lg); border: 1px solid var(--border-2); background: var(--surface-2); }
 @media (max-width: 560px) { .mp-you { grid-template-columns: 1fr; } }
 .mp-you .rate { font: 600 20px var(--mono); color: var(--accent); }
-.mp-msg { font-size: 13.5px; color: var(--text-2); margin-top: 6px; min-height: 1.3em; }
-.mp-legend { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+.mp-msg { font-size: 14px; color: var(--text-2); margin-top: 6px; min-height: 1.3em; }
+.mp-legend { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); flex-wrap: wrap; }
 /* data scale: matches color() below (low fee → accent → bad) */
 .mp-legend i { width: 90px; height: 8px; border-radius: 1px; background: linear-gradient(90deg, var(--surface-3), var(--accent), var(--bad)); }
 `);
@@ -54,14 +54,14 @@ export default function mempoolSim(el) {
   const poolInfo = h('span');
   const blockEl = h('div.mp-block');
   const capBar = h('i'), timerBar = h('i');
-  const nextInfo = h('div', { style: { fontSize: '12.5px', color: 'var(--muted)' } });
+  const nextInfo = h('div', { style: { fontSize: '14px', color: 'var(--muted)' } });
   const chain = h('div.mp-chain');
   const autoB = btn('Auto-mine: on', () => { auto = !auto; autoB.lastChild.textContent = `Auto-mine: ${auto ? 'on' : 'off'}`; lastMine = performance.now(); }, { cls: 'btn-sm' });
   const mineB = btn('Mine a block now', () => mine(), { cls: 'btn-sm' });
 
   const rate = h('input.range', { type: 'range', min: 1, max: 150, value: 12 });
   const rateOut = h('span.rate');
-  const feeOut = h('span', { style: { fontSize: '13px', color: 'var(--text-2)' } });
+  const feeOut = h('span', { style: { fontSize: '14px', color: 'var(--text-2)' } });
   const msg = h('div.mp-msg', 'Pick a fee rate and broadcast your own transaction.');
   const sendB = btn('Broadcast my tx', () => sendYours(), { cls: 'btn-primary' });
   const MY_SIZE = 141;
@@ -82,7 +82,7 @@ export default function mempoolSim(el) {
 
   const makeTx = (r, size, isYou = false) => {
     const t = { id: ++uid, size, rate: r, you: isYou };
-    t.el = h(`div.mp-tx${isYou ? '.you' : ''}`, { title: `${size} vB · ${r} sat/vB · fee ${fmt(size * r)} sats`, style: { width: `${Math.round(size / 9)}px`, background: color(r) } }, size / 9 > 22 ? String(r) : '');
+    t.el = h(`div.mp-tx${isYou ? '.you' : ''}`, { title: `${size} vB · ${r} sat/vB · fee ${fmt(size * r)} sats`, style: { width: `${Math.round(size / 9)}px`, background: color(r) } }, size / 9 > String(r).length * 8.5 + 4 ? String(r) : '');
     return t;
   };
 

@@ -12,19 +12,19 @@ css('ledger-network', `
 .ln-node.sel circle.ring { opacity: 1; }
 .ln-node circle.ring { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 4 4; opacity: 0; transition: opacity .15s var(--ease); }
 .ln-node { cursor: pointer; }
-.ln-node text { font: 600 12px var(--sans); fill: var(--text); text-anchor: middle; pointer-events: none; }
-.ln-node text.cnt { font: 500 10px var(--mono); fill: var(--muted); }
+.ln-node text { font: 600 13px var(--sans); fill: var(--text); text-anchor: middle; pointer-events: none; } /* svg-scaled */
+.ln-node text.cnt { font: 500 13px var(--mono); fill: var(--muted); } /* svg-scaled */
 .ln-edge { stroke: var(--border-2); stroke-width: 1.2; }
 .ln-pkt { fill: var(--accent-fill); }
 .ln-pkt.bad { fill: var(--bad); }
 .ln-x { font: 700 20px var(--sans); fill: var(--bad); text-anchor: middle; }
 .ln-ledger { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--bg-2); overflow: hidden; }
-.ln-ledger h4 { margin: 0; padding: 9px 12px; font: 600 13px var(--sans); color: var(--text-2); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; }
-.ln-ledger ol { list-style: none; margin: 0; padding: 6px; max-height: 230px; overflow-y: auto; font: 12.5px/1.4 var(--mono); }
+.ln-ledger h4 { margin: 0; padding: 9px 12px; font: 600 14px var(--sans); color: var(--text-2); border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; }
+.ln-ledger ol { list-style: none; margin: 0; padding: 6px; max-height: 230px; overflow-y: auto; font: 14px/1.4 var(--mono); }
 .ln-ledger li { padding: 6px 8px; border-radius: var(--r); color: var(--text-2); display: flex; justify-content: space-between; gap: 8px; animation: rise .2s var(--ease) both; }
 .ln-ledger li:nth-child(odd) { background: var(--surface); }
 .ln-ledger li b { color: var(--accent); font-weight: 600; }
-.ln-log { font-size: 13px; color: var(--muted); min-height: 1.4em; }
+.ln-log { font-size: 14px; color: var(--muted); min-height: 1.4em; }
 `);
 
 const NAMES = ['Alice', 'Bob', 'Carol', 'Dan', 'Eve', 'Frank', 'Gus', 'Hana'];
@@ -55,7 +55,7 @@ export default function ledgerNetwork(el) {
     n.g = s('g', { class: 'ln-node', on: { click: () => { selected = n.i; paintSel(); drawLedger(); } } },
       s('circle', { class: 'ring', cx: n.x, cy: n.y, r: 31 }),
       s('circle', { class: 'body', cx: n.x, cy: n.y, r: 25 }),
-      s('text', { x: n.x, y: n.y }, n.name), n.cnt);
+      s('text', { x: n.x, y: n.y - 2 }, n.name), n.cnt);
     gNodes.append(n.g);
   }
   const paintSel = () => nodes.forEach((n) => n.g.classList.toggle('sel', n.i === selected));

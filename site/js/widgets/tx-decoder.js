@@ -16,19 +16,19 @@ css('tx-decoder', `
 .txd-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 16px 0 6px; }
 @media (max-width: 640px) { .txd-sum { grid-template-columns: 1fr 1fr; } }
 .txd-stat { padding: 10px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); }
-.txd-stat small { display: block; font-size: 13px; color: var(--muted); font-weight: 500; }
+.txd-stat small { display: block; font-size: 14px; color: var(--muted); font-weight: 500; }
 .txd-stat b { font: 600 16px/1.3 var(--mono); color: var(--text); }
-.txd-caption { min-height: 46px; margin: 12px 0 0; padding: 10px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); font-size: 13.5px; color: var(--text-2); display: flex; gap: 10px; align-items: flex-start; }
+.txd-caption { min-height: 46px; margin: 12px 0 0; padding: 10px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); font-size: 14px; color: var(--text-2); display: flex; gap: 10px; align-items: flex-start; }
 .txd-caption b { color: var(--fc, var(--text)); }
 .txd-io { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
 @media (max-width: 720px) { .txd-io { grid-template-columns: 1fr; } }
-.txd-io h4 { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
-.txd-card { padding: 10px 12px; border-radius: var(--r); border: 1px solid var(--border); background: var(--bg-2); margin-bottom: 8px; font-size: 13px; }
+.txd-io h4 { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.txd-card { padding: 10px 12px; border-radius: var(--r); border: 1px solid var(--border); background: var(--bg-2); margin-bottom: 8px; font-size: 14px; }
 .txd-card .t > span:first-child { color: var(--fc); }
 .txd-card .t { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 6px; color: var(--text); font-weight: 600; }
-.txd-card .asm { font: 12px/1.5 var(--mono); color: var(--text-2); word-break: break-all; }
-.txd-card .txt { margin-top: 6px; font-size: 12.5px; color: var(--accent); font-style: italic; }
-.txd-card .addr { font: 12px var(--mono); color: var(--muted); margin-top: 4px; word-break: break-all; }
+.txd-card .asm { font: 14px/1.5 var(--mono); color: var(--text-2); word-break: break-all; }
+.txd-card .txt { margin-top: 6px; font-size: 14px; color: var(--accent); font-style: italic; }
+.txd-card .addr { font: 14px var(--mono); color: var(--muted); margin-top: 4px; word-break: break-all; }
 .txd-hex .hex .f.cur { background: var(--fc); color: var(--bg); outline: 2px solid var(--fc); outline-offset: 1px; }
 .txd-hex .hex .f { transition: opacity .2s var(--ease), background-color .15s var(--ease), color .15s var(--ease); }
 .txd-hex .hex .f.dim { opacity: .18; }
@@ -97,7 +97,7 @@ export default function txDecoder(el, opts = {}) {
   let preset = PRESETS[opts.preset] ? opts.preset : 'tx170';
   const { body, setFoot } = frame(el, { title: 'Transaction decoder', sub: 'Hover any byte. Click to pin it.', tag: 'Real bytes' });
 
-  const about = h('div', { style: { fontSize: '13.5px', color: 'var(--muted)' } });
+  const about = h('div', { style: { fontSize: '14px', color: 'var(--muted)' } });
   const presetSeg = seg([...Object.entries(PRESETS).map(([k, p]) => [k, p.label]), ['custom', 'Paste']], preset, (v) => { if (v === 'custom') { paste.hidden = false; ta.focus(); } else { preset = v; paste.hidden = true; load(); } });
   const ta = h('textarea.textarea.mono', { rows: 4, placeholder: 'Paste a raw transaction in hex (01000000… or 02000000…)', spellcheck: false });
   const err = h('div.w-error');

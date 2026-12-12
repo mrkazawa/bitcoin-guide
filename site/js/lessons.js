@@ -1,7 +1,7 @@
 // Course map. Order here = order on the site.
 export const CHAPTERS = [
   {
-    id: 'basics', n: 1, title: 'The Big Picture', color: '#f7931a', blurb: 'How Bitcoin works, without any math.',
+    id: 'basics', n: 1, title: 'The Big Picture', blurb: 'How Bitcoin works, without any math.',
     lessons: [
       { id: 'what-is-bitcoin', title: 'What is Bitcoin?', summary: 'A shared ledger that nobody owns.', min: 3 },
       { id: 'transactions-basics', title: 'Transactions & coins', summary: 'Spend old coins, create new ones.', min: 4 },
@@ -11,7 +11,7 @@ export const CHAPTERS = [
     ],
   },
   {
-    id: 'crypto', n: 2, title: 'Crypto Toolkit', color: '#a78bfa', blurb: 'The building blocks: bytes, hashes, curves, signatures.',
+    id: 'crypto', n: 2, title: 'Crypto Toolkit', blurb: 'The building blocks: bytes, hashes, curves, signatures.',
     lessons: [
       { id: 'hex', title: 'Bytes & hex', summary: 'How computers write numbers.', min: 4 },
       { id: 'hashing', title: 'Hash functions', summary: 'Digital fingerprints.', min: 4 },
@@ -21,7 +21,7 @@ export const CHAPTERS = [
     ],
   },
   {
-    id: 'keys', n: 3, title: 'Keys & Addresses', color: '#38bdf8', blurb: 'From a random number to a bc1 address.',
+    id: 'keys', n: 3, title: 'Keys & Addresses', blurb: 'From a random number to a bc1 address.',
     lessons: [
       { id: 'private-key', title: 'Private keys', summary: 'A 256-bit secret number.', min: 4 },
       { id: 'public-key', title: 'Public keys', summary: 'Private key × G.', min: 4 },
@@ -31,7 +31,7 @@ export const CHAPTERS = [
     ],
   },
   {
-    id: 'tx', n: 4, title: 'Transactions', color: '#34d399', blurb: 'Every byte of a real transaction.',
+    id: 'tx', n: 4, title: 'Transactions', blurb: 'Every byte of a real transaction.',
     lessons: [
       { id: 'tx-anatomy', title: 'Anatomy of a transaction', summary: 'Decode real bytes from 2009.', min: 6 },
       { id: 'fees', title: 'Fees & the mempool', summary: 'Who gets in the next block?', min: 5 },
@@ -43,7 +43,7 @@ export const CHAPTERS = [
     ],
   },
   {
-    id: 'blocks', n: 5, title: 'Blocks & Mining', color: '#fbbf24', blurb: 'Headers, Merkle trees, targets and the 21M cap.',
+    id: 'blocks', n: 5, title: 'Blocks & Mining', blurb: 'Headers, Merkle trees, targets and the 21M cap.',
     lessons: [
       { id: 'block-header', title: 'The block header', summary: '80 bytes that seal a block.', min: 5 },
       { id: 'merkle', title: 'Merkle trees', summary: 'One hash for thousands of transactions.', min: 5 },
@@ -53,7 +53,7 @@ export const CHAPTERS = [
     ],
   },
   {
-    id: 'security', n: 6, title: 'Network & Security', color: '#fb7185', blurb: 'Forks, attacks and light clients.',
+    id: 'security', n: 6, title: 'Network & Security', blurb: 'Forks, attacks and light clients.',
     lessons: [
       { id: 'forks', title: 'Forks & reorgs', summary: 'When two miners win at once.', min: 5 },
       { id: 'double-spend', title: 'Double-spend attacks', summary: 'Why you wait for confirmations.', min: 5 },

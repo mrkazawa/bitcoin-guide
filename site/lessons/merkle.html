@@ -14,7 +14,7 @@
 
 <h2>Why a tree, not one big hash?</h2>
 <p>Hashing all txids together would also give one fingerprint. The tree adds something useful: you can prove that a single transaction is in the block by showing only a few hashes.</p>
-<p>That proof is a <g-t>merkle proof</g-t>. Click a leaf above. The orange boxes are all you need: hash your transaction with the first sibling, then the result with the next, and so on. If you end up at the root in the header, the transaction is in the block.</p>
+<p>That proof is a <g-t>merkle proof</g-t>. Click a leaf above. The highlighted boxes are all you need: hash your transaction with the first sibling, then the result with the next, and so on. If you end up at the root in the header, the transaction is in the block.</p>
 
 <table>
   <thead><tr><th>Transactions in block</th><th>Hashes in a proof</th><th>Proof size</th></tr></thead>

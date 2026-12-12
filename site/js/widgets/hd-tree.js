@@ -8,19 +8,19 @@ import { wifEncode, p2pkhAddress } from '../lib/encoding.js';
 import { p2trAddress, p2wpkhAddress, p2shP2wpkhAddress } from './address-pipeline.js';
 
 css('hd-tree', `
-.hd-sec { padding: 16px 0; border-top: 1px solid var(--border); }
+.hd-sec { padding: 16px 0; border-top: 1px solid var(--border); } /* divider */
 .hd-sec:first-child { border-top: 0; padding-top: 0; }
 .hd-sec h4 { margin: 0 0 10px; font: 600 14.5px var(--sans); display: flex; align-items: center; gap: 10px; color: var(--text); }
-.hd-sec h4 .n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 600 12px/1 var(--sans); border: 1px solid var(--border-2); color: var(--text-2); }
-.hd-words { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+.hd-sec h4 .n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font: 600 14px/1 var(--sans); border: 1px solid var(--border-2); color: var(--text-2); }
+.hd-words { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 6px; }
 .hd-word { padding: 7px 9px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); animation: fade .18s var(--ease) both; }
-.hd-word .wb { font: 10px/1.3 var(--mono); color: var(--muted); }
+.hd-word .wb { font: 14px/1.3 var(--mono); color: var(--muted); }
 .hd-word .wb i { font-style: normal; color: var(--pink); font-weight: 600; }
 .hd-word .ww { font: 600 14px/1.3 var(--sans); color: var(--text); display: flex; justify-content: space-between; gap: 6px; }
-.hd-word .ww span { font: 500 11px var(--mono); color: var(--muted); }
+.hd-word .ww span { font: 500 14px var(--mono); color: var(--muted); }
 .hd-bar { height: 8px; border-radius: 2px; background: var(--surface-3); overflow: hidden; }
 .hd-bar i { display: block; height: 100%; width: 0; background: var(--accent-fill); }
-.hd-split { font: 12.5px/1.6 var(--mono); word-break: break-all; padding: 10px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); }
+.hd-split { font: 14px/1.6 var(--mono); word-break: break-all; padding: 10px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); }
 .hd-split .k { color: var(--accent); } .hd-split .c { color: var(--violet); }
 .hd-treebox { overflow-x: auto; border-radius: var(--r-lg); background: var(--bg-2); border: 1px solid var(--border); }
 .hd-svg { min-width: 680px; width: 100%; height: auto; display: block; }
@@ -34,13 +34,13 @@ css('hd-tree', `
 .hd-node:hover rect { stroke: var(--accent); }
 .hd-node:focus-visible { outline: none; }
 .hd-node:focus-visible rect { stroke: var(--accent); stroke-width: 2.5; }
-.hd-node text { font: 600 12.5px var(--mono); fill: var(--text); text-anchor: middle; pointer-events: none; }
-.hd-node text.sub { font: 500 9.5px var(--sans); fill: var(--muted); }
+.hd-node text { font: 600 13px var(--mono); fill: var(--text); text-anchor: middle; pointer-events: none; } /* svg-scaled */
+.hd-node text.sub { font: 500 13px var(--sans); fill: var(--muted); } /* svg-scaled */
 .hd-path { font: 600 15px var(--mono); color: var(--text); }
 .hd-path span { color: var(--muted); }
 .hd-path b { color: var(--violet); }
 .hd-xp { display: grid; gap: 6px; }
-.hd-xp div { display: grid; grid-template-columns: 70px minmax(0, 1fr) 24px; gap: 10px; align-items: center; font: 12.5px var(--mono); padding: 6px 10px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); animation: rise .2s var(--ease) both; }
+.hd-xp div { display: grid; grid-template-columns: 70px minmax(0, 1fr) 24px; gap: 10px; align-items: center; font: 14px var(--mono); padding: 6px 10px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); animation: rise .2s var(--ease) both; }
 .hd-xp div span:first-child { color: var(--muted); }
 .hd-xp div span:nth-child(2) { word-break: break-all; color: var(--text-2); }
 .hd-xp svg { color: var(--good); width: 18px; height: 18px; }
@@ -92,7 +92,7 @@ export default function hdTree(el) {
     if (r.words) { mnemo.value = r.words.join(' '); checkMnemonic(); }
     note1.textContent = `${ENT} bits of entropy + ${r.CS} checksum bits (pink) = ${ENT + r.CS} bits = ${r.groups.length} groups of 11 bits. Each group picks one of 2048 words.`;
   };
-  const note1 = h('p', { style: { fontSize: '13.5px', margin: '10px 0 0' } });
+  const note1 = h('p', { style: { fontSize: '14px', margin: '10px 0 0' } });
   const checkMnemonic = () => {
     if (!words) return;
     try {
@@ -107,7 +107,7 @@ export default function hdTree(el) {
   /* ---- 2. words → seed ---- */
   const pass = h('input.input', { placeholder: 'optional passphrase (“25th word”)', 'aria-label': 'Passphrase' });
   const bar = h('i');
-  const barText = h('span', { style: { fontSize: '13px', color: 'var(--muted)', fontVariantNumeric: 'tabular-nums', minWidth: '120px' } }, '');
+  const barText = h('span', { style: { fontSize: '14px', color: 'var(--muted)', fontVariantNumeric: 'tabular-nums', minWidth: '120px' } }, '');
   const seedBtn = btn('Make seed: PBKDF2 × 2048', async () => {
     seedBtn.disabled = true;
     const m = mnemo.value.trim().toLowerCase().split(/\s+/).join(' ');
@@ -175,7 +175,7 @@ export default function hdTree(el) {
     for (const p of pos) {
       const g = s('g', { class: `hd-node${p.hard ? ' hard' : ''}${selected === p.path ? ' on' : ''}`, tabindex: 0, role: 'button', 'aria-label': p.path },
         s('rect', { x: X[p.d] - 42, y: p.y - 18, width: 84, height: 36, rx: 3 }),
-        s('text', { x: X[p.d], y: p.y + 1 }, p.label),
+        s('text', { x: X[p.d], y: p.y - 1 }, p.label),
         s('text', { class: 'sub', x: X[p.d], y: p.y + 13 }, p.sub));
       const pick = () => { if (p.ch !== undefined) change = p.ch; selected = p.path; drawTree(false); showDetail(); };
       g.addEventListener('click', pick);
@@ -199,7 +199,7 @@ export default function hdTree(el) {
     const parts = selected.split('/');
     detail.replaceChildren(
       h('div.hd-path', ...parts.flatMap((p, i) => [i ? h('span', ' / ') : null, p.endsWith("'") ? h('b', p) : p])),
-      h('div', { style: { fontSize: '13px', color: 'var(--muted)' } }, n.depth === 0 ? 'The root of the tree.' : n.index >= hd.HARD ? 'Hardened (′): can only be derived with the parent’s private key.' : 'Normal: can be derived from the parent’s public key (xpub) too.'),
+      h('div', { style: { fontSize: '14px', color: 'var(--muted)' } }, n.depth === 0 ? 'The root of the tree.' : n.index >= hd.HARD ? 'Hardened (′): can only be derived with the parent’s private key.' : 'Normal: can be derived from the parent’s public key (xpub) too.'),
       h('dl.kv',
         h('dt', 'Address'), h('dd', out(PURPOSES[purpose].addr(n.publicKey), 'accent')),
         h('dt', 'Public key'), h('dd', out(bytesToHex(n.publicKey))),
@@ -223,7 +223,7 @@ export default function hdTree(el) {
   };
 
   const purposeSeg = seg(Object.entries(PURPOSES).map(([k, v]) => [k, `${k}'`]), purpose, (v) => { purpose = Number(v); selected = null; drawTree(true); });
-  const purposeName = h('span', { style: { fontSize: '13px', color: 'var(--muted)' } });
+  const purposeName = h('span', { style: { fontSize: '14px', color: 'var(--muted)' } });
   const paintPurpose = () => { purposeName.textContent = PURPOSES[purpose].name; };
   purposeSeg.addEventListener('click', paintPurpose);
 
@@ -238,13 +238,13 @@ export default function hdTree(el) {
     h('div.row', { style: { marginTop: '10px' } }, h('div.hd-bar.grow', bar), barText));
   const sec3 = sec(3, 'Seed → master key',
     h('div.field', h('label', 'Seed (hex)'), h('div.row', h('div.grow', seedInp), btn('BIP 32 test vector', () => { seedInp.value = TV1; loadSeed(); }, { cls: 'btn-sm btn-ghost' }))), seedErr,
-    h('p', { style: { fontSize: '13.5px', margin: '10px 0 6px' } }, 'HMAC-SHA512(“Bitcoin seed”, seed) gives 64 bytes: the left half is the ', h('span', { style: { color: 'var(--accent)', fontWeight: 600 } }, 'master private key'), ', the right half is the ', h('span', { style: { color: 'var(--violet)', fontWeight: 600 } }, 'chain code'), '.'),
+    h('p', { style: { fontSize: '14px', margin: '10px 0 6px' } }, 'HMAC-SHA512(“Bitcoin seed”, seed) gives 64 bytes: the left half is the ', h('span', { style: { color: 'var(--accent)', fontWeight: 600 } }, 'master private key'), ', the right half is the ', h('span', { style: { color: 'var(--violet)', fontWeight: 600 } }, 'chain code'), '.'),
     split, h('div.field', { style: { marginTop: '10px' } }, h('label', 'Master xprv'), xprvOut));
   const sec4 = sec(4, 'Derive the tree: click any node',
     h('div.row', { style: { marginBottom: '10px' } }, purposeSeg, purposeName),
     h('div.hd-treebox', svg), detail);
   const sec5 = sec(5, 'Watch-only: addresses from the xpub alone',
-    h('p', { style: { fontSize: '13.5px', margin: '0 0 8px' } }, 'The account xpub has no private keys, yet it derives the same receive addresses (✓ = matches the private derivation). Give it to a shop server; it can make addresses but can’t spend.'), xpBox);
+    h('p', { style: { fontSize: '14px', margin: '0 0 8px' } }, 'The account xpub has no private keys, yet it derives the same receive addresses (✓ = matches the private derivation). Give it to a shop server; it can make addresses but can’t spend.'), xpBox);
   body.append(sec1, sec2, sec3, sec4, sec5);
   setFoot(h('span', 'Never type a real seed phrase into any website, including this one.'));
 

@@ -10,12 +10,12 @@ css('merkle-tree', `
 .mk-list { display: grid; gap: 6px; align-content: start; }
 .mk-tx { display: flex; gap: 6px; align-items: center; animation: rise .2s var(--ease) both; }
 .mk-tx .input { padding: 6px 9px; }
-.mk-tx .n { font: 500 11px var(--mono); color: var(--muted); width: 20px; }
+.mk-tx .n { font: 500 14px var(--mono); color: var(--muted); width: 20px; }
 .mk-svgwrap { overflow-x: auto; }
 .mk-svg { width: 100%; min-width: 420px; height: auto; }
 .mk-node rect { fill: var(--surface-2); stroke: var(--border-2); stroke-width: 1.5; transition: fill .2s var(--ease), stroke .2s var(--ease); }
-.mk-node text { font: 600 10.5px var(--mono); fill: var(--text-2); text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
-.mk-node text.lbl { font: 500 10px var(--sans); fill: var(--muted); }
+.mk-node text { font: 600 14.5px var(--mono); fill: var(--text-2); text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+.mk-node text.lbl { font: 500 14.5px var(--sans); fill: var(--muted); }
 .mk-node { cursor: default; opacity: 0; transform-box: fill-box; transform-origin: center; transition: opacity .2s var(--ease); }
 .mk-node.in { opacity: 1; }
 .mk-node.leaf { cursor: pointer; }
@@ -29,11 +29,11 @@ css('merkle-tree', `
 .mk-edge.in { opacity: 1; }
 .mk-edge.path { stroke: var(--good); stroke-width: 2.5; }
 .mk-proof { margin-top: 14px; display: grid; gap: 6px; }
-.mk-step { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; font: 12.5px/1.5 var(--mono); padding: 8px 10px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); color: var(--text-2); opacity: .45; transition: opacity .2s var(--ease), border-color .2s var(--ease); word-break: break-all; }
+.mk-step { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; font: 14px/1.5 var(--mono); padding: 8px 10px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); color: var(--text-2); opacity: .45; transition: opacity .2s var(--ease), border-color .2s var(--ease); word-break: break-all; }
 .mk-step.on { opacity: 1; border-color: color-mix(in srgb, var(--good) 45%, var(--border)); }
 .mk-step b { color: var(--muted); font-weight: 600; }
 .mk-step .sib { color: var(--accent); } .mk-step .res { color: var(--good); }
-.mk-hint { font-size: 13px; color: var(--muted); }
+.mk-hint { font-size: 14px; color: var(--muted); }
 `);
 
 const START = ['Alice → Bob 1.0', 'Bob → Carol 0.4', 'Carol → Dan 2.5', 'Dan → Eve 0.1', 'Eve → Alice 0.7'];
@@ -82,13 +82,13 @@ export default function merkleTree(el) {
     const tok = ++playTok;
     levels = buildTree(txs.map(txidOf));
     const L = levels.length, leafN = levels[0].length;
-    const W = Math.max(440, leafN * 92), H = L * 74 + 10;
+    const W = Math.max(440, leafN * 92), H = L * 74 + 18;
     const bw = Math.min(80, W / leafN - 10), bh = 34;
-    const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'mk-svg' });
+    const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'mk-svg', style: `min-width: ${Math.max(420, Math.round(W * 0.9))}px` });
     const gE = s('g'), gN = s('g');
     svg.append(gE, gN);
     nodesEls = []; edgeEls = [];
-    const pos = levels.map((lv, li) => lv.map((_, i) => ({ x: ((i + 0.5) / lv.length) * W, y: H - 30 - li * 74 })));
+    const pos = levels.map((lv, li) => lv.map((_, i) => ({ x: ((i + 0.5) / lv.length) * W, y: H - 38 - li * 74 })));
     levels.forEach((lv, li) => {
       nodesEls[li] = []; edgeEls[li] = [];
       lv.forEach((n, i) => {
@@ -144,7 +144,7 @@ export default function merkleTree(el) {
     const rows = steps.map((st, k) => h('div.mk-step',
       h('b', k + 1),
       h('div', { html: `HASH256(${st.left ? `${short(st.cur, 5)} + <span class="sib">${short(st.sib, 5)}</span>` : `<span class="sib">${short(st.sib, 5)}</span> + ${short(st.cur, 5)}`})<br>= <span class="res">${short(st.res, 8)}</span>${k === steps.length - 1 ? ' ✓ root' : ''}` })));
-    proof.replaceChildren(h('div.label', `Proof for tx ${selected}: ${steps.length} sibling hash${steps.length === 1 ? '' : 'es'} (orange)`), ...rows);
+    proof.replaceChildren(h('div.label', `Proof for tx ${selected}: ${steps.length} sibling hash${steps.length === 1 ? '' : 'es'} (highlighted)`), ...rows);
     nodesEls[0][selected].classList.add('path');
     setFoot(h('span', `To prove tx ${selected} is in the block you need only ${steps.length} × 32 = ${steps.length * 32} bytes, not all ${txs.length} transactions.`));
     for (let k = 0; k < steps.length; k++) {

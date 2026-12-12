@@ -19,11 +19,11 @@ css('curve-real', `
 .cr-fade { transition: opacity .2s var(--ease); }
 .cr-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
 @media (max-width: 600px) { .cr-steps { grid-template-columns: 1fr; } }
-.cr-step { padding: 9px 12px; border-radius: var(--r); border: 1px solid var(--border); background: var(--surface-2); font-size: 13px; color: var(--muted); transition: border-color .2s var(--ease), color .2s var(--ease); }
-.cr-step b { display: block; color: var(--text-2); font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.cr-step { padding: 9px 12px; border-radius: var(--r); border: 1px solid var(--border); background: var(--surface-2); font-size: 14px; color: var(--muted); transition: border-color .2s var(--ease), color .2s var(--ease); }
+.cr-step b { display: block; color: var(--text-2); font-size: 14px; font-weight: 600; margin-bottom: 2px; }
 .cr-step.on { border-color: var(--accent-fill); color: var(--text); }
 .cr-step.on b { color: var(--accent); }
-.cr-read { font: 12.5px/1.6 var(--mono); color: var(--muted); margin-top: 10px; }
+.cr-read { font: 14px/1.6 var(--mono); color: var(--muted); margin-top: 10px; }
 .cr-read b { color: var(--text); font-weight: 600; }
 `);
 

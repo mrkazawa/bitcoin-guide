@@ -22,9 +22,9 @@ css('header-lab', `
 .hl-meter .fill { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--accent-fill) 50%, var(--surface-3)); transition: width .25s var(--ease), background-color .2s var(--ease); }
 .hl-meter.ok .fill { background: color-mix(in srgb, var(--good) 45%, var(--surface-3)); }
 .hl-meter .need { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--text); }
-.hl-meter .need span { position: absolute; top: 50%; transform: translate(6px, -50%); font: 500 12px var(--sans); color: var(--text); white-space: nowrap; }
-.hl-meter .val { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font: 600 12px var(--mono); color: var(--text); }
-.hl-cap { font-size: 12.5px; color: var(--muted); }
+.hl-meter .need span { position: absolute; top: 50%; transform: translate(6px, -50%); font: 500 14px var(--sans); color: var(--text); white-space: nowrap; }
+.hl-meter .val { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font: 600 14px var(--mono); color: var(--text); }
+.hl-cap { font-size: 14px; color: var(--muted); }
 .hl-times { margin-top: 16px; padding: 14px 16px; border-radius: var(--r); background: var(--surface-2); }
 .hl-times q { display: block; font: 600 1.05rem/1.4 var(--serif); color: var(--text); margin-top: 6px; quotes: '“' '”'; }
 `);

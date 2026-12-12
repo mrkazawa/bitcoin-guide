@@ -7,7 +7,7 @@ css('units', `
 .un-grid .input { font-family: var(--mono); font-size: 16px; text-align: right; }
 .un-bar { display: flex; height: 8px; border-radius: var(--r); overflow: hidden; margin-top: 14px; background: var(--surface-3); }
 .un-bar i { display: block; height: 100%; background: var(--accent-fill); transition: width .25s var(--ease); }
-.un-note { font-size: 13px; color: var(--muted); margin-top: 8px; }
+.un-note { font-size: 14px; color: var(--muted); margin-top: 8px; }
 `);
 
 const UNITS = [['BTC', 1e8], ['mBTC', 1e5], ['bits (µBTC)', 100], ['sats', 1]];

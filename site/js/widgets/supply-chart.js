@@ -5,7 +5,7 @@ import { h, s, frame, css, btn, onVisible, reducedMotion } from '../ui/dom.js';
 css('supply-chart', `
 .sc-svg { width: 100%; height: auto; touch-action: none; cursor: crosshair; }
 .sc-svg .grid { stroke: var(--border); }
-.sc-svg text { font: 11px var(--sans); fill: var(--muted); }
+.sc-svg text { font: 14px var(--sans); fill: var(--muted); }
 .sc-svg .area { fill: var(--accent-soft); }
 .sc-svg .curve { fill: none; stroke: var(--accent); stroke-width: 2; }
 .sc-svg .sub { fill: color-mix(in srgb, var(--violet) 30%, transparent); }
@@ -17,9 +17,9 @@ css('supply-chart', `
 .sc-read { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 12px; }
 @media (max-width: 680px) { .sc-read { grid-template-columns: 1fr 1fr; } }
 .sc-read div { padding: 10px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); }
-.sc-read .k { font-size: 13px; font-weight: 500; color: var(--muted); }
+.sc-read .k { font-size: 14px; font-weight: 500; color: var(--muted); }
 .sc-read .v { font: 600 1.15rem/1.35 var(--sans); color: var(--text); font-variant-numeric: tabular-nums; }
-.sc-read .s { font-size: 12px; color: var(--muted); }
+.sc-read .s { font-size: 14px; color: var(--muted); }
 `);
 
 const HALVING = 210000;
@@ -82,7 +82,7 @@ export default function supplyChart(el) {
   const range = h('input.range', { type: 'range', min: 0, max: LAST, step: 1000, value: hn, 'aria-label': 'Block height' });
   const read = (k) => { const v = h('div.v'), sub = h('div.s'); return { v, sub, node: h('div', h('div.k', k), v, sub) }; };
   const rH = read('Block height'), rS = read('Subsidy per block'), rM = read('Mined so far'), rL = read('Left to mine');
-  body.append(svg, h('div', { style: { fontSize: '12.5px', color: 'var(--muted)' } }, 'Orange: total supply. Purple bars: subsidy per block (halves each era). Time axis is stretched at the start.'),
+  body.append(svg, h('div', { style: { fontSize: '14px', color: 'var(--muted)' } }, 'Green line: total supply. Purple bars: subsidy per block (halves each era). Time axis is stretched at the start.'),
     h('div', { style: { marginTop: '10px' } }, range), h('div.sc-read', rH.node, rS.node, rM.node, rL.node));
 
   let shown = hn;

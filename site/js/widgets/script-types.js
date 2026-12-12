@@ -11,8 +11,8 @@ css('script-types', `
 .st-tabs { overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; }
 .st-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
 @media (max-width: 640px) { .st-grid { grid-template-columns: 1fr; } }
-.st-cell { padding: 10px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); font-size: 13.5px; color: var(--text-2); }
-.st-cell small { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 3px; }
+.st-cell { padding: 10px 12px; border-radius: var(--r); background: var(--bg-2); border: 1px solid var(--border); font-size: 14px; color: var(--text-2); }
+.st-cell small { display: block; font-size: 14px; font-weight: 500; color: var(--muted); margin-bottom: 3px; }
 .st-cell b { color: var(--text); }
 .st-hex .hex { font-size: 14px; }
 .st-blurb { font-size: 14px; color: var(--text-2); margin: 0 0 12px; animation: rise .2s var(--ease) both; }
@@ -57,8 +57,8 @@ export default function scriptTypes(el, opts = {}) {
       h('div.st-asm', out(scriptToAsm(t.spk))),
       h('div.st-grid',
         h('div.st-cell', h('small', 'Size'), h('b', `${fmt(t.spk.length)} bytes`), ` · ${classify(t.spk)}`),
-        h('div.st-cell', h('small', 'Unlock with'), h('span.mono', { style: { fontSize: '12.5px' } }, t.unlock)),
-        h('div.st-cell', h('small', `Address · since ${t.year}`), h('span.mono', { style: { fontSize: '12px', wordBreak: 'break-all' } }, a || 'none'))));
+        h('div.st-cell', h('small', 'Unlock with'), h('span.mono', { style: { fontSize: '14px' } }, t.unlock)),
+        h('div.st-cell', h('small', `Address · since ${t.year}`), h('span.mono', { style: { fontSize: '14px', wordBreak: 'break-all' } }, a || 'none'))));
   };
   draw();
 }

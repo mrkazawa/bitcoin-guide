@@ -24,19 +24,19 @@ css('address-pipeline', `
   border: 1px solid var(--border); background: var(--bg-2); opacity: .3; transition: opacity .2s var(--ease), border-color .2s var(--ease); }
 .ap-stage.on { opacity: 1; }
 .ap-stage.cur { border-color: var(--accent-fill); }
-.ap-stage .ap-l { font-size: 13px; font-weight: 600; color: var(--text); }
-.ap-stage .ap-l small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
-.ap-stage .ap-v { font: 12.5px/1.55 var(--mono); word-break: break-all; color: var(--text-2); }
+.ap-stage .ap-l { font-size: 14px; font-weight: 600; color: var(--text); }
+.ap-stage .ap-l small { display: block; font-weight: 400; color: var(--muted); font-size: 14px; }
+.ap-stage .ap-v { font: 14px/1.55 var(--mono); word-break: break-all; color: var(--text-2); }
 .ap-stage.final .ap-v { font-size: 15px; color: var(--accent); font-weight: 600; }
 .ap-arrow { height: 16px; display: grid; place-items: center; }
 .ap-arrow i { width: 1px; height: 100%; background: var(--border-2); }
 .ap-ver { color: var(--violet); font-weight: 600; } .ap-cs { color: var(--good); font-weight: 600; } .ap-h { color: var(--info); }
 @media (max-width: 640px) { .ap-stage { grid-template-columns: 1fr; gap: 4px; } }
-.ap-types { display: grid; border-top: 1px solid var(--border); }
-.ap-type { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
-.ap-type .t { font-weight: 600; font-size: 13.5px; }
-.ap-type .t small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
-.ap-type .out { font-size: 13.5px; }
+.ap-types { display: grid; border-top: 1px solid var(--border); } /* divider */
+.ap-type { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); } /* divider */
+.ap-type .t { font-weight: 600; font-size: 14px; }
+.ap-type .t small { display: block; color: var(--muted); font-weight: 400; font-size: 14px; }
+.ap-type .out { font-size: 14px; }
 @media (max-width: 640px) { .ap-type { grid-template-columns: 1fr; gap: 4px; } }
 `);
 

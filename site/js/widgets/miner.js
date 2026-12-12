@@ -13,20 +13,20 @@ css('miner', `
 .mn-hashbox.win { border-color: var(--good); background: var(--good-soft); }
 .mn-hash { font: 600 15px/1.5 var(--mono); word-break: break-all; color: var(--text-2); }
 .mn-hash .ok { color: var(--good); } .mn-hash .no { color: var(--bad); text-decoration: underline wavy; text-underline-offset: 4px; }
-.mn-need { font-size: 13px; color: var(--muted); margin-top: 6px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.mn-stream { height: 112px; overflow: hidden; margin-top: 12px; font: 12px/1.55 var(--mono); color: var(--muted); }
+.mn-need { font-size: 14px; color: var(--muted); margin-top: 6px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.mn-stream { height: 112px; overflow: hidden; margin-top: 12px; font: 14px/1.55 var(--mono); color: var(--muted); }
 .mn-stream div:nth-child(n+4) { opacity: .5; }
 .mn-stream div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mn-stream .z { color: var(--accent); }
 .mn-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
 @media (max-width: 600px) { .mn-stats { grid-template-columns: 1fr 1fr; } }
 .mn-stat { padding: 10px 12px; border-radius: var(--r); background: var(--surface-2); border: 1px solid var(--border); }
-.mn-stat small { display: block; font-size: 13px; color: var(--muted); font-weight: 500; }
+.mn-stat small { display: block; font-size: 14px; color: var(--muted); font-weight: 500; }
 .mn-stat b { font: 600 17px/1.3 var(--mono); color: var(--text); font-variant-numeric: tabular-nums; }
 .mn-bar { height: 6px; border-radius: var(--r); background: var(--surface-3); overflow: hidden; margin-top: 12px; }
 .mn-bar i { display: block; height: 100%; width: 0; background: var(--accent-fill); transition: width .15s linear; }
 .mn-found { display: grid; gap: 6px; margin-top: 14px; }
-.mn-found div { display: flex; gap: 10px; align-items: center; font-size: 13px; padding: 7px 10px; border-radius: var(--r); background: var(--surface-2); animation: rise .2s var(--ease) both; flex-wrap: wrap; }
+.mn-found div { display: flex; gap: 10px; align-items: center; font-size: 14px; padding: 7px 10px; border-radius: var(--r); background: var(--surface-2); animation: rise .2s var(--ease) both; flex-wrap: wrap; }
 .mn-found b { font-family: var(--mono); }
 `);
 
@@ -57,7 +57,7 @@ export default function miner(el, opts = {}) {
         btn('', () => setNonce(nonce - 1), { cls: 'btn-sm', icon: 'minus', title: 'Nonce − 1' }),
         nonceIn,
         btn('', () => setNonce(nonce + 1), { cls: 'btn-sm', icon: 'plus', title: 'Nonce + 1' }),
-        h('span', { style: { fontSize: '13px', color: 'var(--muted)' } }, 'Try a few by hand…'))),
+        h('span', { style: { fontSize: '14px', color: 'var(--muted)' } }, 'Try a few by hand…'))),
     box, h('div.mn-bar', bar), h('div.mn-stats', s1, s2, s3, s4), stream, foundEl);
 
   const hashFor = (n) => bytesToHex(sha256(header.value + n));
