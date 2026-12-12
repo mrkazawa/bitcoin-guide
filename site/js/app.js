@@ -79,6 +79,7 @@ function shell() {
     h('a.brand', { href: '#/' }, h('span.brand-mark', '₿'), h('span', 'Bitcoin, Byte by Byte')),
     h('nav.top-links',
       h('a', { href: '#/learn/what-is-bitcoin', 'data-nav': 'learn' }, 'Learn'),
+      h('a', { href: '#/block', 'data-nav': 'block' }, 'Explorer'),
       h('a', { href: '#/tools', 'data-nav': 'tools' }, 'Tools'),
       h('a', { href: '#/glossary', 'data-nav': 'glossary' }, 'Glossary')),
     h('div.spacer'),
@@ -171,6 +172,7 @@ async function route() {
     else if (kind === 'tools') renderTools(main);
     else if (kind === 'tool' && TOOLS.find((t) => t.id === id)) await renderTool(main, TOOLS.find((t) => t.id === id));
     else if (kind === 'glossary') renderGlossary(main, id);
+    else if (kind === 'block') await (await import('./explorer.js')).renderExplorer(main, id);
     else await renderHome(main);
   };
   if (document.startViewTransition && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches && main.childElementCount) {
@@ -370,7 +372,7 @@ async function renderHome(main) {
 
   const head = h('header.home-head',
     h('h2', 'Learn how it works'),
-    h('p.lead', `Every number above, explained from the shared ledger down to the bytes. ${LESSONS.length} short lessons; each one has something to click, change and break.`),
+    h('p.lead', `${LESSONS.length} short lessons, from the shared ledger down to the bytes.`),
     h('div.row',
       h('a.btn.btn-primary.btn-lg', { href: `#/learn/${start.id}` }, resume ? `Continue: ${resume.title}` : 'Start lesson 1'),
       done ? h('span.resume', `${done} of ${LESSONS.length} lessons passed`) : h('a', { href: '#/tools' }, 'or open the tools')));

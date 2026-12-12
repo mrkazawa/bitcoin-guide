@@ -2,7 +2,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 
 const files = [
-  'site/css/base.css', 'site/css/components.css', 'site/js/app.js', 'site/js/dashboard.js', ...readdirSync('site/js/ui').map((f) => 'site/js/ui/' + f),
+  'site/css/base.css', 'site/css/components.css', 'site/js/app.js', 'site/js/dashboard.js', 'site/js/explorer.js', ...readdirSync('site/js/ui').map((f) => 'site/js/ui/' + f),
   ...readdirSync('site/js/widgets').filter((f) => f.endsWith('.js')).map((f) => 'site/js/widgets/' + f),
 ];
 // one-sided borders allowed only on these structural/divider selectors

@@ -7,6 +7,7 @@
   --surface: #ffffff;
   --surface-2: #f3f5f6;
   --surface-3: #e6eaec;
+  --c1: #0b8457; --c2: #257de0; --c3: #b27300; /* chart hues: green, blue, amber; CVD-validated, never two in one chart */
   --border: #dde2e5;
   --border-2: #8c959d;
   --text: #16191d;
@@ -74,6 +75,7 @@
   --surface: #181b1e;
   --surface-2: #202427;
   --surface-3: #2a2f33;
+  --c1: #3fae7f; --c2: #338ced; --c3: #d28e05; /* chart hues (validated, dataviz) */
   --border: #2f3539;
   --border-2: #6b747b;
   --text: #e8eaec;

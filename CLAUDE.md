@@ -31,7 +31,8 @@ These rules are the project's philosophy. Every change must follow them. If a ch
 - **Short lessons that end in a win**: 3-7 minutes, completed only by passing the quiz.
 - **No review feature** (user decision): no spaced-review queue, no Review page. A missed quiz is retaken from the lesson.
 - **Chapter milestone**: passing the last quiz of a chapter shows an inline completion panel (lesson list, date, next chapter, copy-as-text) and marks the chapter "Complete" in the home contents. No confetti, no modal, no points, streaks or leaderboards.
-- **Home is a live dashboard** (user decision): "Bitcoin right now" (height, price, fees, mempool, hashrate, difficulty change, coins mined, next halving, latest blocks), every figure a link to the lesson that explains it; refresh every 30 s while visible; fails soft to the last snapshot or "unavailable". Below it the course: Continue button and contents.
+- **Home is a live dashboard** (user decision): "Bitcoin right now". Four KPI tiles (height, price + 24 h change, next-block fee, mempool), then chart panels: time between blocks (vs 10 min target), fees for the next blocks, hashrate (1 y), difficulty adjustments (+ next-change meter), coins issued (supply curve + halving meter), who mined last week (ranked bars). Latest blocks link to the explorer. Every tile and panel links to its lesson. Panels are title + one figure + chart; detail lives in hover/tap tooltips, never in sub-sentences (user: "no yapping subtext"). Refresh every 30 s while visible; slow series every 10 min; fails soft to the last snapshot.
+- **Block explorer** (`#/block/<height|hash>`, top nav "Explorer"): a real block from mempool.space; its 80-byte header in the colour-coded hex view; "Hash the header" proves the id and the target; "Rebuild the Merkle root" hashes every txid in the browser; each transaction opens into its decoded bytes (coinbase shows the miner's tag).
 
 ## 3. Fast and light
 
@@ -72,6 +73,7 @@ Status and keys (learned the hard way)
 - Lesson status has **two states only** (user decision): **empty gray ring** = not completed, **solid green circle with a check** = completed (quiz passed). No "read" or "in progress" state. Always with a text label (title/aria-label). **No legend** for it (user decision): the check mark explains itself. Never a ring with a center dot: it reads as a radio button.
 - The current page is marked with a neutral highlight (gray fill + bold), never the same green as "passed".
 - Show progress where it matters: "2/5" quizzes passed per chapter, "N of 30 passed" overall.
+- **Data charts** (dashboard): follow the dataviz rules. Chart hues are `--c1` green, `--c2` blue, `--c3` amber (validated for colour blindness in both themes); one hue per chart, never all three in one chart. Bars ≤ 24 px with a 4 px rounded end, square at the baseline; lines 2 px with a 10% area wash; hairline solid grid; reference lines 1.5 px dashed in text-2 with their label; values and labels in text colours, never the series colour. Charts draw at 1 SVG unit = 1 px so their text stays 14 px. Every chart has a hover/tap tooltip.
 - Every chart or drawing that uses color has a **legend with real swatches** (`legend()` in `ui/dom.js`: box, line, dash, dot, ring, outline) right under it. Never explain colors in prose ("green line = ...").
 
 Typography
@@ -152,8 +154,9 @@ Before finishing any UI change, check the screen against these lists. Two or mor
 ```
 site/            static site (served as-is, no build)
   index.html     shell; css/ base.css (tokens, layout) + components.css
-  js/app.js      router (#/learn/<id>, #/tools, #/tool/<id>, #/glossary), sidebar, search, quiz gating, chapter milestone, home (course part)
-  js/dashboard.js  home "Bitcoin right now" (lazy): live figures from mempool.space, each card links to its lesson; last snapshot kept in localStorage for offline
+  js/app.js      router (#/learn/<id>, #/block/<id>, #/tools, #/tool/<id>, #/glossary), sidebar, search, quiz gating, chapter milestone, home (course part)
+  js/dashboard.js  home "Bitcoin right now" (lazy): KPI tiles + SVG charts from mempool.space, tooltips; snapshot in localStorage (key dash2)
+  js/explorer.js   block explorer (lazy): header hex view, hash check, Merkle rebuild, tx decoder
   js/lib/supply.js  block subsidy and coin supply (consensus math)
   js/lessons.js  course outline · js/glossary.js terms · js/ui/ shared DOM helpers
   js/lib/        Bitcoin crypto from scratch (BigInt), fully tested
