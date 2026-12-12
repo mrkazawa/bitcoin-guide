@@ -16,8 +16,6 @@ css('dashboard', `
 .dash-head h1 { font: 700 clamp(1.8rem, 3.6vw, 2.4rem)/1.1 var(--sans); letter-spacing: -0.02em; margin: 0; }
 .dash-state { font-size: 14px; color: var(--muted); }
 .dash-state.bad { color: var(--bad); }
-.dash-cta { margin-left: auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.dash-prog { font-size: 14px; color: var(--text-2); }
 .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .kpi { display: grid; gap: 2px; align-content: start; min-width: 0; padding: 14px 18px; border-radius: var(--r-lg); background: color-mix(in srgb, var(--k) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--k) 30%, var(--border)); color: var(--text); text-decoration: none; }
 .kpi:hover { background: color-mix(in srgb, var(--k) 15%, var(--surface)); }
@@ -80,7 +78,6 @@ a.blk:hover { border-color: var(--c1); background: color-mix(in srgb, var(--c1) 
   .panels { grid-template-columns: minmax(0, 1fr); }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .kpi { padding: 12px; } .pn { padding: 14px 12px 10px; }
-  .dash-cta { margin-left: 0; width: 100%; }
 }
 `);
 
@@ -234,12 +231,12 @@ async function load() {
 }
 
 /* ---------- view ---------- */
-export function dashboard({ cta } = {}) {
+export function dashboard() {
   let failed = false, prevTip = store.get()[KEY]?.blocks?.[0]?.height, lastTry = 0, timer = 0;
   const stateEl = h('span.dash-state', { 'aria-live': 'polite' });
   const kpis = h('div.kpis'), panels = h('div.panels'), row = h('div.chain-row');
   const el = h('section.dash', { 'aria-label': 'Bitcoin right now' },
-    h('div.dash-head', h('h1', 'Bitcoin right now'), stateEl, cta && h('div.dash-cta', cta)),
+    h('div.dash-head', h('h1', 'Bitcoin right now'), stateEl),
     kpis, panels,
     h('div.chain-h', h('h2', 'Latest blocks'), h('a', { href: '#/block' }, 'Open the block explorer →')),
     h('div.chain', row));

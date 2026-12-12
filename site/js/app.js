@@ -90,8 +90,7 @@ function shell() {
     h('button.icon-btn.menu-btn', { 'aria-label': 'Menu', on: { click: () => $('.shell').classList.toggle('side-open') } }, icon('menu')),
     h('a.brand', { href: '#/' }, h('span.brand-mark', '₿'), h('span', 'Bitcoin, Byte by Byte')),
     h('nav.top-links',
-      h('a', { href: '#/learn/what-is-bitcoin', 'data-nav': 'learn' }, 'Learn'),
-      h('a', { href: '#/block', 'data-nav': 'block' }, 'Explorer'),
+      h('a', { href: '#/learn/what-is-bitcoin', 'data-nav': 'learn', 'data-learn': '' }, 'Learn'),
       h('a', { href: '#/tools', 'data-nav': 'tools' }, 'Tools'),
       h('a', { href: '#/glossary', 'data-nav': 'glossary' }, 'Glossary')),
     h('div.spacer'),
@@ -103,7 +102,7 @@ function shell() {
     }, icon(theme === 'light' ? 'moon' : 'sun')),
   );
   const side = h('aside.sidebar', { 'aria-label': 'Lessons' }, sidebar());
-  const shellEl = h('div.shell', side, h('div.scrim', { on: { click: () => shellEl.classList.remove('side-open') } }), h('main.main#main'));
+  const shellEl = h('div.shell', side, h('div.scrim', { on: { click: () => shellEl.classList.remove('side-open') } }), h('main.main#main', { tabindex: '-1' }));
   app.replaceChildren(topbar, h('div.read-bar'), shellEl);
   renderSidebarState();
 }
@@ -111,6 +110,12 @@ function shell() {
 function sidebar() {
   const closed = store.get().closedCh || [];
   const frag = document.createDocumentFragment();
+  // phones only: the top links are hidden there, so the menu carries them
+  frag.append(h('nav.side-nav', { 'aria-label': 'Site' },
+    h('a', { href: '#/', 'data-nav': '' }, 'Home'),
+    h('a', { href: '#/learn/what-is-bitcoin', 'data-nav': 'learn', 'data-learn': '' }, 'Learn'),
+    h('a', { href: '#/tools', 'data-nav': 'tools' }, 'Tools'),
+    h('a', { href: '#/glossary', 'data-nav': 'glossary' }, 'Glossary')));
   for (const ch of CHAPTERS) {
     const sec = h(`div.side-ch${closed.includes(ch.id) ? '.closed' : ''}`, { 'data-ch': ch.id });
     sec.append(
@@ -128,10 +133,7 @@ function sidebar() {
     );
     frag.append(sec);
   }
-  frag.append(h('div.side-foot',
-    h('a', { href: '#/tools' }, 'All tools'),
-    h('a', { href: '#/glossary' }, 'Glossary'),
-    h('div', { style: { marginTop: '8px' } }, 'Progress is saved in this browser.')));
+  frag.append(h('div.side-foot', 'Progress is saved in this browser.'));
   return frag;
 }
 
@@ -177,12 +179,12 @@ async function route() {
   const main = $('#main');
   currentLesson = null;
   document.documentElement.style.setProperty('--chapter', 'var(--accent)');
-  $('.shell').classList.toggle('no-side', kind === '' || kind === undefined);
+  $('.shell').classList.toggle('no-side', !(kind === 'learn' && lessonById(id))); // the lesson list belongs to lessons only
 
   const render = async () => {
     if (kind === 'learn' && lessonById(id)) await renderLesson(main, lessonById(id));
     else if (kind === 'tools') renderTools(main);
-    else if (kind === 'tool' && TOOLS.find((t) => t.id === id)) await renderTool(main, TOOLS.find((t) => t.id === id));
+    else if (kind === 'tool' && TOOLS.find((t) => t.id === id && t.widget)) await renderTool(main, TOOLS.find((t) => t.id === id));
     else if (kind === 'glossary') renderGlossary(main, id);
     else if (kind === 'block') await (await load('./explorer.js')).renderExplorer(main, id);
     else await renderHome(main);
@@ -192,7 +194,12 @@ async function route() {
     vt.ready.catch(() => {}); vt.finished.catch(() => {});
     await vt.updateCallbackDone.catch(() => {});
   } else await render();
-  setActive(kind === 'learn' ? 'learn' : kind);
+  setActive(kind === 'block' || kind === 'tool' ? 'tools' : kind || '');
+  if (kind === 'learn' && lessonById(id)) store.set({ last: id }); // Learn reopens the lesson you were on
+  const last = lessonById(store.get().last)?.id || LESSONS[0].id;
+  for (const a of $$('[data-learn]')) a.href = `#/learn/${last}`;
+  // move focus to the page so no focus ring stays on the link that was clicked
+  if (document.activeElement?.closest('.topbar, .sidebar')) main.focus({ preventScroll: true });
   if (!location.hash.includes('#', 1)) window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
@@ -372,14 +379,9 @@ addEventListener('scroll', hidePop, { passive: true });
 /* ---------------- home ---------------- */
 async function renderHome(main) {
   document.title = 'Bitcoin, Byte by Byte: how Bitcoin works, down to the bytes';
-  const last = store.get().last;
-  const resume = last && lessonById(last);
-  const done = progress.doneCount();
-  // The dashboard is the page; the course is one button (Learn in the top bar lists every lesson).
-  const cta = h('a.btn.btn-primary', { href: `#/learn/${(resume || LESSONS[0]).id}` }, resume ? `Continue: ${resume.title}` : 'Start learning');
-  const progressNote = done ? h('span.dash-prog', `${done} of ${LESSONS.length} lessons passed`) : null;
+  // The dashboard is the page; Learn in the top bar opens the course.
   const dashSlot = h('div.dash-slot');
-  load('./dashboard.js').then((m) => dashSlot.replaceWith(m.dashboard({ cta: [progressNote, cta] }))).catch(() => dashSlot.replaceWith(h('div.dash-fallback', cta)));
+  load('./dashboard.js').then((m) => dashSlot.replaceWith(m.dashboard())).catch(() => dashSlot.replaceWith(h('p.dash-fallback', 'Live data could not load. Reload the page to try again.')));
 
   main.replaceChildren(h('div.home', dashSlot,
     h('footer.home-foot',
@@ -395,7 +397,7 @@ function renderTools(main) {
     h('h1', 'Tools'),
     h('p.tldr', 'Every widget from the lessons, on its own page.'),
     groups.map((g) => [h('h2', g), h('ul.tools-list', TOOLS.filter((t) => t.group === g).map((t) =>
-      h('li', h('a', { href: `#/tool/${t.id}` }, h('b', t.title), h('span', t.desc)))))]))));
+      h('li', h('a', { href: t.href || `#/tool/${t.id}` }, h('b', t.title), h('span', t.desc)))))]))));
 }
 async function renderTool(main, t) {
   document.title = `${t.title} · Tools`;
@@ -428,7 +430,7 @@ function openPalette() {
   if ($('.palette-wrap')) return;
   const items = [
     ...LESSONS.map((l) => ({ type: 'Lesson', name: l.title, desc: `${l.chapter.n}. ${l.chapter.title}`, href: `#/learn/${l.id}`, s: `${l.title} ${l.summary}` })),
-    ...TOOLS.map((t) => ({ type: 'Tool', name: t.title, desc: t.desc, href: `#/tool/${t.id}`, s: `${t.title} ${t.desc}` })),
+    ...TOOLS.map((t) => ({ type: 'Tool', name: t.title, desc: t.desc, href: t.href || `#/tool/${t.id}`, s: `${t.title} ${t.desc}` })),
     ...Object.entries(GLOSSARY).map(([k, g]) => ({ type: 'Term', name: g.t, desc: g.d, href: g.l ? `#/learn/${g.l}` : '#/glossary', s: `${g.t} ${k}` })),
   ];
   let sel = 0, shown = [];

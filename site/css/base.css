@@ -160,6 +160,8 @@ kbd { font: 500 12px/1 var(--mono); padding: 3px 5px; border-radius: var(--r); b
 }
 .main { margin-left: var(--side-w); min-width: 0; }
 .shell.no-side .sidebar { display: none; }
+.side-nav { display: none; }
+.main:focus { outline: none; }
 .shell.no-side .main { margin-left: 0; }
 
 .side-ch { margin-bottom: 4px; }
@@ -199,6 +201,9 @@ kbd { font: 500 12px/1 var(--mono); padding: 3px 5px; border-radius: var(--r); b
   .search-btn { min-width: 0; width: 40px; padding: 0; justify-content: center; border: 0; background: none; }
   .search-btn span, .search-btn kbd { display: none; }
   .top-links, .progress-pill { display: none; }
+  .side-nav { display: grid; gap: 2px; margin: 0 0 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border); } /* divider */
+  .side-nav a { display: flex; align-items: center; min-height: 44px; padding: 0 8px; border-radius: var(--r); color: var(--text); font-weight: 600; text-decoration: none; }
+  .side-nav a.active { color: var(--accent); background: var(--accent-soft); }
 }
 
 /* Lesson page */

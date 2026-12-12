@@ -49,13 +49,15 @@ const get = (p, type = 'json') => fetch(API + p, { signal: AbortSignal.timeout(1
 const ago = (sec) => { const m = (Date.now() / 1000 - sec) / 60; return m < 1 ? 'just now' : m < 60 ? `${Math.floor(m)} min ago` : m < 1440 ? `${Math.floor(m / 60)} h ago` : new Date(sec * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
 const zeros = (hex) => { const n = hex.match(/^0*/)[0].length; return [h('span.z', hex.slice(0, n)), hex.slice(n)]; };
 // readable runs (4+ printable characters) inside a script, e.g. a miner's tag
+// same breadcrumb as every tool page: the explorer is one of the tools
+const crumb = () => h('div.crumb', h('a', { href: '#/tools' }, 'Tools'), h('span.sep', '·'), h('span.meta', 'Live network'));
 const ascii = (hex) => ((hex.match(/../g) || []).map((x) => parseInt(x, 16)).map((c) => (c >= 32 && c < 127 ? String.fromCharCode(c) : '\n')).join('').match(/[^\n]{4,}/g) || []).join(' ').trim();
 
 export async function renderExplorer(main, id) {
   document.title = 'Block explorer · Bitcoin, Byte by Byte';
   const art = h('div.article');
   main.replaceChildren(h('div.page.wide', art));
-  art.append(h('h1', 'Block explorer'), h('p.bx-hint', 'Loading the block…'));
+  art.append(crumb(), h('h1', 'Block explorer'), h('p.bx-hint', 'Loading the block…'));
 
   let hash;
   try {
@@ -65,7 +67,7 @@ export async function renderExplorer(main, id) {
     if (!hash) throw new Error('Enter a block height or a 64-character block hash.');
     var [blk, headerHex, tip] = await Promise.all([get(`/v1/block/${hash}`), get(`/block/${hash}/header`, 'text'), get('/blocks/tip/height', 'text')]);
   } catch (e) {
-    art.replaceChildren(h('h1', 'Block explorer'), status(false, String(e.message || e).replace('Failed to fetch', 'Could not reach mempool.space. Check your connection.')), searchForm());
+    art.replaceChildren(crumb(), h('h1', 'Block explorer'), status(false, String(e.message || e).replace('Failed to fetch', 'Could not reach mempool.space. Check your connection.')), searchForm());
     return;
   }
   if (!art.isConnected) return;
@@ -81,6 +83,7 @@ export async function renderExplorer(main, id) {
   const fact = (k, v, extra) => h('div.bx-fact', h('span', k), h('b', v), extra);
   const fullPct = Math.round((blk.weight / 4e6) * 100);
   art.replaceChildren(
+    crumb(),
     h('h1', `Block ${fmt(H)}`),
     h('div.bx-nav',
       h('a.btn.btn-sm', { href: `#/block/${H - 1}`, 'aria-label': 'Older block' }, '← Older'),

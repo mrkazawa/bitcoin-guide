@@ -68,6 +68,7 @@ export const lessonIndex = (id) => LESSONS.findIndex((l) => l.id === id);
 
 // Standalone tools (each is a widget that can also run full-page)
 export const TOOLS = [
+  { id: 'explorer', href: '#/block', title: 'Block explorer', desc: 'Open a real block: header bytes, Merkle root, transactions.', group: 'Live network' },
   { id: 'hash', widget: 'hash-playground', title: 'SHA-256 hasher', desc: 'Hash text or hex. See the avalanche effect.', group: 'Crypto' },
   { id: 'sha256-steps', widget: 'sha256-stepper', title: 'SHA-256 step-through', desc: 'Every round, every word.', group: 'Crypto' },
   { id: 'hex', widget: 'hex-converter', title: 'Number converter', desc: 'Decimal, hex, binary, little-endian.', group: 'Crypto' },
