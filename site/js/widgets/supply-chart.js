@@ -1,6 +1,6 @@
 // Supply curve: subsidy halves every 210,000 blocks; total approaches 21M.
 // Integer sats, exactly like Bitcoin Core: subsidy = (50 BTC) >> halvings.
-import { h, s, frame, css, btn, onVisible, reducedMotion } from '../ui/dom.js';
+import { h, s, frame, css, btn, onVisible, reducedMotion, legend } from '../ui/dom.js';
 
 css('supply-chart', `
 .sc-svg { width: 100%; height: auto; touch-action: none; cursor: crosshair; }
@@ -74,7 +74,7 @@ export default function supplyChart(el) {
   const curve = s('polyline', { class: 'curve', points: pts.join(' ') });
   kids.push(curve);
   const hn = heightNow();
-  kids.push(s('g', { class: 'now' }, s('line', { x1: x(hn), x2: x(hn), y1: T, y2: H - B }), s('text', { x: x(hn) + 5, y: T + 10 }, 'today')));
+  kids.push(s('g', { class: 'now' }, s('line', { x1: x(hn), x2: x(hn), y1: T, y2: H - B }), s('text', { x: x(hn) + 6, y: (T + H - B) / 2 }, 'today')));
   const mkLine = s('line', { y1: T, y2: H - B }), mkDot = s('circle', { r: 6 });
   kids.push(s('g', { class: 'mk' }, mkLine, mkDot));
   svg.replaceChildren(...kids);
@@ -82,7 +82,8 @@ export default function supplyChart(el) {
   const range = h('input.range', { type: 'range', min: 0, max: LAST, step: 1000, value: hn, 'aria-label': 'Block height' });
   const read = (k) => { const v = h('div.v'), sub = h('div.s'); return { v, sub, node: h('div', h('div.k', k), v, sub) }; };
   const rH = read('Block height'), rS = read('Subsidy per block'), rM = read('Mined so far'), rL = read('Left to mine');
-  body.append(svg, h('div', { style: { fontSize: '14px', color: 'var(--muted)' } }, 'Green line: total supply. Purple bars: subsidy per block (halves each era). Time axis is stretched at the start.'),
+  body.append(svg, legend([['line', 'var(--accent)', 'Total bitcoin mined'], ['box', 'color-mix(in srgb, var(--violet) 30%, transparent)', 'New coins per block (halves every ~4 years)'], ['dash', 'var(--bad)', '21 million cap'], ['dash', 'var(--info)', 'Today']]),
+    h('div', { style: { fontSize: '14px', color: 'var(--muted)', marginTop: '4px' } }, 'The time axis is stretched at the start so the early years are visible.'),
     h('div', { style: { marginTop: '10px' } }, range), h('div.sc-read', rH.node, rS.node, rM.node, rL.node));
 
   let shown = hn;

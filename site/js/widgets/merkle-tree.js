@@ -1,6 +1,6 @@
 // Merkle tree builder: edit transactions, watch the tree rebuild, click a leaf
 // to see (and verify) its Merkle proof.
-import { h, s, frame, css, btn, sleep, reducedMotion, short } from '../ui/dom.js';
+import { h, s, frame, css, btn, sleep, reducedMotion, short, legend } from '../ui/dom.js';
 import { utf8, bytesToHex, hexToBytes, reverse, concat } from '../lib/bytes.js';
 import { sha256, hash256 } from '../lib/hash.js';
 
@@ -74,7 +74,7 @@ export default function merkleTree(el) {
       return h('div.mk-tx', h('span.n', i), inp, btn('', () => { if (txs.length > 1) { txs.splice(i, 1); if (selected >= txs.length) selected = null; drawList(); rebuild(true); } }, { cls: 'btn-sm btn-ghost', icon: 'x', title: 'Remove', disabled: txs.length <= 1 }));
     }), h('div.row.tight', { style: { marginTop: '4px' } },
       btn('Add transaction', () => { if (txs.length < 8) { txs.push(`Tx #${txs.length} · ${Math.random().toString(36).slice(2, 7)}`); drawList(); rebuild(true); } }, { cls: 'btn-sm', disabled: txs.length >= 8 })),
-    h('div.mk-hint', 'Odd number of hashes? The last one is paired with a copy of itself (dashed box).'));
+    legend([['outline', 'var(--border-2)', 'Copy of the last hash (odd count)'], ['box', 'var(--accent)', 'Proof hash (sibling)'], ['box', 'var(--good)', 'Path up to the root']]));
   };
 
   let nodesEls = [], edgeEls = [], levels = [];

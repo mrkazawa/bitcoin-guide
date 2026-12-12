@@ -84,23 +84,34 @@ function sidebar() {
             store.set({ closedCh: [...c] });
           },
         },
-      }, h('span.side-ch-num', ch.n), ch.title, h('span.chev', icon('chev'))),
-      h('div.side-list', h('ul', ch.lessons.map((l) => h('li', h('a', { href: `#/learn/${l.id}`, 'data-lesson': l.id }, h('span.dot', { 'data-dot': l.id }), l.title))))),
+      }, h('span.side-ch-num', ch.n), ch.title, h('span.side-ch-count', { 'data-count': ch.id, title: 'Quizzes passed' }), h('span.chev', icon('chev'))),
+      h('div.side-list', h('ul', ch.lessons.map((l) => h('li', h('a', { href: `#/learn/${l.id}`, 'data-lesson': l.id }, statusDot('', { 'data-dot': l.id }), l.title))))),
     );
     frag.append(sec);
   }
   frag.append(h('div.side-foot',
+    statusLegend(),
     h('a', { href: '#/tools' }, 'All tools'),
     h('a', { href: '#/glossary' }, 'Glossary'),
     h('div', { style: { marginTop: '8px' } }, 'Progress is saved in this browser.')));
   return frag;
 }
 
+const STATUS = { done: 'Quiz passed', seen: 'Read, quiz not passed yet', '': 'Not started' };
+const statusDot = (st = '', attrs = {}) => h('span.dot', { class: st, role: 'img', 'aria-label': STATUS[st], title: STATUS[st], ...attrs });
+const statusLegend = () => h('div.status-legend', ['', 'seen', 'done'].map((st) => h('span', h('span.dot', { class: st, 'aria-hidden': 'true' }), STATUS[st])));
+
 function renderSidebarState() {
   const p = progress.get();
   for (const d of $$('[data-dot]')) {
     d.classList.toggle('done', p[d.dataset.dot] === 'done');
     d.classList.toggle('seen', p[d.dataset.dot] === 'seen');
+    const st = p[d.dataset.dot] || '';
+    d.setAttribute('aria-label', STATUS[st]); d.title = STATUS[st];
+  }
+  for (const c of $$('[data-count]')) {
+    const ch = CHAPTERS.find((x) => x.id === c.dataset.count);
+    c.textContent = `${ch.lessons.filter((l) => p[l.id] === 'done').length}/${ch.lessons.length}`;
   }
   const done = Object.values(p).filter((v) => v === 'done').length;
   const t = $('#prog-text');
@@ -214,7 +225,7 @@ document.addEventListener('touchstart', onIntent, { passive: true });
 function setDoneBanner(b, done) {
   b.classList.toggle('is-done', done);
   b.replaceChildren(
-    h('span.dot', { class: done ? 'done' : '' }),
+    statusDot(done ? 'done' : ''),
     h('span.grow', done ? 'Lesson complete: you passed the quiz.' : 'Pass the quiz (every answer right) to complete this lesson.'),
     !done && h('button.btn.btn-sm', { on: { click: () => $('.quiz, [data-widget="quiz"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) } }, 'Go to quiz'),
   );
@@ -352,12 +363,12 @@ async function renderHome(main) {
       h('p', h('a', { href: '#/learn/hashing' }, 'Lesson 2.2: Hash functions'))),
     h('div', h('label.label', { for: 'try-in' }, 'Text'), Object.assign(input, { id: 'try-in' }), h('div.label', { style: { marginTop: '10px' } }, 'SHA-256'), outEl));
 
-  const toc = h('section.toc-home', h('h2', 'Contents'), h('div.toc-chs', CHAPTERS.map((ch) =>
+  const toc = h('section.toc-home', h('h2', 'Contents'), statusLegend(), h('div.toc-chs', CHAPTERS.map((ch) =>
     h('div.toc-ch',
       h('h3', h('span.n', ch.n), ch.title), h('p', ch.blurb),
       h('ol', ch.lessons.map((l, i) => h('li', h('a', { href: `#/learn/${l.id}` },
         h('span.ln', `${ch.n}.${i + 1}`), h('span.t', l.title), l.deep && h('span.badge', 'deep dive'),
-        h('span.m', `${l.min} min`), h('span.dot', { class: p[l.id] || '', title: p[l.id] === 'done' ? 'Passed' : p[l.id] === 'seen' ? 'Opened' : 'Not started' })))))))));
+        h('span.m', `${l.min} min`), statusDot(p[l.id] || '')))))))));
 
   main.replaceChildren(h('div.home', head, tryIt, toc,
     h('footer.home-foot',

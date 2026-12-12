@@ -239,3 +239,14 @@
 .fig .bad { fill: var(--bad); } .fig .sbad { stroke: var(--bad); } .fig .bads { fill: var(--bad-soft); }
 .fig .info { fill: var(--info); } .fig .sinfo { stroke: var(--info); } .fig .infos { fill: var(--info-soft); }
 .fig .ah { fill: var(--text-2); }
+
+/* color key (dom.js legend) */
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; font-size: 14px; color: var(--text-2); }
+.legend .lg { display: inline-flex; align-items: center; gap: 8px; }
+.legend i { flex: none; display: inline-block; }
+.lg-box { width: 14px; height: 14px; border-radius: 2px; background: var(--c); }
+.lg-line { width: 22px; height: 3px; border-radius: 2px; background: var(--c); }
+.lg-dash { width: 22px; height: 2px; background: linear-gradient(90deg, var(--c) 60%, transparent 0) 0 0 / 7px 2px repeat-x; }
+.lg-ring { box-sizing: border-box; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--c); }
+.lg-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--c); }
+.lg-outline { box-sizing: border-box; width: 16px; height: 14px; border: 1.5px dashed var(--c); border-radius: 2px; }

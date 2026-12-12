@@ -1,6 +1,6 @@
 // HD wallet explorer: entropy → seed phrase (BIP 39) → seed (PBKDF2) → master key
 // (BIP 32) → derivation tree (BIP 44/49/84/86) → xpub watch-only addresses.
-import { h, s, frame, btn, seg, css, out, setOut, icon, sleep, reducedMotion } from '../ui/dom.js';
+import { h, s, frame, btn, seg, css, out, setOut, icon, sleep, reducedMotion, legend } from '../ui/dom.js';
 import { bytesToHex, hexToBytes, randomBytes, concat, utf8 } from '../lib/bytes.js';
 import { hmacSha512 } from '../lib/hash.js';
 import * as hd from '../lib/hd.js';
@@ -90,7 +90,7 @@ export default function hdTree(el) {
         h('div.ww', r.words ? r.words[i] : `#${r.indexes[i]}`, h('span', r.indexes[i])));
     }));
     if (r.words) { mnemo.value = r.words.join(' '); checkMnemonic(); }
-    note1.textContent = `${ENT} bits of entropy + ${r.CS} checksum bits (pink) = ${ENT + r.CS} bits = ${r.groups.length} groups of 11 bits. Each group picks one of 2048 words.`;
+    note1.textContent = `${ENT} bits of entropy + ${r.CS} checksum bits = ${ENT + r.CS} bits = ${r.groups.length} groups of 11 bits. Each group picks one of 2048 words.`;
   };
   const note1 = h('p', { style: { fontSize: '14px', margin: '10px 0 0' } });
   const checkMnemonic = () => {
@@ -231,7 +231,7 @@ export default function hdTree(el) {
   const sec1 = sec(1, 'Random entropy → seed phrase',
     h('div.row', { style: { marginBottom: '10px' } }, strengthSeg, btn('New random', () => showEntropy(randomBytes(strength)), { cls: 'btn-sm' }),
       btn('Test phrase “abandon … about”', () => { showEntropy(new Uint8Array(16)); }, { cls: 'btn-sm btn-ghost' })),
-    wordsBox, note1, wlNote);
+    wordsBox, legend([['box', 'var(--muted)', 'Entropy bits'], ['box', 'var(--pink)', 'Checksum bits']]), note1, wlNote);
   const sec2 = sec(2, 'Seed phrase → 64-byte seed',
     h('div.field', h('label', 'Seed phrase (you can edit it)'), mnemo), mnStatus,
     h('div.row', { style: { marginTop: '10px' } }, h('div.grow', pass), seedBtn),

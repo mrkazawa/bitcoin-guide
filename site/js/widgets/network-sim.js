@@ -1,7 +1,7 @@
 // The network: transactions gossip into every node's mempool, miners publish
 // blocks, and when two blocks appear at once nodes split until one side gets
 // longer (more work). Then everyone switches: a reorg.
-import { h, s, frame, btn, seg, css, onVisible, reducedMotion } from '../ui/dom.js';
+import { h, s, frame, btn, seg, css, onVisible, reducedMotion, legend } from '../ui/dom.js';
 
 css('network-sim', `
 .ns-svg { width: 100%; height: auto; display: block; }
@@ -19,7 +19,6 @@ css('network-sim', `
 .ns-tag { font: 600 14px var(--sans); fill: var(--violet); text-anchor: middle; }
 .ns-chain { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 10px; } /* divider */
 .ns-chain .lbl { font-size: 14px; font-weight: 500; color: var(--muted); }
-.ns-key { font-size: 14px; color: var(--muted); margin-top: 4px; }
 .ns-cb rect { stroke-width: 2; transition: opacity .2s var(--ease); }
 .ns-cb text { font: 600 14px var(--mono); fill: var(--text); text-anchor: middle; }
 .ns-cb.stale rect { opacity: .35; stroke-dasharray: 4 3; }
@@ -43,7 +42,7 @@ export default function networkSim(el) {
   svg.append(gE, gN, gP);
   const chainSvg = s('svg', { viewBox: `0 0 ${W} 96`, class: 'ns-svg' });
   const log = h('div.ns-log', 'Press play. Transactions spread first, then a miner finds a block.');
-  body.append(svg, h('div.ns-key', 'Blue dots = transactions · squares = blocks · ring colour = the node’s chain tip'), h('div.ns-chain', h('div.lbl', 'Blocks seen by the network (bright = most-work chain)'), chainSvg), log);
+  body.append(svg, legend([['dot', 'var(--info)', 'Transaction'], ['box', 'var(--violet)', 'Block'], ['outline', 'var(--text-2)', 'Node ring: colour of its chain tip']]), h('div.ns-chain', h('div.lbl', 'Blocks seen by the network (bright = most-work chain)'), chainSvg), log);
 
   // ---- model ----
   let blocks, nodes, packets, now, nextTx, nextBlock, txId, blockId, playing = false, speed = 1, alive = true, raf = 0, last = 0;

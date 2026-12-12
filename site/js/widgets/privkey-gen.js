@@ -1,5 +1,5 @@
 // Private key generator: 256 coin flips, dice rolls or the OS random generator.
-import { h, frame, btn, seg, css, out, setOut, scramble, reducedMotion, icon } from '../ui/dom.js';
+import { h, frame, btn, seg, css, out, setOut, scramble, reducedMotion, icon, legend } from '../ui/dom.js';
 import { bytesToHex, bigToBytes, randomBytes, bytesToBig } from '../lib/bytes.js';
 import { N } from '../lib/secp256k1.js';
 import { wifEncode } from '../lib/encoding.js';
@@ -61,7 +61,8 @@ export default function privkeyGen(el) {
     if (done === 256) setKey(BigInt('0b' + bits.join('')));
   };
   const coinPane = h('div.stack',
-    h('p', { style: { margin: 0, fontSize: '14px' } }, 'Click coins to flip them (green = 1), or flip them all at once.'),
+    h('p', { style: { margin: 0, fontSize: '14px' } }, 'Click coins to flip them, or flip them all at once.'),
+    legend([['dot', 'var(--accent-fill)', 'Heads = 1'], ['ring', 'var(--border-2)', 'Tails = 0']]),
     h('div.pk-coins', coins),
     h('div.row', h('div.pk-meter.grow', meter), count),
     h('div.row', btn('Flip 32', () => flipMany(32)), btn('Flip all', () => flipMany(256), { cls: 'btn-primary' }),

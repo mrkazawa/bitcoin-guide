@@ -2,7 +2,7 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 
 const KB = 1024;
-const BUDGET = { firstLoad: 120 * KB, widget: 25 * KB, lesson: 25 * KB };
+const BUDGET = { firstLoad: 120 * KB, fonts: 40 * KB, widget: 25 * KB, lesson: 25 * KB };
 const root = new URL('../site/', import.meta.url);
 const size = (p) => statSync(new URL(p, root)).size;
 let fails = 0;
@@ -25,5 +25,8 @@ check('first load (' + ['index.html', ...css, ...seen].join(', ') + ')', first, 
 for (const f of readdirSync(new URL('js/widgets/', root))) check('widget ' + f, size('js/widgets/' + f), BUDGET.widget);
 for (const f of readdirSync(new URL('lessons/', root))) check('lesson ' + f, size('lessons/' + f), BUDGET.lesson);
 
+const fonts = readdirSync(new URL("fonts/", root)).filter((f) => f.endsWith(".woff2")).reduce((a, f) => a + size("fonts/" + f), 0);
+check("fonts", fonts, BUDGET.fonts);
+console.log(`fonts ${(fonts / KB).toFixed(1)} KB of ${BUDGET.fonts / KB} KB`);
 console.log(`first load ${(first / KB).toFixed(1)} KB of ${BUDGET.firstLoad / KB} KB; ${fails} over budget`);
 if (fails) process.exit(1);
