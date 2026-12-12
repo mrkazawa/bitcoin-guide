@@ -41,7 +41,7 @@ The site must feel instant on a cheap phone on a slow connection.
 - No frameworks, no build step, no npm packages in the site, no web fonts, no images except inline SVG, no third-party requests except one: the home dashboard reads the public mempool.space API (user decision; CSP `connect-src` allows only that host). Lessons, tools and quizzes never touch the network beyond this site.
 - **Budgets** (uncompressed): first load (HTML + CSS + JS needed for the home page) ≤ 120 KB; fonts ≤ 40 KB (two Atkinson weights, preloaded); one widget ≤ 25 KB; one lesson HTML ≤ 25 KB. `tests/budget.test.mjs` enforces them.
 - Widgets load lazily (`import()` when the lesson opens). Heavy loops start only when visible (`onVisible`) and stop in cleanup.
-- Links prefetch the next page's files on hover/touch. A service worker caches everything for repeat visits and offline use (not registered on localhost).
+- Links prefetch the next page's files on hover/touch. A service worker caches what was visited for repeat visits and offline use (not registered on localhost). One cache per deploy, cached files are never swapped in the background (that mixed versions and broke phones); a new deploy reloads the page once. Lazy modules load through `load()` in app.js: a failed import clears the caches and reloads once. The mobile menu must open the sidebar on every page, home and explorer included.
 - Avoid layout shift: reserve widget height, no fonts that swap.
 - Respect `prefers-reduced-motion`.
 

@@ -1,4 +1,16 @@
 // App shell: routing, sidebar, lesson loading, widgets, progress, search.
+
+// Lazy module loader. A failed import usually means cached files from two deploys
+// got mixed: clear the caches and reload once (per tab session), then give up.
+const load = (path) => import(path).catch(async (err) => {
+  if (!sessionStorage.getItem('bbb:healed') && navigator.onLine !== false) {
+    sessionStorage.setItem('bbb:healed', '1');
+    try { for (const k of await caches.keys()) await caches.delete(k); } catch {}
+    location.reload();
+    return new Promise(() => {});
+  }
+  throw err;
+});
 import { CHAPTERS, LESSONS, TOOLS, lessonById, lessonIndex } from './lessons.js';
 import { GLOSSARY, lookup } from './glossary.js';
 import { h, $, $$, icon, store, readOpts, copyText } from './ui/dom.js';
@@ -172,7 +184,7 @@ async function route() {
     else if (kind === 'tools') renderTools(main);
     else if (kind === 'tool' && TOOLS.find((t) => t.id === id)) await renderTool(main, TOOLS.find((t) => t.id === id));
     else if (kind === 'glossary') renderGlossary(main, id);
-    else if (kind === 'block') await (await import('./explorer.js')).renderExplorer(main, id);
+    else if (kind === 'block') await (await load('./explorer.js')).renderExplorer(main, id);
     else await renderHome(main);
   };
   if (document.startViewTransition && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches && main.childElementCount) {
@@ -316,7 +328,7 @@ export function mountWidgets(root, ctx = {}) {
     const opts = readOpts(el);
     el.classList.add('w-loading');
     if (!el.childElementCount || el.querySelector(':scope > script')) el.append(h('div.loading', { style: { minHeight: '120px' } }, h('div.spinner')));
-    import(`./widgets/${name}.js`)
+    load(`./widgets/${name}.js`)
       .then((m) => {
         el.classList.remove('w-loading');
         const r = m.default(el, opts, { ...ctx, markDone });
@@ -367,7 +379,7 @@ async function renderHome(main) {
   const cta = h('a.btn.btn-primary', { href: `#/learn/${(resume || LESSONS[0]).id}` }, resume ? `Continue: ${resume.title}` : 'Start learning');
   const progressNote = done ? h('span.dash-prog', `${done} of ${LESSONS.length} lessons passed`) : null;
   const dashSlot = h('div.dash-slot');
-  import('./dashboard.js').then((m) => dashSlot.replaceWith(m.dashboard({ cta: [progressNote, cta] }))).catch(() => dashSlot.replaceWith(h('div.dash-fallback', cta)));
+  load('./dashboard.js').then((m) => dashSlot.replaceWith(m.dashboard({ cta: [progressNote, cta] }))).catch(() => dashSlot.replaceWith(h('div.dash-fallback', cta)));
 
   main.replaceChildren(h('div.home', dashSlot,
     h('footer.home-foot',
@@ -486,7 +498,7 @@ route();
 // A new deploy takes over → reload once so nobody keeps seeing the old version.
 // Never mid-quiz: wait until the quiz window is closed and the reader moves on.
 if ('serviceWorker' in navigator && !/^(localhost|127\.|\[::1\])/.test(location.hostname)) {
-  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((r) => r.update()).catch(() => {}));
   const hadSW = !!navigator.serviceWorker.controller;
   let reloading = false;
   const reload = () => { if (!reloading) { reloading = true; location.reload(); } };

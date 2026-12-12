@@ -1,6 +1,8 @@
 // Service worker: instant repeat visits and offline reading.
-// Serve from cache at once, refresh the cache in the background.
-// CI replaces VERSION with the commit id, so each deploy starts a fresh cache.
+// CI replaces VERSION with the commit id, so each deploy gets its own cache.
+// One cache = one deploy: a cached file is served as is and never swapped for a
+// newer copy in the background (that mixed old and new modules and broke pages).
+// A new deploy ships a new sw.js → new cache → the page reloads once (app.js).
 const VERSION = 'dev';
 const CACHE = 'bitcoin-guide-' + VERSION;
 
@@ -16,11 +18,10 @@ self.addEventListener('fetch', (e) => {
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
     const hit = await cache.match(req, { ignoreSearch: true });
-    const fresh = fetch(req).then((res) => {
-      if (res.ok && res.type === 'basic') cache.put(req, res.clone());
-      return res;
-    });
-    if (hit) { e.waitUntil(fresh.catch(() => {})); return hit; }
-    return fresh;
+    if (hit) return hit;
+    // skip the HTTP cache so a file from an older deploy never enters this cache
+    const res = await fetch(req, { cache: 'no-cache' });
+    if (res.ok && res.type === 'basic') cache.put(req, res.clone());
+    return res;
   })());
 });

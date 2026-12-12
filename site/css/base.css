@@ -192,7 +192,7 @@ kbd { font: 500 12px/1 var(--mono); padding: 3px 5px; border-radius: var(--r); b
 
 @media (max-width: 1020px) {
   .sidebar { transform: translateX(-100%); }
-  .shell.side-open .sidebar { transform: none; box-shadow: var(--shadow-lg); }
+  .shell.side-open .sidebar { display: block; transform: none; box-shadow: var(--shadow-lg); } /* the menu works on every page, home too */
   .shell.side-open .scrim { opacity: 1; pointer-events: auto; }
   .main { margin-left: 0; }
   .menu-btn { display: grid; }
