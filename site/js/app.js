@@ -508,5 +508,16 @@ addEventListener('hashchange', (e) => {
 route();
 
 // Offline + instant repeat visits. Not on localhost, so local edits show at once.
-if ('serviceWorker' in navigator && !/^(localhost|127\.|\[::1\])/.test(location.hostname))
+// A new deploy takes over → reload once so nobody keeps seeing the old version.
+// Never mid-quiz: wait until the quiz window is closed and the reader moves on.
+if ('serviceWorker' in navigator && !/^(localhost|127\.|\[::1\])/.test(location.hostname)) {
   addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  const hadSW = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  const reload = () => { if (!reloading) { reloading = true; location.reload(); } };
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadSW) return;
+    if (!document.querySelector('.quiz-modal[open]')) reload();
+    else addEventListener('hashchange', reload, { once: true });
+  });
+}
