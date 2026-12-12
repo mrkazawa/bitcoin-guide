@@ -1,0 +1,43 @@
+<p class="tldr">Bitcoin is a list of payments that thousands of computers keep identical copies of, with rules that nobody can change on their own.</p>
+
+<h2>The problem: digital money needs a ledger</h2>
+<p>A digital file can be copied. If money were just a file, you could send the same coin to two people. This is the <g-t k="double spend">double-spend</g-t> problem.</p>
+<p>Banks solve it with a <g-t>ledger</g-t>: a private list of who owns what. You trust the bank to keep it honest, to stay online, and to let you use your money.</p>
+
+<h2>The idea: everyone keeps the ledger</h2>
+<p>Bitcoin removes the bank. Instead, every <g-t>node</g-t> (a computer running Bitcoin software) keeps a full copy of the ledger and checks every new payment against the rules. A payment that breaks the rules is simply ignored.</p>
+
+<div data-widget="ledger-network"></div>
+
+<p>Try it: send a few payments, then click <strong>Try to cheat</strong>. The bad payment dies at the first node that checks it, because nobody has to trust anybody.</p>
+
+<h2>Who decides the order?</h2>
+<p>Payments reach nodes in different orders. Someone has to say which order is final, or a cheater could send the same coin to two people at once.</p>
+<p>That job goes to <g-t k="miner">miners</g-t>. About every 10 minutes one of them wins a lottery, bundles waiting payments into a <g-t>block</g-t>, and adds it to the chain. You will build this step by step in the next lessons.</p>
+
+<h2>Bitcoin vs bitcoin</h2>
+<table>
+  <thead><tr><th>Word</th><th>Means</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Bitcoin</strong></td><td>The network, the rules and the software.</td></tr>
+    <tr><td><strong>bitcoin / BTC</strong></td><td>The unit of money. There will never be more than 21 million.</td></tr>
+    <tr><td><strong><g-t k="satoshi">satoshi</g-t> (sat)</strong></td><td>The smallest unit. 1 BTC = 100,000,000 sats.</td></tr>
+  </tbody>
+</table>
+
+<div data-widget="units"></div>
+
+<div class="key">
+  <ul>
+    <li>Bitcoin is a shared ledger. Every node keeps a full copy.</li>
+    <li>Nodes check every payment themselves. Invalid ones are dropped, so no trust is needed.</li>
+    <li>Miners put payments in order by adding blocks about every 10 minutes.</li>
+    <li>1 BTC = 100,000,000 satoshis. Max supply: 21 million BTC.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"Why can’t digital money just be a file?","a":["It could be copied and spent twice","Files are too large","Computers can’t store numbers precisely","Files can’t be sent over the internet"],"why":"Copying is free, so without a shared ledger the same coin could be spent twice."},
+  {"q":"In the simulation, why did the cheating payment stop spreading?","a":["Each honest node checked it, rejected it and didn’t pass it on","A central server blocked it","The sender ran out of internet","Miners deleted it"],"why":"Every node validates independently. An invalid message is never relayed."},
+  {"q":"How many satoshis are in 0.5 BTC?","a":["50,000,000","5,000,000","500,000","500,000,000"],"why":"1 BTC = 100,000,000 sats, so half a bitcoin is 50,000,000 sats."}
+]</script></div>

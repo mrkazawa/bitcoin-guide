@@ -1,0 +1,41 @@
+<p class="tldr">Your public key is your private key multiplied by a fixed point G on the curve. Easy to compute, impossible to undo.</p>
+
+<h2>Private key × G</h2>
+<p>Bitcoin uses the <g-t>elliptic curve</g-t> <g-t>secp256k1</g-t>. It has a fixed starting point, the <g-t k="generator point">generator point G</g-t>. Your <g-t>public key</g-t> is G “added to itself” private-key times:</p>
+<pre>P = k × G</pre>
+<p>The result is a point with two coordinates, <code>x</code> and <code>y</code>, each 32 bytes. Computers don’t add G a trillion trillion times. They use <strong>double-and-add</strong>: about 256 doublings plus one addition per 1-bit in the key.</p>
+
+<div data-widget="pubkey-lab"></div>
+
+<div class="tip"><p>Try key <strong>1</strong>: its public key is G itself. Then press <strong>Try to reverse it</strong> on a small key like 500, and again on a random key.</p></div>
+
+<h2>One-way</h2>
+<p>Going forward takes a few hundred steps. Going back (finding <code>k</code> from <code>P</code>) is the discrete logarithm problem. The best known method needs about 2<sup>128</sup> steps for a random key. That is why you can share your public key safely.</p>
+
+<h2>Compressed vs uncompressed</h2>
+<p>The curve is symmetric: for each <code>x</code> there are exactly two points, one with an even <code>y</code> and one with an odd <code>y</code>. So you don’t need to store all of <code>y</code>, just which one it is.</p>
+<table>
+  <thead><tr><th>Format</th><th>Bytes</th><th>Layout</th></tr></thead>
+  <tbody>
+    <tr><td>Uncompressed</td><td>65</td><td><code>04</code> + x + y</td></tr>
+    <tr><td>Compressed</td><td>33</td><td><code>02</code> (y even) or <code>03</code> (y odd) + x</td></tr>
+  </tbody>
+</table>
+<p>Early wallets (2009-2012) used uncompressed keys. Today everything uses compressed keys; SegWit even requires them. Smaller keys mean smaller transactions and lower fees.</p>
+<div class="note"><p>Compressed and uncompressed versions of the same key give <strong>different addresses</strong>, because the address is a hash of the exact bytes.</p></div>
+
+<div class="key">
+  <ul>
+    <li>Public key = private key × G on secp256k1: a point (x, y).</li>
+    <li>Fast to compute (double-and-add), infeasible to reverse.</li>
+    <li>Compressed = <code>02</code>/<code>03</code> + x (33 bytes). Uncompressed = <code>04</code> + x + y (65 bytes).</li>
+    <li>The prefix 02/03 encodes whether y is even or odd.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"How is a public key made from a private key k?","a":["k × G on the secp256k1 curve","SHA-256(k)","k encrypted with the network’s key","k written in Base58"],"why":"It is elliptic curve multiplication of the generator point G by k."},
+  {"q":"A compressed public key starts with 03. What does that mean?","a":["The y coordinate is odd","It is the third key in the wallet","It is a testnet key","The x coordinate is negative"],"why":"02 means even y, 03 means odd y. The x coordinate follows."},
+  {"q":"Why is it safe to share your public key?","a":["Recovering k from k × G would take about 2^128 steps","The public key is encrypted","Only miners can read it","It changes every block"],"why":"This is the elliptic curve discrete logarithm problem, believed infeasible to solve."},
+  {"q":"How many bytes is a compressed public key?","a":["33","32","65","20"],"why":"1 prefix byte + 32 bytes of x."}
+]</script></div>

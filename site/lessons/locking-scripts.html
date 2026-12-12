@@ -1,0 +1,49 @@
+<p class="tldr">A handful of standard locking scripts cover almost every coin; each newer one hides more and costs less to spend.</p>
+
+<h2>Eight ways to lock a coin</h2>
+<p>Any valid script could lock an output, but nodes only relay a few <em>standard</em> patterns. Each has an address format, so a sender only needs a short string.</p>
+
+<div data-widget="script-types"></div>
+
+<h2>At a glance</h2>
+<table>
+  <thead><tr><th>Type</th><th>Locking script</th><th>Unlocked by</th><th>Address</th><th>Since</th></tr></thead>
+  <tbody>
+    <tr><td><g-t>P2PK</g-t></td><td><code>&lt;pubkey&gt; CHECKSIG</code></td><td>sig</td><td>none</td><td>2009</td></tr>
+    <tr><td><g-t>P2PKH</g-t></td><td><code>DUP HASH160 &lt;h20&gt; EQUALVERIFY CHECKSIG</code></td><td>sig, pubkey</td><td><code>1…</code></td><td>2009</td></tr>
+    <tr><td><g-t>P2MS</g-t></td><td><code>m &lt;pk&gt;… n CHECKMULTISIG</code></td><td>0, sigs</td><td>none</td><td>2012</td></tr>
+    <tr><td><g-t>P2SH</g-t></td><td><code>HASH160 &lt;h20&gt; EQUAL</code></td><td>…, redeem script</td><td><code>3…</code></td><td>2012</td></tr>
+    <tr><td><g-t>P2WPKH</g-t></td><td><code>0 &lt;h20&gt;</code></td><td>witness: sig, pubkey</td><td><code>bc1q…</code> (42)</td><td>2017</td></tr>
+    <tr><td><g-t>P2WSH</g-t></td><td><code>0 &lt;h32&gt;</code></td><td>witness: …, script</td><td><code>bc1q…</code> (62)</td><td>2017</td></tr>
+    <tr><td><g-t>P2TR</g-t></td><td><code>1 &lt;x-only key&gt;</code></td><td>witness: Schnorr sig (or script path)</td><td><code>bc1p…</code></td><td>2021</td></tr>
+    <tr><td><g-t k="op_return">OP_RETURN</g-t></td><td><code>RETURN &lt;data&gt;</code></td><td>unspendable</td><td>none</td><td>2014</td></tr>
+  </tbody>
+</table>
+
+<h2>Hash instead of key</h2>
+<p>P2PK put the full public key in the output. <strong>P2PKH</strong> stores only its 20-byte <g-t>hash160</g-t>, which is shorter and keeps the key hidden until the coin is spent.</p>
+<div data-widget="script-debugger" data-opts='{"presets":"p2pk,p2pkh","preset":"p2pk"}'></div>
+
+<h2>Hash instead of script</h2>
+<p>A 2-of-3 <g-t>multisig</g-t> written out in full (P2MS) is long, and the sender pays for it. <strong>P2SH</strong> flips that: the output holds just a hash of the script, and the spender reveals the script later. Nodes first check the hash, then run the revealed script as a second phase.</p>
+<div data-widget="script-debugger" data-opts='{"presets":"multisig,p2sh","preset":"p2sh"}'></div>
+
+<h2>SegWit and Taproot</h2>
+<p>The SegWit types look strange as scripts: just a version number and a hash. Nodes recognise the pattern and look for the signature in the <g-t>witness</g-t> instead, where bytes are cheaper. Taproot (version 1) goes further: one key that can also commit to hidden scripts. See <a data-l="segwit"></a> and <a data-l="taproot"></a>.</p>
+
+<div class="key">
+  <ul>
+    <li>Standard types: P2PK, P2PKH, P2MS, P2SH, P2WPKH, P2WSH, P2TR, OP_RETURN.</li>
+    <li>Hashing the key (P2PKH) or the script (P2SH) makes outputs short and private until spent.</li>
+    <li>P2SH runs in two phases: check the script’s hash, then run the script.</li>
+    <li>SegWit outputs are <code>version + program</code>; the proof lives in the witness.</li>
+    <li>Prefixes: <code>1</code> P2PKH, <code>3</code> P2SH, <code>bc1q</code> SegWit v0, <code>bc1p</code> Taproot.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"An address starts with <code>3</code>. What kind of output does it create?","a":["P2SH","P2PKH","P2TR","P2WPKH"],"why":"Base58 version byte 0x05 gives addresses starting with 3: Pay to Script Hash."},
+  {"q":"What does a P2SH spender reveal that the output didn’t contain?","a":["The redeem script itself","The receiver’s private key","The block height","Nothing: P2SH needs no unlock data"],"why":"The output only holds HASH160(script). The spender supplies the script, which is hashed, compared, then run."},
+  {"q":"What is the locking script of a P2WPKH output?","a":["<code>OP_0 &lt;20-byte key hash&gt;</code>","<code>OP_DUP OP_HASH160 &lt;hash&gt; OP_EQUALVERIFY OP_CHECKSIG</code>","<code>OP_1 &lt;32-byte key&gt;</code>","<code>OP_RETURN &lt;data&gt;</code>"],"why":"SegWit v0 with a 20-byte program. The signature and key go in the witness."},
+  {"q":"Why was P2PKH an improvement over P2PK?","a":["The output is shorter and the public key stays hidden until spending","It allows multiple signatures","It removed the need for signatures","It made transactions free"],"why":"20-byte hash instead of a 33- or 65-byte key, and the key isn’t exposed until the coin is spent."}
+]</script></div>

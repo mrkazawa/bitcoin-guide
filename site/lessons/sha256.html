@@ -1,0 +1,50 @@
+<p class="tldr">SHA-256 pads your message into 512-bit blocks, stretches each block into 64 words, then mixes them into eight registers over 64 rounds of simple bit operations.</p>
+
+<div class="note">
+  <p>This is an optional deep dive. You don’t need it to understand Bitcoin, but it shows there is no magic inside a hash: just additions, rotations and XORs, repeated many times.</p>
+</div>
+
+<h2>The building blocks</h2>
+<p>Everything works on 32-bit words. Only a few operations are used:</p>
+<table>
+  <thead><tr><th>Symbol</th><th>Operation</th><th>Example (8 bits)</th></tr></thead>
+  <tbody>
+    <tr><td><code>⊕</code></td><td>XOR: 1 if the bits differ</td><td>1100 ⊕ 1010 = 0110</td></tr>
+    <tr><td><code>∧</code></td><td>AND: 1 if both bits are 1</td><td>1100 ∧ 1010 = 1000</td></tr>
+    <tr><td><code>⋙ n</code></td><td>Rotate right: bits falling off the end come back at the front</td><td>0000 0011 ⋙ 1 = 1000 0001</td></tr>
+    <tr><td><code>≫ n</code></td><td>Shift right: bits fall off, zeros come in</td><td>0000 0011 ≫ 1 = 0000 0001</td></tr>
+    <tr><td><code>+</code></td><td>Addition mod 2³² (overflow wraps around)</td><td></td></tr>
+  </tbody>
+</table>
+
+<h2>Watch it run</h2>
+<p>The widget runs the real SHA-256 on your input and records every intermediate value. Go through the four steps in order.</p>
+
+<div data-widget="sha256-stepper" data-opts='{"input":"abc"}'></div>
+
+<ol class="steps">
+  <li><strong>Padding.</strong> Add a 1 bit, zeros, and the message length so the total is a multiple of 512 bits.</li>
+  <li><strong>Message schedule.</strong> The 16 words of a block are stretched into 64, each built from four earlier words.</li>
+  <li><strong>Compression.</strong> 64 rounds. Each round computes two temporary values, T1 and T2, and only registers <code>a</code> and <code>e</code> get new values. The rest shift down one place.</li>
+  <li><strong>Final addition.</strong> Add the result to the starting values. For a long message, this becomes the start for the next block.</li>
+</ol>
+<p>Try a message longer than 55 characters: it no longer fits in one block, and a block selector appears.</p>
+
+<h2>Why it’s one-way</h2>
+<p>Each step is easy to compute forward, but the additions throw away carries and every word affects every later round. After 64 rounds every output bit depends on every input bit. Going backwards would mean solving all of that at once, and no one knows how.</p>
+
+<div class="key">
+  <ul>
+    <li>SHA-256 works on 512-bit blocks of 16 words of 32 bits.</li>
+    <li>Padding = 1 bit + zeros + 64-bit length.</li>
+    <li>Each block is expanded to 64 words, then mixed into registers a-h over 64 rounds.</li>
+    <li>Only XOR, AND, NOT, rotations, shifts and additions are used.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"How big is one block that SHA-256 processes?","a":["512 bits (64 bytes)","256 bits (32 bytes)","1024 bits","32 bits"],"why":"SHA-256 eats 512-bit blocks and outputs 256 bits."},
+  {"q":"What is appended right after the message during padding?","a":["A single 1 bit","The hash of the message","64 zero bytes","The letter “a”"],"why":"First a 1 bit (byte 0x80), then zeros, then the 64-bit message length."},
+  {"q":"In each round, which registers get completely new values?","a":["a and e","All eight","Only h","b and f"],"why":"a = T1 + T2 and e = d + T1. The other six just shift one position."},
+  {"q":"How many rounds does SHA-256 run per block?","a":["64","16","80","256"],"why":"64 rounds, one for each word of the message schedule."}
+]</script></div>

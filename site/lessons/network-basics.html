@@ -1,0 +1,38 @@
+<p class="tldr">Nodes pass transactions and blocks to their peers, and when they disagree, every node follows the chain with the most work.</p>
+
+<h2>Gossip</h2>
+<p>Each <g-t>node</g-t> connects to a handful of <g-t k="peer">peers</g-t>. When it hears something new and valid, it checks it and passes it on. Within seconds, a message reaches the whole network. No node is in charge.</p>
+
+<h2>The mempool</h2>
+<p>A new transaction waits in each node’s <g-t>mempool</g-t>, a waiting room for unconfirmed transactions. Miners pick transactions from their mempool to build the next block. When a block arrives, nodes remove its transactions from their mempool.</p>
+
+<div data-widget="network-sim"></div>
+
+<div class="tip"><p>Press play and watch the blue mempool counters rise, then drop when a block spreads. Then press <strong>Two blocks at once</strong> and watch the ring colours split, until the next block settles it.</p></div>
+
+<h2>When two miners win at once</h2>
+<p>Blocks take time to cross the network. Sometimes two miners find a block at the same height within seconds. Half the network sees one first, half sees the other: a temporary <g-t>fork</g-t>.</p>
+<ol class="steps">
+  <li>Each node keeps the block it saw first and mines on top of it.</li>
+  <li>The next block lands on one side, making that chain longer.</li>
+  <li>Every node switches to it. This is a <g-t>reorg</g-t>. The losing block becomes a <g-t k="stale block">stale block</g-t>, and its transactions go back to waiting.</li>
+</ol>
+
+<h2>The one rule everyone follows</h2>
+<p>Nodes follow the valid chain with the <g-t k="most work">most total work</g-t> (usually the longest). No vote, no leader. Because every node runs the same rules on the same data, they all end up agreeing. This is Bitcoin’s <g-t>consensus</g-t>.</p>
+
+<div class="key">
+  <ul>
+    <li>Nodes gossip transactions and blocks to their peers.</li>
+    <li>Unconfirmed transactions wait in each node’s mempool.</li>
+    <li>Two blocks at once cause a short fork; the next block resolves it.</li>
+    <li>Every node follows the valid chain with the most work.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"Where does a new, unconfirmed transaction wait?","a":["In each node’s mempool","In the latest block","On a central Bitcoin server","In the sender’s wallet only"],"why":"Every node keeps its own mempool of valid transactions that aren’t in a block yet."},
+  {"q":"Two blocks at height 800,000 appear at the same time. What happens?","a":["Nodes split temporarily; the side that gets the next block wins","Both blocks are merged","The block with more transactions wins immediately","The network stops until a vote"],"why":"Nodes keep whichever they saw first, then all switch to the chain that becomes longer."},
+  {"q":"Which chain does a node follow?","a":["The valid chain with the most work","The chain its peers vote for","The chain with the most transactions","The chain started by the biggest miner"],"why":"Most accumulated proof of work, among chains that follow all the rules."},
+  {"q":"What happens to transactions in a stale block?","a":["They return to the mempool and can be mined again","They are lost forever","They are confirmed anyway","They are refunded by the miner"],"why":"A stale block is undone; its transactions are unconfirmed again (most are already in the winning block)."}
+]</script></div>

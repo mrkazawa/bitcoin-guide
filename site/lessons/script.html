@@ -1,0 +1,55 @@
+<p class="tldr">Every output is locked by a tiny program; you spend it by supplying data that makes the program finish with “true” on top of the stack.</p>
+
+<h2>Lock and key</h2>
+<p>An output’s <g-t>scriptpubkey</g-t> is the lock. The spender’s <g-t>scriptsig</g-t> (or <g-t>witness</g-t>) is the key. To validate, a node runs the unlocking script, then the locking script, sharing one <g-t>stack</g-t>.</p>
+<p>If no step fails and the top item at the end is non-zero, the coins can be spent.</p>
+
+<h2>A stack machine</h2>
+<p>Script is read left to right. Data is pushed onto the stack. Each <g-t>opcode</g-t> pops some items, works on them, and may push a result. No loops, no variables: that keeps every script quick and predictable to check.</p>
+
+<div data-widget="script-debugger" data-opts='{"presets":"math,hash,p2pkh,ifelse,timelock,multisig"}'></div>
+
+<div class="tip"><p>Start with <strong>Math puzzle</strong> and press Step. Then change <code>5</code> to <code>6</code> in the lock and replay. Finally open <strong>P2PKH</strong> and alter one character of the signature.</p></div>
+
+<h2>Reading P2PKH</h2>
+<p>The most common lock for a decade. Unlock: <code>&lt;sig&gt; &lt;pubkey&gt;</code>. Lock:</p>
+<pre>OP_DUP OP_HASH160 &lt;pubkey hash&gt; OP_EQUALVERIFY OP_CHECKSIG</pre>
+<ol class="steps">
+  <li>Push the signature and the public key.</li>
+  <li><code>OP_DUP</code> copies the key; <code>OP_HASH160</code> hashes the copy.</li>
+  <li><code>OP_EQUALVERIFY</code> checks it equals the hash in the lock. Wrong key? Stop here.</li>
+  <li><code>OP_CHECKSIG</code> checks the signature against the key and this transaction. Valid → push 1.</li>
+</ol>
+
+<h2>Opcodes worth knowing</h2>
+<table>
+  <thead><tr><th>Opcode</th><th>Does</th></tr></thead>
+  <tbody>
+    <tr><td><code>OP_DUP</code>, <code>OP_DROP</code>, <code>OP_SWAP</code></td><td>Move stack items around</td></tr>
+    <tr><td><code>OP_ADD</code>, <code>OP_EQUAL</code></td><td>Small-number maths and comparisons</td></tr>
+    <tr><td><code>OP_HASH160</code>, <code>OP_SHA256</code></td><td>Hash the top item</td></tr>
+    <tr><td><code>OP_CHECKSIG</code>, <code>OP_CHECKMULTISIG</code></td><td>Verify signatures</td></tr>
+    <tr><td><code>OP_IF</code> … <code>OP_ELSE</code> … <code>OP_ENDIF</code></td><td>Choose a spending path</td></tr>
+    <tr><td><code>OP_CHECKLOCKTIMEVERIFY</code></td><td><g-t>timelock</g-t>: not before a block height or time</td></tr>
+    <tr><td><code>OP_RETURN</code></td><td>Fail immediately: marks data outputs</td></tr>
+  </tbody>
+</table>
+
+<div class="note"><p>Real nodes run the two scripts separately (since 2010) and only pass the stack across. The debugger shows them back to back, which gives the same result for these examples.</p></div>
+
+<div class="key">
+  <ul>
+    <li>Locking script (scriptPubKey) + unlocking data (scriptSig/witness) must evaluate to true.</li>
+    <li>Script is a stack language: push data, opcodes pop and push.</li>
+    <li>No loops, so every script finishes quickly.</li>
+    <li><code>OP_CHECKSIG</code> ties the script to this exact transaction.</li>
+    <li>*VERIFY opcodes stop the script immediately on failure.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"When is a script valid?","a":["It runs without failing and the top stack item is non-zero","The stack is empty at the end","It contains OP_CHECKSIG","The unlocking script is longer than the locking script"],"why":"Execution must not abort, and the final top item must be true (non-zero)."},
+  {"q":"The lock is <code>OP_ADD 7 OP_EQUAL</code>. Which unlock works?","a":["<code>3 4</code>","<code>7</code>","<code>4 4</code>","<code>OP_7</code> alone"],"why":"3 and 4 are pushed, OP_ADD makes 7, OP_EQUAL compares with 7 and pushes 1."},
+  {"q":"In P2PKH, what does OP_EQUALVERIFY check?","a":["The hash of the given public key matches the hash in the lock","The signature is valid","The amount is correct","The locktime has passed"],"why":"It compares HASH160(pubkey) with the 20-byte hash in the output, and aborts if they differ."},
+  {"q":"Why does Script have no loops?","a":["So every script finishes quickly and its cost is predictable","Loops are impossible on a stack","To save disk space only","Satoshi forgot to add them"],"why":"Every node must run every script. Without loops, scripts can’t run forever or eat unpredictable CPU."}
+]</script></div>

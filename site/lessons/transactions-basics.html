@@ -1,0 +1,41 @@
+<p class="tldr">A transaction destroys some coins you own and creates new coins for someone else, plus change back to you.</p>
+
+<h2>Coins, not balances</h2>
+<p>Bitcoin has no accounts and no balance numbers. It has <g-t k="utxo">UTXOs</g-t> (unspent transaction outputs). Think of each one as a coin with a value written on it, locked so that only its owner can spend it.</p>
+<p>Your wallet balance is just the total of all the UTXOs your keys can unlock.</p>
+
+<h2>Inputs and outputs</h2>
+<p>A <g-t>transaction</g-t> has two sides:</p>
+<ul>
+  <li><strong><g-t k="input">Inputs</g-t></strong>: the coins you spend. Each one points to an earlier output and carries proof (a <g-t>signature</g-t>) that you may spend it.</li>
+  <li><strong><g-t k="output">Outputs</g-t></strong>: the new coins being created. Each one has an amount and a lock that says who can spend it next.</li>
+</ul>
+<p>Coins are spent <strong>whole</strong>. Paying 0.6 BTC with a 1.3 BTC coin destroys the whole coin and creates two new ones: 0.6 for the recipient and the rest back to you as <g-t>change</g-t>.</p>
+
+<div data-widget="utxo-builder"></div>
+
+<div class="tip"><p>Pay Bob 0.6 BTC using only the 1.3 BTC coin. Then try paying with the three small coins together. Watch which coins disappear and which appear.</p></div>
+
+<h2>The fee is what’s left over</h2>
+<p>There is no "fee" field. The <g-t>fee</g-t> is whatever the outputs don’t claim:</p>
+<p style="text-align:center"><code>fee = total inputs − total outputs</code></p>
+<p>The <g-t>miner</g-t> who puts the transaction in a block collects it. Forget the change output and the whole remainder becomes a (very generous) fee.</p>
+
+<h2>A chain of ownership</h2>
+<p>Every input points to an output of an older transaction, which pointed to an older one, and so on. Follow the links back and every coin leads to a block reward that created it. Nodes check that each input exists and is still unspent, so no coin can be spent twice.</p>
+
+<div class="key">
+  <ul>
+    <li>Bitcoin tracks coins (UTXOs), not account balances.</li>
+    <li>Inputs spend old outputs completely; outputs create new coins.</li>
+    <li>Leftover value goes back to you as change.</li>
+    <li>Fee = inputs − outputs, and it goes to the miner.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"You own one 2 BTC coin and pay 0.5 BTC (fee 0.001 BTC). What outputs do you create?","a":["0.5 BTC to the recipient and 1.499 BTC change to yourself","0.5 BTC to the recipient only; your coin keeps 1.5 BTC","A 2 BTC output to the recipient","0.5 BTC to the recipient and 1.5 BTC change"],"why":"The 2 BTC coin is destroyed whole. Outputs are 0.5 + change; whatever is missing (0.001) is the fee."},
+  {"q":"Where is the fee written in a transaction?","a":["Nowhere: it is inputs minus outputs","In a special fee field","In the first output","In the block header"],"why":"The fee is implied. Miners collect the difference between inputs and outputs."},
+  {"q":"What is a UTXO?","a":["An output that hasn’t been spent yet","A Bitcoin account","A type of address","A block that hasn’t been mined"],"why":"Unspent Transaction Output: a coin that exists right now and can be used as an input."},
+  {"q":"What does an input point to?","a":["An output of an earlier transaction","The recipient’s address","The previous block","The miner who will confirm it"],"why":"Inputs reference earlier outputs (by txid and index) and prove the right to spend them."}
+]</script></div>

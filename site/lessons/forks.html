@@ -1,0 +1,47 @@
+<p class="tldr">When two valid blocks appear at the same height the chain briefly splits, and every node switches to whichever branch gets the next block, because nodes always follow the chain with the most work.</p>
+
+<h2>Two winners at once</h2>
+<p>Blocks take a few seconds to travel across the network. Now and then, two miners find a valid block at the same height before hearing about each other’s. Each <g-t>node</g-t> keeps the first one it receives, so for a moment the network disagrees. This temporary split is a <g-t>fork</g-t>.</p>
+
+<h2>The tie-breaker: most work wins</h2>
+<p>Nodes follow the valid chain with the <g-t k="most work">most total proof of work</g-t>. During a tie both branches have equal work, so nobody switches. As soon as one branch gets another block, it has more work and every node moves to it. Switching branches like this is called a <g-t>reorg</g-t>.</p>
+
+<div data-widget="fork-sim"></div>
+
+<div class="tip"><p>Run it twice: once with “A wins” and once with “B wins”. Watch which transaction goes back to the mempool each time.</p></div>
+
+<h2>What a reorg undoes</h2>
+<ul>
+  <li>The losing block becomes a <g-t>stale block</g-t>. Its miner loses the reward.</li>
+  <li>Transactions that were only in the stale block return to the <g-t>mempool</g-t> and usually get mined again soon.</li>
+  <li>A <g-t>confirmation</g-t> can disappear. That is why large payments wait for several blocks.</li>
+</ul>
+<p>One-block reorgs happen naturally a few times a year. Two blocks deep is very rare. Deeper ones on Bitcoin would almost certainly mean an attack (next lesson).</p>
+
+<h2>Rule changes are also called forks</h2>
+<p>The word “fork” is also used for changing the rules. That is a different thing from a temporary split:</p>
+<table>
+  <thead><tr><th></th><th><g-t>Soft fork</g-t></th><th><g-t>Hard fork</g-t></th></tr></thead>
+  <tbody>
+    <tr><td>Change</td><td>Makes rules stricter</td><td>Loosens or changes rules</td></tr>
+    <tr><td>Old nodes</td><td>Still accept new blocks</td><td>Reject new blocks</td></tr>
+    <tr><td>Risk</td><td>Low, if most miners enforce it</td><td>Permanent chain split</td></tr>
+    <tr><td>Examples</td><td>P2SH (2012), <g-t>segwit</g-t> (2017), <g-t>taproot</g-t> (2021)</td><td>Bitcoin Cash split off in 2017</td></tr>
+  </tbody>
+</table>
+
+<div class="key">
+  <ul>
+    <li>Two blocks at the same height cause a temporary split. Nodes keep the first one they see.</li>
+    <li>Nodes follow the valid chain with the most work. The next block breaks the tie.</li>
+    <li>In a reorg, the losing block goes stale and its transactions return to the mempool.</li>
+    <li>Soft forks tighten the rules (old nodes keep working). Hard forks loosen them (old nodes split off).</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"Two valid blocks #101 arrive at a node. Which one does it keep for now?","a":["The first one it received","The one with more transactions","The one with the lower hash","Neither, it waits"],"why":"With equal work, a node sticks with the first valid block it saw."},
+  {"q":"What ends a chain split?","a":["The next block makes one branch have more work","Miners vote","A timeout of 10 minutes","The developers pick one"],"why":"Nodes always switch to the valid chain with the most work."},
+  {"q":"After a reorg, a transaction that was only in the stale block…","a":["goes back to the mempool and can be mined again","is lost forever","is automatically refunded twice","stays confirmed"],"why":"It is valid, just no longer in the main chain, so nodes put it back in their mempools."},
+  {"q":"SegWit was a soft fork. What does that mean for nodes that didn’t upgrade?","a":["They still accept the new blocks","They split off onto their own chain","They must upgrade within 24 hours","They can no longer send transactions"],"why":"A soft fork only tightens the rules, so old nodes still see the new blocks as valid."}
+]</script></div>

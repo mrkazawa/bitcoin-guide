@@ -1,0 +1,45 @@
+<p class="tldr">A Merkle tree hashes transactions in pairs, again and again, until one hash is left: the Merkle root, which goes into the block header.</p>
+
+<h2>Hash in pairs until one is left</h2>
+<ol class="steps">
+  <li>Take the <g-t k="txid">txid</g-t> of every transaction in the block. These are the leaves.</li>
+  <li>Join each pair of hashes and compute <g-t>hash256</g-t>(left + right). That gives the next level up.</li>
+  <li>If a level has an odd number of hashes, pair the last one with a copy of itself.</li>
+  <li>Repeat until one hash remains: the <g-t>merkle root</g-t>.</li>
+</ol>
+
+<div data-widget="merkle-tree"></div>
+
+<div class="tip"><p>Change one letter in any transaction. Its leaf changes, then every hash on the way up, then the root. Now add a sixth transaction and watch the dashed copy disappear.</p></div>
+
+<h2>Why a tree, not one big hash?</h2>
+<p>Hashing all txids together would also give one fingerprint. The tree adds something useful: you can prove that a single transaction is in the block by showing only a few hashes.</p>
+<p>That proof is a <g-t>merkle proof</g-t>. Click a leaf above. The orange boxes are all you need: hash your transaction with the first sibling, then the result with the next, and so on. If you end up at the root in the header, the transaction is in the block.</p>
+
+<table>
+  <thead><tr><th>Transactions in block</th><th>Hashes in a proof</th><th>Proof size</th></tr></thead>
+  <tbody>
+    <tr><td>8</td><td>3</td><td>96 bytes</td></tr>
+    <tr><td>1,000</td><td>10</td><td>320 bytes</td></tr>
+    <tr><td>4,000</td><td>12</td><td>384 bytes</td></tr>
+  </tbody>
+</table>
+<p>The proof grows with log₂ of the number of transactions. Doubling the block adds just one hash. This is what makes <a data-l="spv">light wallets</a> possible.</p>
+
+<div class="note"><p>Bitcoin hashes in internal byte order (txids are displayed reversed). The tool above does this correctly, so its root matches what a real node would compute for the same txids.</p></div>
+
+<div class="key">
+  <ul>
+    <li>Leaves are txids. Each parent is HASH256(left child + right child).</li>
+    <li>An odd hash at any level is paired with itself.</li>
+    <li>The Merkle root in the header commits to every transaction. Changing any one changes the root.</li>
+    <li>A Merkle proof needs only about log₂(n) hashes, not the whole block.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"A level of the tree has 5 hashes. What happens?","a":["The 5th hash is paired with a copy of itself","The 5th hash is dropped","It moves up unchanged","The block is invalid"],"why":"Bitcoin duplicates the last hash so every level has pairs."},
+  {"q":"About how many hashes are in a Merkle proof for a block of 1,000 transactions?","a":["10","1,000","500","2"],"why":"2¹⁰ = 1,024, so about 10 levels and 10 sibling hashes."},
+  {"q":"What is the leaf of a Merkle tree in Bitcoin?","a":["A txid","A public key","A block hash","An address"],"why":"Each leaf is the txid (HASH256 of the transaction)."},
+  {"q":"Why can’t a miner swap a transaction after mining a block?","a":["The Merkle root would change, so the header hash and its proof of work would change too","Transactions are encrypted","Other miners would refuse to look at it","The nonce stores the transactions"],"why":"The root is in the header, so the work is bound to exactly this set of transactions."}
+]</script></div>

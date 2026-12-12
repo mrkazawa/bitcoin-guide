@@ -1,0 +1,39 @@
+<p class="tldr">Each block contains the hash of the block before it, so changing any old block breaks every block after it.</p>
+
+<h2>Blocks bundle transactions</h2>
+<p>Nodes collect waiting transactions. About every 10 minutes, a miner packs a batch of them into a <g-t>block</g-t> and publishes it. Once a transaction is in a block, it has one <g-t>confirmation</g-t>.</p>
+
+<h2>A fingerprint for each block</h2>
+<p>A <g-t>hash</g-t> is a short fingerprint of data. Feed in the same data and you always get the same hash; change one letter and you get a completely different one. You’ll see how this works in <a data-l="hashing"></a>.</p>
+<p>Every block stores the hash of the <strong>previous</strong> block. That link is what makes a <g-t>blockchain</g-t>.</p>
+
+<h2>Try to rewrite history</h2>
+<p>In this toy chain a block is valid only if its hash starts with <code>000</code>. Finding such a hash takes thousands of guesses; that guessing is called mining, and it’s the next lesson.</p>
+
+<div data-widget="chain-tamper"></div>
+
+<div class="tip"><p>Change “Alice pays Bob 2” to “Alice pays Bob 20”. Block 1 breaks, and so does every block after it, because their “previous hash” no longer matches. Re-mine block 1, then look at block 2.</p></div>
+
+<h2>Why this protects the past</h2>
+<ol class="steps">
+  <li>Changing a block changes its hash.</li>
+  <li>The next block stores the old hash, so the link breaks.</li>
+  <li>To repair it, a cheater must re-mine that block <strong>and every block after it</strong>.</li>
+  <li>Meanwhile honest miners keep adding new blocks on the real chain.</li>
+</ol>
+<p>The older a block is, the more work it would take to rewrite it. That’s why people wait for several confirmations before treating a large payment as final.</p>
+
+<div class="key">
+  <ul>
+    <li>A block is a batch of transactions plus a header.</li>
+    <li>Each block stores the hash of the previous block, forming a chain.</li>
+    <li>Editing an old block invalidates every block after it.</li>
+    <li>Rewriting history means redoing all the work since that block.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"What links one block to the previous one?","a":["It contains the previous block’s hash","It has the next block number","It is signed by the previous miner","It shares the same transactions"],"why":"The previous block hash in each header is the link in the chain."},
+  {"q":"Someone edits a transaction in block 100. The chain is at block 110. What breaks?","a":["Block 100 and every block after it","Only block 100","Only block 101","Nothing, hashes don’t depend on transactions"],"why":"Block 100’s hash changes, so block 101’s link breaks, which changes 101’s hash, and so on up to 110."},
+  {"q":"Why are older transactions safer than newer ones?","a":["More blocks are built on top, so rewriting them needs more work","Old blocks are stored on more computers","Old blocks are encrypted","Miners refuse to touch old blocks"],"why":"Each confirmation adds a block a cheater would have to re-mine."}
+]</script></div>

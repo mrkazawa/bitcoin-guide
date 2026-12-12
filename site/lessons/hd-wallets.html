@@ -1,0 +1,57 @@
+<p class="tldr">A seed phrase encodes one random number. From it, a wallet derives an unlimited tree of keys, so 12 words back up everything.</p>
+
+<h2>The backup problem</h2>
+<p>Good privacy means a new address for every payment. With random keys you would need a new backup every time. An <g-t>HD wallet</g-t> (BIP 32) fixes this: every key is <strong>derived</strong> from one master secret, so one backup covers all of them, forever.</p>
+
+<h2>Step 1: entropy → words (BIP 39)</h2>
+<ol class="steps">
+  <li>Take 128 bits of <g-t>entropy</g-t> (256 for 24 words).</li>
+  <li>Add a checksum: the first 4 bits of its SHA-256 (8 bits for 24 words).</li>
+  <li>Cut the 132 bits into 12 groups of 11 bits. Each group (0-2047) picks a word from a fixed list of 2048.</li>
+</ol>
+<p>The words are the <g-t>seed phrase</g-t>. They are just a human-friendly way to write the random number. The last word contains the checksum, so a wrong word is usually caught.</p>
+
+<h2>Step 2: words → seed</h2>
+<p>The phrase (plus an optional passphrase) goes through PBKDF2 with 2048 rounds of HMAC-SHA512. The slowness is on purpose: it makes guessing phrases expensive. Out comes a 64-byte seed.</p>
+
+<h2>Step 3: seed → tree (BIP 32)</h2>
+<p>HMAC-SHA512 of the seed gives the master private key and a <g-t>chain code</g-t>. Each child key is computed from its parent’s key, chain code and an index number. Children have children, and so on.</p>
+
+<div data-widget="hd-tree"></div>
+
+<div class="tip"><p>Click nodes in the tree, then switch the purpose between 44′, 49′, 84′ and 86′. Scroll to step 5: the account <g-t>xpub</g-t> makes the same addresses with no private keys at all.</p></div>
+
+<h2>Derivation paths</h2>
+<p>A <g-t>derivation path</g-t> says which branch to follow. The standard layout (BIP 44):</p>
+<pre>m / purpose' / coin' / account' / change / index
+m / 84'      / 0'    / 0'       / 0      / 0      → first bc1q receive address</pre>
+<table>
+  <thead><tr><th>Purpose</th><th>Address type</th></tr></thead>
+  <tbody>
+    <tr><td>44′</td><td>Legacy P2PKH (1…)</td></tr>
+    <tr><td>49′</td><td>Wrapped SegWit (3…)</td></tr>
+    <tr><td>84′</td><td>Native SegWit (bc1q…)</td></tr>
+    <tr><td>86′</td><td>Taproot (bc1p…)</td></tr>
+  </tbody>
+</table>
+<p><code>change</code> is 0 for addresses you hand out and 1 for change back to yourself.</p>
+
+<h2>Hardened vs normal</h2>
+<p>An apostrophe (′) means <g-t>hardened</g-t>. Hardened children need the parent’s private key. Normal children can also be derived from the parent’s public key and chain code, which is what makes an xpub useful: a shop server can create fresh receive addresses without being able to spend.</p>
+<div class="warn"><p>An xpub reveals all addresses of the account (a privacy leak). And an xpub plus <em>any one</em> normal child private key reveals the parent private key. That is why the top levels are hardened.</p></div>
+
+<div class="key">
+  <ul>
+    <li>Seed phrase = entropy + checksum, cut into 11-bit groups → words.</li>
+    <li>PBKDF2 (2048 rounds) turns words + passphrase into a 64-byte seed.</li>
+    <li>BIP 32 derives a tree of keys from the seed. The path picks the branch, e.g. m/84′/0′/0′/0/0.</li>
+    <li>Hardened (′) needs private keys. An xpub derives normal children: watch-only wallets.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"Why do HD wallets need only one backup?","a":["Every key is derived from the same seed","The network stores your keys","Keys never change","The wallet uploads keys to the cloud"],"why":"The derivation is deterministic: the same seed always gives the same tree of keys."},
+  {"q":"In a 12-word phrase, how many bits does each word encode?","a":["11","8","12","16"],"why":"2048 words = 2^11, so each word is 11 bits. 12 × 11 = 132 = 128 entropy + 4 checksum."},
+  {"q":"What can someone do with your account xpub?","a":["See and generate all your receive addresses, but not spend","Spend all your coins","Nothing at all","Change your seed phrase"],"why":"An xpub derives normal child public keys. It has no private keys, but it reveals your addresses."},
+  {"q":"Which path gives the first native SegWit receive address of account 0?","a":["m/84'/0'/0'/0/0","m/44'/0'/0'/1/0","m/0/0/0","m/86'/0'/0'/0/0"],"why":"Purpose 84′ is native SegWit, change 0 is receive, index 0 is the first address."}
+]</script></div>

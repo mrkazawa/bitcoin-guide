@@ -1,0 +1,54 @@
+<p class="tldr">bc1 addresses use Bech32: lowercase only, a human-readable prefix, a witness version, the program, and a checksum strong enough to catch any 4 typos.</p>
+
+<h2>Anatomy of a bc1 address</h2>
+<p>With <g-t>SegWit</g-t> came a new format, <g-t>Bech32</g-t>. Every bc1 address has five parts:</p>
+<table>
+  <thead><tr><th>Part</th><th>Example</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td>Human-readable part</td><td><code>bc</code></td><td>Network: <code>bc</code> mainnet, <code>tb</code> testnet</td></tr>
+    <tr><td>Separator</td><td><code>1</code></td><td>Always the last 1 in the string</td></tr>
+    <tr><td>Witness version</td><td><code>q</code> or <code>p</code></td><td><code>q</code> = 0 (SegWit), <code>p</code> = 1 (Taproot)</td></tr>
+    <tr><td>Program</td><td><code>w508…</code></td><td>20 or 32 bytes, 5 bits per character</td></tr>
+    <tr><td>Checksum</td><td>last 6 chars</td><td>Error-detecting code</td></tr>
+  </tbody>
+</table>
+
+<div data-widget="bech32-lab"></div>
+
+<div class="tip"><p>Click any character in the colored tiles to mistype it. Then try the P2TR example: its checksum is <strong>bech32m</strong>, not bech32.</p></div>
+
+<h2>Why it beats Base58</h2>
+<ul>
+  <li><strong>Lowercase only</strong> (32 characters). Easy to read out loud, and smaller in QR codes.</li>
+  <li><strong>Stronger checksum.</strong> Base58Check catches typos by luck (1 in 4 billion slip through). Bech32 is <em>guaranteed</em> to detect up to 4 wrong characters.</li>
+  <li><strong>No hashing to verify</strong>, just simple math on 5-bit groups.</li>
+</ul>
+
+<h2>Which program?</h2>
+<table>
+  <thead><tr><th>Address</th><th>Type</th><th>Program</th></tr></thead>
+  <tbody>
+    <tr><td><code>bc1q…</code> (42 chars)</td><td><g-t>P2WPKH</g-t></td><td>HASH160 of a compressed public key (20 bytes)</td></tr>
+    <tr><td><code>bc1q…</code> (62 chars)</td><td><g-t>P2WSH</g-t></td><td>SHA-256 of a script (32 bytes)</td></tr>
+    <tr><td><code>bc1p…</code> (62 chars)</td><td><g-t>P2TR</g-t></td><td>A 32-byte <g-t>Taproot</g-t> public key (x only)</td></tr>
+  </tbody>
+</table>
+
+<h2>Bech32m</h2>
+<p>A small flaw was found in Bech32: adding or removing a <code>q</code> right before a final <code>p</code> could go undetected. <g-t>Bech32m</g-t> changes one constant in the checksum to fix it. The rule: <strong>version 0 uses Bech32, version 1 and up use Bech32m.</strong></p>
+
+<div class="key">
+  <ul>
+    <li>bc1 address = hrp (<code>bc</code>) + <code>1</code> + version + program + 6-char checksum.</li>
+    <li><code>bc1q</code> = SegWit v0 (Bech32), <code>bc1p</code> = Taproot v1 (Bech32m).</li>
+    <li>Each character holds 5 bits. The checksum guarantees detection of up to 4 errors.</li>
+    <li>The 20-byte program = P2WPKH, 32-byte = P2WSH (v0) or P2TR (v1).</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"What does the q in bc1q… mean?","a":["Witness version 0","Quantum-safe","The address is a script","Testnet"],"why":"In the Bech32 alphabet q has value 0, so bc1q = SegWit version 0. p has value 1 (Taproot)."},
+  {"q":"Which checksum does a Taproot (bc1p) address use?","a":["Bech32m","Bech32","Base58Check","None"],"why":"Witness version 1 and higher use Bech32m."},
+  {"q":"How many bits does one Bech32 data character carry?","a":["5","8","6","4"],"why":"32 characters = 2^5, so each character is 5 bits."},
+  {"q":"What is the main advantage of Bech32’s checksum over Base58Check?","a":["It is guaranteed to detect up to 4 typos","It is shorter","It hides the public key","It works without a network"],"why":"Base58Check catches typos only with high probability. Bech32 guarantees detection of small errors."}
+]</script></div>

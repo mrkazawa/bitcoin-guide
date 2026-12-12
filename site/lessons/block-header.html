@@ -1,0 +1,48 @@
+<p class="tldr">A block header is 80 bytes that summarize a whole block, and mining means hashing those 80 bytes until the result is below the target.</p>
+
+<h2>Six fields, 80 bytes</h2>
+<p>A <g-t>block</g-t> has two parts: a list of transactions and a small <g-t>block header</g-t>. Miners only ever hash the header. The transactions still count, because the header contains a fingerprint of all of them.</p>
+<table>
+  <thead><tr><th>Field</th><th>Size</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Version</strong></td><td>4</td><td>Rule version. Its bits also signal support for upgrades.</td></tr>
+    <tr><td><strong>Previous block hash</strong></td><td>32</td><td>Links to the parent block. This field makes the chain.</td></tr>
+    <tr><td><strong><g-t>Merkle root</g-t></strong></td><td>32</td><td>One hash that commits to every transaction.</td></tr>
+    <tr><td><strong>Time</strong></td><td>4</td><td>Unix timestamp chosen by the miner (within limits).</td></tr>
+    <tr><td><strong><g-t>Bits</g-t></strong></td><td>4</td><td>The <g-t>target</g-t>, in compact form.</td></tr>
+    <tr><td><strong><g-t>Nonce</g-t></strong></td><td>4</td><td>The number miners change to get a new hash.</td></tr>
+  </tbody>
+</table>
+<p>All numbers are <g-t>little-endian</g-t>. The two hashes are stored in reverse byte order, which is why explorers show them “backwards”.</p>
+
+<h2>Hash it yourself</h2>
+<p>Below is the real header of the <g-t>genesis block</g-t>, mined by Satoshi Nakamoto on 3 January 2009. Its <g-t>hash256</g-t> starts with ten zeros. Change any field by one and the zeros disappear.</p>
+
+<div data-widget="header-lab"></div>
+
+<div class="tip"><p>Set the nonce to <code>2083236892</code> (one less than the real value) and see that the block becomes invalid. Then click <strong>Try 10,000 nonces</strong>: you will probably get about 13-16 zero bits, far from the 32 needed.</p></div>
+
+<h2>Why only 80 bytes matter</h2>
+<ul>
+  <li><strong>Change a transaction</strong> → its txid changes → the Merkle root changes → the header hash changes. The proof of work is lost.</li>
+  <li><strong>Change an old block</strong> → its hash changes → the next block’s “previous hash” no longer matches. Every later block would need re-mining.</li>
+  <li><strong>Light clients</strong> can follow the chain by downloading only headers: about 4 MB per 50,000 blocks.</li>
+</ul>
+
+<div class="note"><p>The nonce is only 4 bytes (about 4.3 billion values). Modern miners run through that in a fraction of a second, so they also change the time and a field in the <g-t k="coinbase">coinbase transaction</g-t> (which changes the Merkle root) to get fresh headers to try.</p></div>
+
+<div class="key">
+  <ul>
+    <li>The header is exactly 80 bytes: version, previous hash, Merkle root, time, bits, nonce.</li>
+    <li>Block hash = HASH256(header). It must be below the target encoded in bits.</li>
+    <li>The previous-hash field chains blocks. The Merkle root ties in every transaction.</li>
+    <li>Numbers are little-endian and hashes are shown byte-reversed.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"How big is a block header?","a":["80 bytes","32 bytes","1 MB","It depends on the number of transactions"],"why":"Always 80 bytes: 4 + 32 + 32 + 4 + 4 + 4."},
+  {"q":"A miner swaps one transaction in the block. Which header field changes?","a":["Merkle root","Previous block hash","Bits","Version"],"why":"The Merkle root commits to every txid, so any change to a transaction changes it."},
+  {"q":"What makes a header hash a valid proof of work?","a":["It is below the target from the bits field","It contains the miner’s address","It starts with exactly 10 zeros","It equals the Merkle root"],"why":"The rule is a comparison against the target. Leading zeros are just how a small number looks in hex."},
+  {"q":"Why do miners change more than the nonce?","a":["4 bytes give only ~4.3 billion tries, which fast hardware exhausts quickly","The nonce is fixed by the network","Changing the nonce is not allowed","The nonce is part of the Merkle root"],"why":"Once all nonces are tried, they tweak the time or the coinbase (which changes the Merkle root) and start again."}
+]</script></div>

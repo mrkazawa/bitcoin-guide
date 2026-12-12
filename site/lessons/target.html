@@ -1,0 +1,42 @@
+<p class="tldr">The target is a huge number; a block is valid only if its hash, read as a number, is smaller than the target.</p>
+
+<h2>“Below the target”, not “starts with zeros”</h2>
+<p>A block hash is 256 bits, so it is just a number between 0 and 2²⁵⁶. The <g-t>target</g-t> is another 256-bit number. The rule is a single comparison:</p>
+<p style="text-align:center;font:600 1.15rem var(--mono);color:var(--text)">hash &lt; target → valid block</p>
+<p>Small numbers written in 64 hex digits start with zeros. That is why valid block hashes look like <code>0000000000000000000233…</code>. The zeros are a side effect, not the rule.</p>
+
+<h2>Bits: the target in 4 bytes</h2>
+<p>Storing 32 bytes for the target would waste header space, so the header stores it in compact form called <g-t>bits</g-t>:</p>
+<ul>
+  <li><strong>First byte (exponent)</strong>: how many bytes long the target is.</li>
+  <li><strong>Last three bytes (mantissa)</strong>: the leading digits of the target.</li>
+  <li>target = mantissa × 256<sup>(exponent − 3)</sup></li>
+</ul>
+<p>For the genesis block, bits = <code>1d00ffff</code>: a 0x1d = 29-byte number that starts with <code>00ffff</code>.</p>
+
+<div data-widget="target-lab"></div>
+
+<div class="tip"><p>Pick “Genesis” and choose <strong>Laptop CPU</strong>: a few minutes per block, which is how early miners did it. Now pick “2024 era” and see why nobody mines on a laptop any more.</p></div>
+
+<h2>Difficulty: a friendlier number</h2>
+<p>Targets are hard to compare by eye, so people quote <g-t>difficulty</g-t>:</p>
+<p style="text-align:center;font:600 1.05rem var(--mono);color:var(--text)">difficulty = genesis target ÷ current target</p>
+<p>Difficulty 1 means the genesis target. Difficulty 86 trillion means a valid hash is 86 trillion times rarer. On average a miner needs about difficulty × 2³² hashes to find one block.</p>
+
+<div class="note"><p>The target is not fixed. Every 2,016 blocks the network adjusts it to keep blocks about 10 minutes apart. That is the <a data-l="difficulty-adjustment">next lesson</a>.</p></div>
+
+<div class="key">
+  <ul>
+    <li>Valid block: HASH256(header), read as a number, is below the target.</li>
+    <li>The header stores the target as 4-byte <strong>bits</strong>: 1 exponent byte + 3 mantissa bytes.</li>
+    <li>Smaller target = harder. Difficulty = genesis target ÷ current target.</li>
+    <li>Expected work per block ≈ difficulty × 2³² hashes.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"What exactly is the proof-of-work rule?","a":["The block hash must be numerically smaller than the target","The hash must start with exactly 19 zeros","The nonce must be prime","The hash must equal the target"],"why":"It’s a comparison of two 256-bit numbers. Leading zeros just come with small numbers."},
+  {"q":"In bits = 1d00ffff, what does 0x1d tell you?","a":["The target is 29 bytes long","The difficulty is 29","There must be 29 zeros","The block version"],"why":"The first byte is the exponent: the size of the target in bytes."},
+  {"q":"The target gets smaller. Mining becomes…","a":["Harder","Easier","Unchanged","Impossible"],"why":"Fewer hashes are below a smaller number, so you need more tries."},
+  {"q":"Difficulty is 2. Compared with the genesis target, the current target is…","a":["Half as large","Twice as large","The same","2 bytes shorter"],"why":"Difficulty = genesis target ÷ current target, so the target is half."}
+]</script></div>

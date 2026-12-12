@@ -1,0 +1,48 @@
+<p class="tldr">A light wallet stores only the 80-byte block headers and checks that a payment is in a block with a Merkle proof of a few hundred bytes.</p>
+
+<h2>Full nodes vs light clients</h2>
+<p>A <g-t>full node</g-t> downloads every block and checks every rule: about 700 GB today. A phone can’t do that. The whitepaper describes a lighter way: <g-t>spv</g-t> (Simplified Payment Verification).</p>
+<table>
+  <thead><tr><th></th><th>Full node</th><th>SPV client</th></tr></thead>
+  <tbody>
+    <tr><td>Downloads</td><td>Every block</td><td>Only headers (~70 MB)</td></tr>
+    <tr><td>Checks</td><td>Every transaction and rule</td><td>Proof of work, and that a tx is in a block</td></tr>
+    <tr><td>Trusts</td><td>Nobody</td><td>That the most-work chain is valid</td></tr>
+  </tbody>
+</table>
+
+<h2>How the check works</h2>
+<ol class="steps">
+  <li>Download all <g-t k="block header">block headers</g-t> and check their proof of work and links. This finds the chain with the <g-t k="most work">most work</g-t>.</li>
+  <li>Ask a full node for your transaction plus its <g-t>merkle proof</g-t>: the sibling hashes on the path to the root.</li>
+  <li>Hash your way up the tree. If you end at the <g-t>merkle root</g-t> stored in the header, the transaction is in that block.</li>
+  <li>Count the blocks built on top to get the number of confirmations.</li>
+</ol>
+
+<div data-widget="spv-proof"></div>
+
+<div class="tip"><p>Switch to <strong>Lying node</strong> and verify again. The node cannot fake a proof, because it would have to find a hash collision that matches the root in a header you already trust.</p></div>
+
+<h2>What SPV can’t tell you</h2>
+<ul>
+  <li><strong>Validity.</strong> An SPV client assumes the most-work chain follows the rules. If miners broke the rules, only full nodes would notice.</li>
+  <li><strong>Absence.</strong> A node can hide a transaction from you by not sending it. Connecting to several nodes helps.</li>
+  <li><strong>Privacy.</strong> Asking about your own transactions tells the node which ones are yours. Newer methods (compact block filters, BIP 157/158) let the wallet download filters and check locally instead.</li>
+</ul>
+<p>Running your own full node removes all three problems. It is the only way to verify everything yourself.</p>
+
+<div class="key">
+  <ul>
+    <li>SPV clients store only block headers: 80 bytes per block.</li>
+    <li>A Merkle proof (tx + about log₂(n) hashes) shows a transaction is in a block.</li>
+    <li>A fake proof would need a hash collision, so nodes can’t lie about inclusion.</li>
+    <li>SPV trusts that the most-work chain is valid. Only full nodes check every rule.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"What does an SPV client download for every block?","a":["Only the 80-byte header","The whole block","Only the coinbase transaction","Nothing"],"why":"Headers are enough to check the proof of work and get each block’s Merkle root."},
+  {"q":"How does the client know the transaction is in block #880,003?","a":["Hashing the tx with the proof’s sibling hashes gives that block’s Merkle root","The node signs a statement","The txid contains the block height","It checks the miner’s address"],"why":"Reaching the exact Merkle root from the header proves inclusion."},
+  {"q":"What can a dishonest full node still do to an SPV client?","a":["Hide a transaction by not telling the client about it","Make a fake transaction appear confirmed","Change the client’s headers","Steal the client’s coins"],"why":"It can’t forge a proof, but it can stay silent. That’s why clients connect to several nodes."},
+  {"q":"What does an SPV client trust that a full node does not?","a":["That the most-work chain follows all the rules","That hashes are secure","That headers link together","That signatures exist"],"why":"SPV checks proof of work and inclusion, not every rule. It relies on miners being honest."}
+]</script></div>

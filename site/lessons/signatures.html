@@ -1,0 +1,46 @@
+<p class="tldr">A digital signature proves that the owner of a private key approved one exact message, and anyone with the public key can check it without learning the private key.</p>
+
+<h2>What a signature proves</h2>
+<p>When you spend bitcoin, your transaction must carry a <g-t>signature</g-t>. It proves two things:</p>
+<ul>
+  <li><strong>Ownership.</strong> Only someone with the <g-t>private key</g-t> could make it.</li>
+  <li><strong>Integrity.</strong> It fits this message only. Change one character and it breaks.</li>
+</ul>
+<p>The private key never leaves your wallet. Nodes check the signature with your <g-t>public key</g-t>.</p>
+
+<h2>ECDSA in three moves</h2>
+<p>Bitcoin’s original scheme is <g-t>ECDSA</g-t>, built on the curve from <a data-l="elliptic-curves"></a>. Here <strong>d</strong> is the private key, <strong>Q = d·G</strong> the public key, <strong>n</strong> the number of curve points.</p>
+<ol class="steps">
+  <li><strong>Hash</strong> the message: z = SHA-256(message).</li>
+  <li><strong>Pick a secret one-time number</strong> k and compute the point R = k·G. Let r = R.x mod n.</li>
+  <li><strong>Mix it all together:</strong> s = k⁻¹ (z + r·d) mod n. The signature is the pair <strong>(r, s)</strong>.</li>
+</ol>
+<p>To verify, compute u1 = z·s⁻¹ and u2 = r·s⁻¹, then X = u1·G + u2·Q. If X.x equals r, the signature is valid. The algebra only works out if s was made with the right d.</p>
+
+<div data-widget="ecdsa-lab"></div>
+
+<p>Sign a message, then use the tamper buttons on Bob’s side. Any change to the message, the signature or the key makes verification fail.</p>
+
+<h2>The nonce k must stay secret and unique</h2>
+<div class="warn">
+  <p>If k is ever reused for two different messages, anyone can solve the two equations and compute your private key. This has happened in real wallets (and to the PlayStation 3). Modern wallets make k from the key and the message hash (RFC 6979), so it is unique without needing a random number generator.</p>
+</div>
+
+<h2>How it looks in Bitcoin</h2>
+<p>Inside transactions, (r, s) is written in <g-t>DER</g-t> format, about 71-72 bytes: <code>30</code> (sequence), lengths, <code>02</code> + r, <code>02</code> + s. A sighash byte is added at the end; see <a data-l="signing"></a>. Since 2021, Taproot also allows shorter <g-t k="schnorr">Schnorr signatures</g-t> (64 bytes).</p>
+
+<div class="key">
+  <ul>
+    <li>A signature proves ownership of the private key and locks in one exact message.</li>
+    <li>ECDSA signature = (r, s). r comes from k·G; s mixes k, the message hash and the private key.</li>
+    <li>Verification uses only the public key, the message and (r, s).</li>
+    <li>Never reuse k: it reveals the private key.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"What does a verifier need to check an ECDSA signature?","a":["The message, the signature and the public key","The private key","The nonce k","The signer’s password"],"why":"Verification uses only public information: message, (r, s) and the public key."},
+  {"q":"You change one word of a signed message. What happens?","a":["The signature becomes invalid","The signature stays valid","The private key changes","The public key changes"],"why":"The signature is tied to the hash of the exact message. A different message gives a different z."},
+  {"q":"Why is reusing the nonce k dangerous?","a":["Two signatures with the same k reveal the private key","The signature gets longer","Nodes reject duplicate r values","It slows down verification"],"why":"With the same k, the two s equations can be solved for d, the private key."},
+  {"q":"Roughly how big is a DER-encoded ECDSA signature?","a":["About 71-72 bytes","32 bytes","20 bytes","256 bytes"],"why":"r and s are up to 32 bytes each, plus 6 bytes of DER headers (and sometimes a leading zero)."}
+]</script></div>

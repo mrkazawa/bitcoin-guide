@@ -1,0 +1,51 @@
+<p class="tldr">To check a signature, a node rebuilds the exact bytes the owner signed (the transaction itself, slightly modified), hashes them, and runs the ECDSA check against the owner's public key.</p>
+
+<h2>What exactly gets signed?</h2>
+<p>An <g-t>input</g-t> proves ownership with a <g-t>signature</g-t>. But a signature lives inside the transaction it signs, so it can't sign itself. The fix: sign a modified copy of the transaction.</p>
+<ol class="steps">
+  <li><strong>Empty every <g-t>scriptSig</g-t>.</strong> The signature can't include itself.</li>
+  <li><strong>Put the coin's old locking script</strong> (its <g-t>scriptPubKey</g-t>) into the input being signed.</li>
+  <li><strong>Append the <g-t>sighash</g-t> type</strong> as 4 bytes. Usually <code>01000000</code> = ALL.</li>
+  <li><strong><g-t>HASH256</g-t> it.</strong> The result, <em>z</em>, is the number that gets signed.</li>
+</ol>
+<p>Change any byte the signature covers (an amount, a recipient, the locktime) and <em>z</em> changes, so the old signature no longer fits.</p>
+
+<h2>Verify Satoshi's signature</h2>
+<p>This is the first payment from one person to another: Satoshi sent 10 BTC to Hal Finney in block 170. Step through it. Every number is computed live in your browser from the original 2009 bytes.</p>
+
+<div data-widget="sign-verify-tx"></div>
+
+<div class="tip"><p>Open <strong>Sign your own</strong>: sign a payment, then click any byte to flip one bit. Every single byte is protected, and so is the signature itself.</p></div>
+
+<h2>The ECDSA check, in one line</h2>
+<p>From the signature (<em>r</em>, <em>s</em>), the hash <em>z</em> and the public key <em>Q</em>, compute <code>R = (z/s)·G + (r/s)·Q</code>. If the x-coordinate of <em>R</em> equals <em>r</em>, the signer knew the private key. No secret is needed to check it. See <a data-l="signatures"></a> for why.</p>
+
+<h2>Sighash flags</h2>
+<p>The last byte of each signature says which parts of the transaction it covers.</p>
+<table>
+  <thead><tr><th>Flag</th><th>Byte</th><th>Signs</th></tr></thead>
+  <tbody>
+    <tr><td><strong>ALL</strong></td><td><code>01</code></td><td>All inputs and all outputs. Used almost always.</td></tr>
+    <tr><td><strong>NONE</strong></td><td><code>02</code></td><td>All inputs, no outputs: anyone can redirect the money.</td></tr>
+    <tr><td><strong>SINGLE</strong></td><td><code>03</code></td><td>All inputs, plus only the output with the same index.</td></tr>
+    <tr><td><strong>…|ANYONECANPAY</strong></td><td><code>+80</code></td><td>Only this input. Others may add inputs (for example, crowdfunding).</td></tr>
+  </tbody>
+</table>
+
+<div class="note"><p>SegWit inputs use an improved recipe for <em>z</em> (BIP 143) that also commits to the amount being spent. Taproot uses another (BIP 341). The idea is the same: hash what you approve, then sign the hash.</p></div>
+
+<div class="key">
+  <ul>
+    <li>A signature commits to a hash (<em>z</em>) of a modified copy of the transaction.</li>
+    <li>Legacy recipe: empty scriptSigs, insert the old scriptPubKey, append the sighash type, HASH256.</li>
+    <li>Verification uses only public data: <em>z</em>, <em>r</em>, <em>s</em> and the public key.</li>
+    <li>SIGHASH_ALL (<code>01</code>) locks every input and output, so changing any byte breaks the signature.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"Why are scriptSigs emptied before signing?","a":["A signature can’t include itself","To make the transaction smaller","Because scriptSigs are encrypted","Miners remove them anyway"],"why":"The signature goes into the scriptSig, so it can’t be part of the bytes it signs."},
+  {"q":"What is placed in the input being signed (legacy recipe)?","a":["The scriptPubKey of the coin being spent","The signer’s private key","The block hash","Nothing, it stays empty"],"why":"The old locking script is inserted so the signature commits to the exact coin and its conditions."},
+  {"q":"A signature uses SIGHASH_ALL. Someone changes an output amount by 1 sat. What happens?","a":["The signature becomes invalid","Nothing, amounts aren’t signed","Only the fee changes","The txid stays the same"],"why":"ALL covers every output. A different amount gives a different z, so the ECDSA check fails."},
+  {"q":"Which data does a node need to verify a signature?","a":["z, r, s and the public key","The private key","The signer’s nonce k","The previous block’s nonce"],"why":"Verification is public: R = (z/s)·G + (r/s)·Q, then compare R.x with r."}
+]</script></div>

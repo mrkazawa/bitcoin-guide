@@ -1,0 +1,46 @@
+<p class="tldr">New bitcoin enters circulation only through block rewards, and that reward halves every 210,000 blocks, so the total supply can never pass 21 million.</p>
+
+<h2>Where new coins come from</h2>
+<p>The first transaction in every block is the <g-t k="coinbase">coinbase transaction</g-t>. It has no real input. Instead, it pays the miner the <g-t>block reward</g-t>:</p>
+<p style="text-align:center;font:600 1.05rem var(--mono);color:var(--text)">block reward = subsidy + all fees in the block</p>
+<p>The <g-t>subsidy</g-t> is newly created bitcoin. If a miner claims even one satoshi too much, every node rejects the whole block.</p>
+
+<h2>The halving</h2>
+<p>The subsidy started at 50 BTC. Every 210,000 blocks (about four years) it is cut in half: the <g-t>halving</g-t>.</p>
+<table>
+  <thead><tr><th>Blocks</th><th>Years</th><th>Subsidy</th></tr></thead>
+  <tbody>
+    <tr><td>0 – 209,999</td><td>2009 – 2012</td><td>50 BTC</td></tr>
+    <tr><td>210,000 – 419,999</td><td>2012 – 2016</td><td>25 BTC</td></tr>
+    <tr><td>420,000 – 629,999</td><td>2016 – 2020</td><td>12.5 BTC</td></tr>
+    <tr><td>630,000 – 839,999</td><td>2020 – 2024</td><td>6.25 BTC</td></tr>
+    <tr><td>840,000 – 1,049,999</td><td>2024 – 2028</td><td>3.125 BTC</td></tr>
+  </tbody>
+</table>
+
+<div data-widget="supply-chart"></div>
+
+<div class="tip"><p>Drag the marker to “today”: more than 95% of all bitcoin has already been mined. Then click <strong>Last satoshi</strong>: the last fractions trickle out until around the year 2140.</p></div>
+
+<h2>Why it’s not exactly 21 million</h2>
+<p>Nodes compute the subsidy in whole <g-t k="satoshi">satoshis</g-t> with a bit shift: <code>5,000,000,000 &gt;&gt; halvings</code>. Each shift rounds down, so tiny fractions are lost. After 33 halvings the subsidy is 0. The real total is <strong>20,999,999.9769 BTC</strong>.</p>
+<p>Some coins are also gone for good: lost keys, and the 50 BTC of the genesis block, which by a quirk of the code can never be spent.</p>
+
+<h2>After the subsidy</h2>
+<p>When the subsidy reaches zero, miners will earn only fees. Whether fees alone pay for enough security is an open question that people still debate.</p>
+
+<div class="key">
+  <ul>
+    <li>New coins are created only by the coinbase transaction, as the block subsidy.</li>
+    <li>The subsidy halves every 210,000 blocks: 50 → 25 → 12.5 → 6.25 → 3.125 BTC…</li>
+    <li>Integer rounding makes the final supply 20,999,999.9769 BTC, reached around 2140.</li>
+    <li>Block reward = subsidy + fees. Later, fees will be the only reward.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"What is the subsidy for block 1,000,000?","a":["3.125 BTC","6.25 BTC","1.5625 BTC","50 BTC"],"why":"1,000,000 ÷ 210,000 = 4 full halvings, so 50 ÷ 2⁴ = 3.125 BTC."},
+  {"q":"A miner’s coinbase pays out 0.0001 BTC more than subsidy + fees. What happens?","a":["Every node rejects the block","The extra is ignored","The miner gets a warning","The next miner must pay it back"],"why":"Paying too much is a consensus violation, so the whole block is invalid."},
+  {"q":"Why is the total supply slightly below 21 million?","a":["The subsidy is computed in whole satoshis and rounds down each halving","Some blocks are skipped","Miners donate the rest","It’s a rounding error in explorers"],"why":"Integer bit-shifts drop fractions of a satoshi, which add up to about 0.023 BTC missing."},
+  {"q":"What will pay miners after the last halving?","a":["Transaction fees","Nothing","A new subsidy vote","Interest on the supply"],"why":"The block reward becomes just the fees in the block."}
+]</script></div>

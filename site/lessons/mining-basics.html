@@ -1,0 +1,39 @@
+<p class="tldr">Mining is guessing a number (the nonce) until the block’s hash falls below a target: hard to find, instant to check.</p>
+
+<h2>The puzzle</h2>
+<p>A <g-t>miner</g-t> takes a block it wants to publish and hashes it. A block counts only if its hash is below the network’s <g-t>target</g-t>. In our toy version, that means it starts with enough zeros.</p>
+<p>Hashes are unpredictable, so there is no shortcut. The miner changes one small field, the <g-t>nonce</g-t>, and hashes again. And again. Billions of times.</p>
+
+<div data-widget="miner"></div>
+
+<div class="tip"><p>Click + a few times by hand. Then press <strong>Start mining</strong>. Raise the difficulty one zero at a time: each zero makes it about 16× harder.</p></div>
+
+<h2>Hard to find, easy to check</h2>
+<p>Finding a valid nonce took your browser thousands of tries. Checking it takes one hash. That asymmetry is <g-t>proof of work</g-t>: anyone can verify, in a millisecond, that a miner spent real effort.</p>
+
+<h2>It’s a lottery</h2>
+<ul>
+  <li>Every hash is an independent ticket. Past failures don’t bring you closer.</li>
+  <li>Sometimes you win fast (lucky), sometimes slowly (unlucky), but the average is predictable.</li>
+  <li>More hashing power = more tickets per second = a bigger share of the blocks.</li>
+</ul>
+<p>Real miners compute hundreds of trillions of hashes per second. The network sets the target so that someone wins about every 10 minutes. See <a data-l="difficulty-adjustment"></a> for how.</p>
+
+<h2>Why bother?</h2>
+<p>The winner adds the block and collects the <g-t>block reward</g-t>: newly created bitcoin plus every fee in the block. This pays miners to secure the chain, and it’s the only way new bitcoin enters circulation.</p>
+
+<div class="key">
+  <ul>
+    <li>Miners change the nonce and re-hash until the hash is below the target.</li>
+    <li>Finding a valid hash is hard; checking it takes one hash.</li>
+    <li>Mining is a lottery: more hashes per second, more wins.</li>
+    <li>The winner earns new bitcoin plus fees.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"What does a miner change to get a different hash?","a":["The nonce","The previous block hash","The target","Other people’s transactions"],"why":"The nonce exists purely so miners can vary it and get a new hash each time."},
+  {"q":"Requiring 4 leading hex zeros instead of 3 makes mining about…","a":["16× harder","2× harder","4× harder","1.33× harder"],"why":"Each hex digit has 16 possible values, so each extra required zero cuts the chance by 16."},
+  {"q":"How long does it take a node to check a miner’s proof of work?","a":["One hash: practically instant","As long as the miner took","About 10 minutes","It must re-mine the whole chain"],"why":"Verification is a single hash compared with the target."},
+  {"q":"A miner has tried 1 million hashes without luck. Is the next hash more likely to win?","a":["No, every hash has the same chance","Yes, it’s due a win","Yes, the target gets easier","No, it can never win now"],"why":"Hashes are independent, like lottery tickets. Past failures change nothing."}
+]</script></div>

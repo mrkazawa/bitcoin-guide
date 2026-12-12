@@ -1,0 +1,51 @@
+<p class="tldr">A transaction is a short string of bytes: a version, a list of inputs (coins being spent), a list of outputs (new coins) and a locktime.</p>
+
+<h2>The real thing</h2>
+<p>Below is the very first payment from one person to another: Satoshi sending 10 BTC to Hal Finney in block 170, January 2009. Every node on the network has these exact 275 bytes.</p>
+
+<div data-widget="tx-decoder" data-preset="tx170"></div>
+
+<p>Hover the bytes, then press <strong>Animate parse</strong> to read it the way a node does: left to right, one field at a time.</p>
+
+<h2>The fields</h2>
+<table>
+  <thead><tr><th>Field</th><th>Size</th><th>What it says</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Version</strong></td><td>4 bytes</td><td>Which rules apply. <code>01000000</code> = 1.</td></tr>
+    <tr><td><strong>Input count</strong></td><td><g-t>varint</g-t></td><td>How many coins are being spent.</td></tr>
+    <tr><td><strong><g-t>input</g-t></strong></td><td>41+ bytes</td><td>Which coin (<g-t>txid</g-t> + <g-t>vout</g-t>), the unlocking script, and a <g-t>sequence</g-t>.</td></tr>
+    <tr><td><strong>Output count</strong></td><td>varint</td><td>How many new coins are created.</td></tr>
+    <tr><td><strong><g-t>output</g-t></strong></td><td>9+ bytes</td><td>An amount in sats (8 bytes) and a locking script.</td></tr>
+    <tr><td><strong><g-t>locktime</g-t></strong></td><td>4 bytes</td><td>Earliest block or time it may be mined. Usually 0.</td></tr>
+  </tbody>
+</table>
+
+<div class="note"><p>Numbers are stored <g-t>little-endian</g-t>: the amount <code>00ca9a3b00000000</code> reads backwards as <code>3b9aca00</code> = 1,000,000,000 sats = 10 BTC.</p></div>
+
+<h2>Inputs point to old outputs</h2>
+<p>An input doesn’t contain money. It points to an existing <g-t>UTXO</g-t> by its <g-t>outpoint</g-t>: the transaction ID that created it and the output number. Block 170’s input points to output 0 of a coinbase from block 9, which Satoshi mined.</p>
+<p>The <g-t>scriptsig</g-t> next to it proves the right to spend: here, just a <g-t>signature</g-t>. You will verify that exact signature in <a data-l="signing"></a>.</p>
+
+<h2>The TXID</h2>
+<p>A transaction’s ID is its fingerprint: <code>HASH256(bytes)</code>, written in reverse byte order. Change one byte and the ID changes, so you can’t edit a transaction once others refer to it.</p>
+
+<h2>Coinbase and SegWit</h2>
+<p>Switch the decoder to <strong>Genesis coinbase</strong>. A <g-t>coinbase</g-t> input points to nothing (all zeros). Its scriptSig can hold any data: Satoshi put a newspaper headline there.</p>
+<p>Then try <strong>SegWit</strong>. Two extra bytes (marker <code>00</code>, flag <code>01</code>) appear after the version, and the signature moves out of the input into a <g-t>witness</g-t> section near the end. More in <a data-l="segwit"></a>.</p>
+
+<div class="key">
+  <ul>
+    <li>Transaction = version · inputs · outputs · locktime (+ witness for SegWit).</li>
+    <li>Inputs reference earlier outputs by TXID + VOUT and carry the unlocking proof.</li>
+    <li>Outputs hold an amount in satoshis and a locking script.</li>
+    <li>Integers are little-endian; counts and lengths are varints.</li>
+    <li>TXID = HASH256 of the transaction, shown byte-reversed.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"What does an input actually contain?","a":["A reference to an earlier output plus an unlocking script","An amount in satoshis","The receiver’s address","A copy of the coin being spent"],"why":"Inputs point to an existing output (TXID + VOUT) and prove the right to spend it. Amounts live in outputs."},
+  {"q":"An output amount is stored as <code>00f2052a01000000</code>. How many BTC is it?","a":["50 BTC (0x012a05f200 sats)","0.5 BTC","500 BTC","It can’t be decoded"],"why":"Read it little-endian: 0x00000001 2a05f200 = 5,000,000,000 sats = 50 BTC, the first block reward."},
+  {"q":"How is a TXID computed?","a":["HASH256 of the transaction bytes, displayed in reverse byte order","SHA-256 of the receiver’s address","A random number chosen by the sender","The block height followed by a counter"],"why":"Double SHA-256 of the serialized transaction, then shown byte-reversed by convention."},
+  {"q":"What is special about a coinbase input?","a":["It spends nothing: its previous TXID is all zeros","It has the largest amount","It must be the last input","It contains the miner’s private key"],"why":"The coinbase creates new coins, so it references no earlier output."}
+]</script></div>

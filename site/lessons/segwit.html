@@ -1,0 +1,44 @@
+<p class="tldr">SegWit moves signatures into a separate witness section that is left out of the txid and counts only a quarter as much toward block space.</p>
+
+<h2>Two problems with the old format</h2>
+<ul>
+  <li><strong><g-t>Malleability</g-t>.</strong> The <g-t>txid</g-t> hashed the signatures too. Anyone relaying your transaction could re-encode a signature (still valid!) and change its txid before it confirmed. Any transaction built on that txid broke.</li>
+  <li><strong>Space.</strong> Signatures are the biggest part of a transaction, and blocks were capped at 1 MB.</li>
+</ul>
+
+<h2>The fix: a separate witness</h2>
+<p><g-t>SegWit</g-t> (2017) adds a marker <code>00</code> and flag <code>01</code> after the version, and moves each input's signature and public key into a <g-t>witness</g-t> near the end. The scriptSig becomes empty.</p>
+<ul>
+  <li><strong>txid</strong> = HASH256 of the transaction <em>without</em> marker, flag and witness. Signatures can't change it.</li>
+  <li><strong><g-t>wtxid</g-t></strong> = HASH256 of everything.</li>
+</ul>
+
+<div data-widget="weight-calc" data-view="tx"></div>
+
+<div class="tip"><p>Switch to <strong>Bytes hashed for the TXID</strong> to see what gets skipped. Then press <strong>Malleate the signature</strong>: replacing <em>s</em> with <em>n − s</em> gives another valid signature. The wTXID changes, the TXID does not.</p></div>
+
+<h2>Weight and virtual bytes</h2>
+<p>Blocks are now measured in <g-t>weight</g-t>:</p>
+<p style="text-align:center"><code>weight = base bytes × 4 + witness bytes × 1</code> &nbsp;·&nbsp; <code>vbytes = weight ÷ 4</code></p>
+<p>A block may hold 4,000,000 weight units. Witness bytes are 4× cheaper, so <g-t k="fee rate">fee rates</g-t> are quoted in sat/<g-t k="vbyte">vB</g-t>. Moving signatures to the witness makes the same payment cheaper.</p>
+
+<div data-widget="weight-calc"></div>
+
+<h2>Why old nodes still work</h2>
+<p>SegWit was a <g-t>soft fork</g-t>. A native SegWit output looks like <code>OP_0 &lt;20-byte hash&gt;</code>. Old nodes see a script anyone could spend and accept it. Upgraded nodes enforce the real rule: a valid signature in the witness. Old nodes are also served blocks without the witness, which still look valid to them.</p>
+
+<div class="key">
+  <ul>
+    <li>SegWit moves signatures and keys into a witness section. The scriptSig is empty.</li>
+    <li>The txid ignores the witness, which fixes malleability. The wtxid includes it.</li>
+    <li>weight = base × 4 + witness × 1. Max 4,000,000 WU per block. 1 vB = 4 WU.</li>
+    <li>Native SegWit (bc1q) and Taproot (bc1p) payments are much cheaper than legacy (1…).</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"What does the txid of a SegWit transaction NOT include?","a":["Marker, flag and witness data","The outputs","The version","The input outpoints"],"why":"The txid is HASH256 of the old-style serialization, without the witness. Signatures can’t change it."},
+  {"q":"A transaction has 200 base bytes and 100 witness bytes. What is its weight?","a":["900 WU","300 WU","1,200 WU","500 WU"],"why":"200 × 4 + 100 × 1 = 900 WU, which is 225 vB."},
+  {"q":"Why was malleability a problem?","a":["A third party could change a txid before confirmation, breaking transactions that spend it","Signatures could be forged","Fees could be stolen","Blocks became invalid"],"why":"Re-encoding a signature kept it valid but changed the txid. Unconfirmed child transactions pointing at the old txid became invalid."},
+  {"q":"Why are SegWit payments cheaper?","a":["Witness bytes count 1 WU instead of 4","Miners give discounts to new software","Signatures are removed entirely","SegWit transactions skip the mempool"],"why":"Signatures sit in the witness and are weighted at a quarter, so the vsize (and fee) drops."}
+]</script></div>

@@ -1,0 +1,50 @@
+<p class="tldr">A hash function turns any data into a short, fixed-size fingerprint that changes completely if a single bit of the input changes.</p>
+
+<h2>A digital fingerprint</h2>
+<p>A <g-t>hash function</g-t> takes any input (a word, a file, a whole block) and outputs a fixed number of bytes. Bitcoin’s main one is <g-t>SHA-256</g-t>: 32 bytes out, always.</p>
+
+<div data-widget="hash-playground"></div>
+
+<p>Type one letter at a time and watch the hash. Then try a whole paragraph: the output is still 64 hex characters.</p>
+
+<h2>The four properties</h2>
+<ol class="steps">
+  <li><strong>Deterministic.</strong> The same input always gives the same hash, on every computer.</li>
+  <li><strong>Fixed size.</strong> 3 bytes or 3 gigabytes in, 32 bytes out.</li>
+  <li><strong>One-way.</strong> From the hash you can’t work out the input. The only way is to guess inputs.</li>
+  <li><strong>Collision-resistant.</strong> Nobody can find two different inputs with the same hash.</li>
+</ol>
+
+<h2>The avalanche effect</h2>
+<p>Change one character and about <strong>half of the output bits flip</strong>. This is the <g-t k="avalanche">avalanche effect</g-t>. Similar inputs give hashes that look completely unrelated, so the hash leaks nothing about the input.</p>
+
+<div data-widget="hash-playground" data-opts='{"mode":"avalanche","a":"Bitcoin","b":"bitcoin"}'></div>
+
+<p>Orange squares are bits that differ. Change <code>bitcoin</code> to <code>Bitcoin</code> and the count stays near 128 out of 256.</p>
+
+<h2>Where Bitcoin uses hashes</h2>
+<table>
+  <thead><tr><th>Name</th><th>What it is</th><th>Used for</th></tr></thead>
+  <tbody>
+    <tr><td><g-t k="hash256">HASH256</g-t></td><td>SHA-256 twice</td><td>Block hashes, <g-t k="txid">TXIDs</g-t>, checksums</td></tr>
+    <tr><td><g-t k="hash160">HASH160</g-t></td><td><g-t k="ripemd-160">RIPEMD-160</g-t> of SHA-256 (20 bytes)</td><td>Addresses</td></tr>
+    <tr><td>SHA-256</td><td>One pass</td><td>Signatures, Taproot, scripts</td></tr>
+  </tbody>
+</table>
+<p>Switch the algorithm buttons in the first widget to try each one.</p>
+
+<div class="key">
+  <ul>
+    <li>A hash is a fixed-size fingerprint of any data. SHA-256 gives 32 bytes.</li>
+    <li>Deterministic, one-way, collision-resistant.</li>
+    <li>One tiny change flips about half the output bits.</li>
+    <li>Bitcoin uses HASH256 (double SHA-256) and HASH160 (RIPEMD-160 of SHA-256).</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"How long is a SHA-256 hash of a 1 GB file?","a":["32 bytes","1 GB","256 bytes","It depends on the file"],"why":"SHA-256 always outputs 256 bits = 32 bytes, whatever the input size."},
+  {"q":"You change one letter of the input. Roughly how many of the 256 output bits change?","a":["About 128","Exactly 1","About 8","None"],"why":"The avalanche effect: about half the bits flip, so the new hash looks unrelated."},
+  {"q":"Given only a hash, how can you find the original input?","a":["Only by guessing inputs and hashing them","Run SHA-256 backwards","Divide the hash by 256","Ask any Bitcoin node"],"why":"Hash functions are one-way. The only method is trial and error."},
+  {"q":"What is HASH160?","a":["RIPEMD-160 of SHA-256","SHA-256 twice","SHA-256 cut to 160 bits","160 rounds of SHA-256"],"why":"HASH160(x) = RIPEMD-160(SHA-256(x)), a 20-byte hash used in addresses."}
+]</script></div>

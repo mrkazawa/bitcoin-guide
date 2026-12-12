@@ -1,0 +1,46 @@
+<p class="tldr">Taproot (2021) adds Schnorr signatures and hides spending conditions in a tree, so most payments look like a simple single-key spend.</p>
+
+<h2>Schnorr signatures</h2>
+<p><g-t k="schnorr">Schnorr</g-t> signatures (BIP 340) do the same job as <g-t>ECDSA</g-t> with simpler math:</p>
+<p style="text-align:center"><code>s = k + e·d</code> &nbsp; where &nbsp; <code>e = hash(R ‖ P ‖ message)</code></p>
+<ul>
+  <li><strong>Always 64 bytes</strong> (R.x and s), with no DER wrapping. ECDSA needs about 71-72.</li>
+  <li><strong>x-only keys</strong>: 32 bytes. The y-coordinate is always taken to be even, so the 02/03 prefix is dropped.</li>
+  <li><strong>Tagged hashes</strong> (<code>H<sub>tag</sub>(x) = SHA256(SHA256(tag) ‖ SHA256(tag) ‖ x)</code>) keep hashes for different purposes apart.</li>
+</ul>
+
+<div data-widget="schnorr-lab" data-opts='{"tab":"sign"}'></div>
+
+<h2>Keys that add up</h2>
+<p>The formula is linear, so keys and signatures can be added. Two people can make one combined key, sign together, and produce one ordinary signature. A 2-of-2 <g-t>multisig</g-t> then looks exactly like one person paying.</p>
+
+<div data-widget="schnorr-lab" data-opts='{"tab":"agg"}'></div>
+
+<h2>Script trees (MAST)</h2>
+<p>Coins often need backup conditions, such as "Alice alone after a year". <g-t>Taproot</g-t> puts each condition in a leaf of a <g-t>merkle tree</g-t>. The <g-t k="merkle root">root</g-t> is mixed into the key:</p>
+<p style="text-align:center"><code>Q = P + hash(P ‖ root)·G</code></p>
+<p>The output only shows <em>Q</em> (address <code>bc1p…</code>, a <g-t>P2TR</g-t> output). There are two ways to spend it:</p>
+<ul>
+  <li><strong>Key path</strong>: everyone agrees and signs for <em>Q</em>. One 64-byte signature. The tree stays secret forever.</li>
+  <li><strong>Script path</strong>: reveal just one leaf, plus the sibling hashes that prove it was in the tree. The other leaves stay hidden.</li>
+</ul>
+
+<div data-widget="schnorr-lab" data-opts='{"tab":"tree"}'></div>
+
+<div class="tip"><p>Compare <strong>Leaf A</strong> with <strong>Leaf C</strong>: the deeper leaf needs one more 32-byte hash in its control block.</p></div>
+
+<div class="key">
+  <ul>
+    <li>Schnorr: <code>s = k + e·d</code>, 64-byte signatures, 32-byte x-only public keys.</li>
+    <li>Linearity lets keys and signatures be combined (MuSig2), so multisig looks like a single signer.</li>
+    <li>A P2TR output commits to an internal key plus an optional tree of scripts.</li>
+    <li>Key-path spends reveal nothing about the scripts. Script-path spends reveal only the leaf used.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"How large is a BIP 340 Schnorr signature?","a":["64 bytes","33 bytes","About 72 bytes","20 bytes"],"why":"It is R.x (32 bytes) followed by s (32 bytes), with no DER encoding."},
+  {"q":"What makes Schnorr key aggregation possible?","a":["The signing equation is linear, so keys and signatures can be added","Schnorr uses a different curve","Schnorr keys are shorter","It uses SHA-512"],"why":"s = k + e·d is linear in k and d. Sums of keys and partial signatures give a valid signature for the summed key."},
+  {"q":"What does a key-path spend reveal about the script tree?","a":["Nothing: it looks like a single-key payment","Every script in the tree","Only the Merkle root","The internal key and all leaf hashes"],"why":"Only a signature for Q appears. Nobody can even tell a tree exists."},
+  {"q":"In a script-path spend, what is published?","a":["The leaf script used, its inputs, and a control block (internal key + sibling hashes)","All leaf scripts","The private key","Nothing except a signature"],"why":"Only the used leaf is revealed. Sibling hashes prove it belongs to the committed tree."}
+]</script></div>

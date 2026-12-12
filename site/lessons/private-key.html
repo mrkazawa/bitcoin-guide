@@ -1,0 +1,47 @@
+<p class="tldr">A private key is a random number between 1 and about 2<sup>256</sup>. Whoever knows it controls the coins locked to it.</p>
+
+<h2>Just a number</h2>
+<p>A <g-t>private key</g-t> is not a file, a password or a signature. It is a single 256-bit number: 32 <g-t k="byte">bytes</g-t>, usually written as 64 <g-t>hex</g-t> characters.</p>
+<p>The only requirement is that it is <strong>random</strong> and nobody else knows it. Flip a coin 256 times and you have one.</p>
+
+<div data-widget="privkey-gen"></div>
+
+<div class="tip"><p>Flip all 256 coins, then press <strong>Computer</strong> and generate again. Both are equally valid keys. The computer just does the coin flips faster.</p></div>
+
+<h2>The valid range</h2>
+<p>The key must be at least 1 and less than <code>n</code>, the number of points on Bitcoin’s curve (you meet it in <a data-l="elliptic-curves"></a>):</p>
+<pre>n = fffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141</pre>
+<p><code>n</code> is so close to 2<sup>256</sup> that a random 256-bit number is almost never too big.</p>
+
+<h2>Why guessing is hopeless</h2>
+<p>There are about 10<sup>77</sup> possible keys. That is near the number of atoms in the universe. If every computer on Earth guessed for billions of years, the chance of hitting a key that is in use would still be effectively zero.</p>
+<p>The weak point is never the math. It is <g-t>entropy</g-t>: a key made from a guessable source (your birthday, a phrase from a book, a broken random generator) can be found and emptied in seconds.</p>
+
+<h2>Writing it down: WIF</h2>
+<p>Raw hex is easy to mistype. <g-t>WIF</g-t> (Wallet Import Format) adds a version byte <code>80</code>, an optional <code>01</code> flag meaning “use the compressed public key”, and a checksum, then writes it in <g-t>Base58</g-t>.</p>
+<table>
+  <thead><tr><th>Starts with</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>5</code></td><td>Mainnet key, uncompressed public key</td></tr>
+    <tr><td><code>K</code> or <code>L</code></td><td>Mainnet key, compressed public key (normal today)</td></tr>
+  </tbody>
+</table>
+<p>Modern wallets rarely show single keys. They use a seed phrase that creates many keys (see <a data-l="hd-wallets"></a>).</p>
+
+<div class="warn"><p>Never put a real private key into a website, including this one. Anyone who sees it can take the coins.</p></div>
+
+<div class="key">
+  <ul>
+    <li>A private key is a random number from 1 to n − 1 (≈ 2<sup>256</sup>).</li>
+    <li>Its security comes entirely from randomness. Never pick one yourself.</li>
+    <li>2<sup>256</sup> ≈ 10<sup>77</sup>: guessing a used key is practically impossible.</li>
+    <li>WIF = Base58Check of <code>80</code> + key (+ <code>01</code> for compressed).</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"What is a Bitcoin private key?","a":["A random 256-bit number","A password chosen by the user","An encrypted file stored by the network","A signature from a bank"],"why":"It is just a number. Its security comes from being random and secret."},
+  {"q":"Which key is the most dangerous to use?","a":["SHA-256 of a famous quote","256 fair coin flips","32 bytes from the operating system’s secure random generator","99 rolls of a fair die"],"why":"A key derived from a guessable phrase can be found by attackers who hash millions of known phrases."},
+  {"q":"A WIF key starts with K. What does that tell you?","a":["Mainnet key, compressed public key","Testnet key","Uncompressed public key","It is an address, not a key"],"why":"K and L mean the 01 compression flag is included. Uncompressed mainnet keys start with 5."},
+  {"q":"Why is 0 not a valid private key?","a":["0 × G gives no point at all (the point at infinity)","It is too short to write in hex","It would make the address start with 0","Miners reject even numbers"],"why":"The public key is private key × G. Multiplying by 0 gives the point at infinity, which is not a usable public key."}
+]</script></div>

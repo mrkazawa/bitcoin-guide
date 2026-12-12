@@ -1,0 +1,48 @@
+<p class="tldr">Bitcoin is made of bytes, and we write bytes in hexadecimal: two characters per byte, from <code>00</code> to <code>ff</code>.</p>
+
+<h2>Bits and bytes</h2>
+<p>A computer stores everything as bits: 0 or 1. Eight bits make a <g-t>byte</g-t>, which can hold a number from 0 to 255.</p>
+<p>Keys, hashes and transactions are just strings of bytes. A private key is 32 bytes. A hash is 32 bytes. A whole transaction is a few hundred bytes.</p>
+
+<h2>Hexadecimal: base 16</h2>
+<p>Writing bytes in binary is long. Decimal doesn’t line up with bytes. <g-t k="hex">Hexadecimal</g-t> fits perfectly: it uses 16 digits, <code>0-9</code> then <code>a-f</code>, and <strong>one hex digit = 4 bits</strong>, so <strong>two hex digits = one byte</strong>.</p>
+<table>
+  <thead><tr><th>Decimal</th><th>Binary</th><th>Hex</th></tr></thead>
+  <tbody>
+    <tr><td>10</td><td>0000 1010</td><td><code>0a</code></td></tr>
+    <tr><td>15</td><td>0000 1111</td><td><code>0f</code></td></tr>
+    <tr><td>16</td><td>0001 0000</td><td><code>10</code></td></tr>
+    <tr><td>255</td><td>1111 1111</td><td><code>ff</code></td></tr>
+  </tbody>
+</table>
+
+<div data-widget="hex-converter"></div>
+
+<p>Try <code>255</code>, then <code>256</code>: one more and you need a second byte. Type a 64-character hex string to see a full 32-byte number.</p>
+
+<h2>Byte order: big- vs little-endian</h2>
+<p>A number that needs several bytes can be stored biggest byte first (<strong>big-endian</strong>, how we write numbers) or smallest byte first (<strong><g-t>little-endian</g-t></strong>).</p>
+<p>Bitcoin stores most integers little-endian: version numbers, amounts, timestamps. In the widget above, switch to <strong>Little-endian</strong> and watch the bytes swap places. The value is the same; only the order on disk changes.</p>
+
+<div class="note">
+  <p>Hashes like a <g-t>txid</g-t> or block hash are also stored “backwards” inside raw data, but block explorers show them reversed. That’s why a block hash shown as <code>000000…26f</code> appears as <code>6fe2…0000</code> in the raw bytes. You’ll meet this again in <a data-l="tx-anatomy"></a>.</p>
+</div>
+
+<h2>Text is bytes too</h2>
+<p>Text becomes bytes through an encoding. Bitcoin software uses UTF-8: plain letters take 1 byte, symbols like <code>₿</code> take 3. The genesis block hides a newspaper headline written exactly this way.</p>
+
+<div class="key">
+  <ul>
+    <li>1 byte = 8 bits = a number from 0 to 255.</li>
+    <li>Hex uses 0-9 and a-f. Two hex characters = one byte.</li>
+    <li>Little-endian = least significant byte first. Bitcoin uses it for most integers.</li>
+    <li>Hashes are shown reversed compared to how they sit in raw data.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"How many bytes is the hex string <code>1d00ffff</code>?","a":["4","8","2","16"],"why":"Two hex characters per byte: 8 characters = 4 bytes."},
+  {"q":"What is <code>ff</code> in decimal?","a":["255","256","16","99"],"why":"f = 15, so ff = 15 × 16 + 15 = 255, the largest value one byte can hold."},
+  {"q":"The number 1 stored as a 4-byte little-endian integer is…","a":["<code>01000000</code>","<code>00000001</code>","<code>10000000</code>","<code>00000010</code>"],"why":"Little-endian puts the least significant byte first: 01 00 00 00."},
+  {"q":"A private key is 32 bytes. How many hex characters is that?","a":["64","32","256","128"],"why":"2 hex characters per byte, so 32 × 2 = 64."}
+]</script></div>

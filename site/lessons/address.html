@@ -1,0 +1,57 @@
+<p class="tldr">A classic address is the HASH160 of your public key, with a version byte and a checksum, written in Base58.</p>
+
+<h2>Why not just share the public key?</h2>
+<p>You could, and in 2009 people did (<g-t>P2PK</g-t>). An <g-t>address</g-t> is better:</p>
+<ul>
+  <li><strong>Shorter:</strong> 20 bytes instead of 33 or 65.</li>
+  <li><strong>Typo-safe:</strong> a <g-t>checksum</g-t> catches mistakes before money is sent.</li>
+  <li><strong>Hidden key:</strong> the public key only appears when you spend.</li>
+</ul>
+
+<h2>The recipe</h2>
+<ol class="steps">
+  <li>Hash the public key with <g-t>SHA-256</g-t>, then with <g-t>RIPEMD-160</g-t>. Together this is <g-t>HASH160</g-t>: 20 bytes.</li>
+  <li>Put a version byte in front: <code>00</code> for a mainnet <g-t>P2PKH</g-t> address.</li>
+  <li>Compute <g-t>HASH256</g-t> (double SHA-256) of that and keep the first 4 bytes: the checksum.</li>
+  <li>Append the checksum and write all 25 bytes in Base58.</li>
+</ol>
+<p>Version <code>00</code> becomes a leading <code>1</code> in Base58. That is why legacy addresses start with 1.</p>
+
+<div data-widget="address-pipeline"></div>
+
+<div class="tip"><p>Switch between <strong>Compressed</strong> and <strong>Uncompressed</strong>. Same private key, completely different address.</p></div>
+
+<h2>Base58Check</h2>
+<p><g-t>Base58</g-t> is like hex, but with 58 characters: digits and letters <em>minus</em> <code>0</code>, <code>O</code>, <code>I</code> and <code>l</code>, which are easy to confuse. Base58 plus version byte plus checksum is called <g-t>Base58Check</g-t>. <g-t>WIF</g-t> private keys use it too.</p>
+
+<div data-widget="base58-lab"></div>
+
+<p>Press <strong>Make a typo</strong> a few times. A single wrong character changes the checksum completely, so a wallet refuses to send. The chance a random typo slips through is about 1 in 4 billion.</p>
+
+<h2>Address types at a glance</h2>
+<table>
+  <thead><tr><th>Starts with</th><th>Type</th><th>Encoding</th></tr></thead>
+  <tbody>
+    <tr><td><code>1</code></td><td>P2PKH: pay to public key hash</td><td>Base58Check, version 00</td></tr>
+    <tr><td><code>3</code></td><td><g-t>P2SH</g-t>: pay to script hash</td><td>Base58Check, version 05</td></tr>
+    <tr><td><code>bc1q</code></td><td><g-t>P2WPKH</g-t> / P2WSH (SegWit)</td><td>Bech32</td></tr>
+    <tr><td><code>bc1p</code></td><td><g-t>P2TR</g-t> (Taproot)</td><td>Bech32m</td></tr>
+  </tbody>
+</table>
+<p>The bc1 formats are next: <a data-l="bech32"></a>.</p>
+
+<div class="key">
+  <ul>
+    <li>Legacy address = Base58Check(<code>00</code> + HASH160(public key)).</li>
+    <li>HASH160 = RIPEMD-160(SHA-256(x)): 20 bytes.</li>
+    <li>The 4-byte checksum (first bytes of HASH256) catches typos.</li>
+    <li>Base58 skips 0, O, I and l. The version byte sets the first character (1 or 3).</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"What is HASH160?","a":["RIPEMD-160 of SHA-256","SHA-256 done 160 times","The first 160 bits of SHA-256","SHA-1 with a salt"],"why":"SHA-256 first, then RIPEMD-160, giving 20 bytes (160 bits)."},
+  {"q":"Where does the checksum in a Base58Check address come from?","a":["The first 4 bytes of HASH256(version + payload)","The last 4 characters of the public key","A random number added by the wallet","The block height"],"why":"Double SHA-256 of everything before it, truncated to 4 bytes."},
+  {"q":"Why does Base58 leave out 0, O, I and l?","a":["They are easy to confuse when reading or typing","They are reserved for testnet","Computers can’t display them","They would make addresses too long"],"why":"Humans copy addresses by hand. Similar-looking characters cause mistakes."},
+  {"q":"Why does a P2PKH address always start with 1?","a":["Its version byte is 00, which encodes as a leading 1","It is the first address in the wallet","Bitcoin started in year 1","The checksum always begins with 1"],"why":"In Base58Check, each leading zero byte becomes the character 1."}
+]</script></div>

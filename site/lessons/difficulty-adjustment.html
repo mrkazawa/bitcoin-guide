@@ -1,0 +1,38 @@
+<p class="tldr">Every 2,016 blocks, every node recalculates the target so that blocks keep arriving about every 10 minutes, no matter how much hashrate joins or leaves.</p>
+
+<h2>The problem: hashrate changes</h2>
+<p>If the <g-t>target</g-t> never changed, more miners would mean faster blocks. Today’s <g-t>hashrate</g-t> is trillions of times higher than in 2009, so a fixed target would give a block every few microseconds and the new coins would all be mined in days.</p>
+
+<h2>The rule</h2>
+<ol class="steps">
+  <li>Every 2,016 blocks (an <strong>epoch</strong>, about two weeks), look at how long those blocks took.</li>
+  <li>Compare it with the goal: 2,016 × 10 minutes = 14 days.</li>
+  <li>new target = old target × (actual time ÷ 14 days).</li>
+  <li>The change is limited to 4× in either direction per epoch.</li>
+</ol>
+<p>Too fast → smaller target → harder. Too slow → bigger target → easier. No vote and no coordinator: every node computes the same number from the block timestamps.</p>
+
+<div data-widget="difficulty-sim"></div>
+
+<div class="tip"><p>Press <strong>Play</strong>, let one epoch finish, then click <strong>Big miner joins</strong>. The next epoch is too fast (red), the retarget raises the <g-t>difficulty</g-t>, and block times return to 10 minutes. Then make miners leave.</p></div>
+
+<h2>Why it is slow to react</h2>
+<p>Difficulty only changes once per epoch. If half the miners suddenly leave, blocks take 20 minutes until the epoch ends, which could be almost four weeks. This happened in mid-2021, when mining was banned in China: hashrate fell by about half, and the next retarget was the biggest drop in Bitcoin’s history (−28%).</p>
+
+<div class="note"><p>Block times are random. Even at exactly the right difficulty, one block might take 1 minute and the next 30. Only the average over many blocks is close to 10 minutes. The simulation draws real random block times, so you will see each epoch land a little off.</p></div>
+
+<div class="key">
+  <ul>
+    <li>The target is recalculated every 2,016 blocks (about 2 weeks).</li>
+    <li>new target = old target × actual time ÷ 14 days, limited to a 4× change.</li>
+    <li>More hashrate → harder blocks. Less hashrate → easier blocks. The average stays near 10 minutes.</li>
+    <li>Every node computes the adjustment itself from the chain. Nobody decides it.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"The last 2,016 blocks took 7 days. What happens to the target?","a":["It is halved (mining gets twice as hard)","It doubles","Nothing until miners vote","It is set back to the genesis target"],"why":"7 ÷ 14 = 0.5, so new target = old target × 0.5."},
+  {"q":"How often does the difficulty change?","a":["Every 2,016 blocks","Every block","Every 210,000 blocks","Once a year"],"why":"One epoch is 2,016 blocks, about two weeks at 10 minutes each."},
+  {"q":"The last epoch took 70 days. By how much can the target grow?","a":["4× (the limit)","5×","70×","It can’t grow"],"why":"70 ÷ 14 = 5, but each adjustment is limited to a factor of 4."},
+  {"q":"Who calculates the new difficulty?","a":["Every node, from block timestamps","The Bitcoin Foundation","The largest mining pool","The miner of the next block, freely"],"why":"It is a consensus rule. Any block with the wrong bits is rejected."}
+]</script></div>

@@ -1,0 +1,54 @@
+<p class="tldr">On an elliptic curve you can “add” points together; multiplying a point by a number is fast, but undoing it is practically impossible, and that one-way trick is what makes Bitcoin keys work.</p>
+
+<h2>The curve</h2>
+<p>Bitcoin uses the <g-t>elliptic curve</g-t> <strong>y² = x³ + 7</strong>, called <g-t>secp256k1</g-t>. Over normal numbers it’s a smooth curve, symmetric above and below the x-axis.</p>
+
+<h2>Adding two points</h2>
+<p>To add points P and Q:</p>
+<ol class="steps">
+  <li>Draw a straight line through P and Q.</li>
+  <li>It crosses the curve at exactly one more point.</li>
+  <li>Flip that point over the x-axis. That is <strong>P + Q</strong>.</li>
+</ol>
+<p>To add a point to itself (<strong>doubling</strong>), use the tangent line at P instead.</p>
+
+<div data-widget="curve-real"></div>
+
+<p>Drag P and Q around. Switch to <strong>P + P</strong> and watch the tangent. Put P and Q straight above each other and the line never comes back: the answer is the “point at infinity”, which acts like zero.</p>
+
+<h2>Multiplying = adding many times</h2>
+<p>Pick a fixed starting point, the <g-t>generator point</g-t> <strong>G</strong>. Then:</p>
+<p style="text-align:center;font-family:var(--mono);color:var(--text)">k·G = G + G + G + … (k times)</p>
+<p>Real Bitcoin doesn’t use real numbers. It does the same arithmetic with whole numbers <strong>mod a prime</strong>, so the curve turns into a scatter of points. Below is a tiny version with prime 97.</p>
+
+<div data-widget="curve-finite"></div>
+
+<p>Compute a few values of k·G: each hop lands somewhere unpredictable. Then switch to <strong>Find k</strong> and try to recover the secret. Being close to k doesn’t help at all.</p>
+
+<h2>Easy forward, impossible back</h2>
+<p>Computers find k·G quickly with “double and add”: for a 256-bit k that’s only about 256 doublings plus some additions. But given the result, finding k means trying values one by one. This is the <strong>discrete logarithm problem</strong>.</p>
+<table>
+  <thead><tr><th>secp256k1</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>Field prime p</td><td>2²⁵⁶ − 2³² − 977</td></tr>
+    <tr><td>Number of points n</td><td>≈ 1.158 × 10⁷⁷</td></tr>
+    <tr><td>G (x coordinate)</td><td><code>79be667e…16f81798</code></td></tr>
+  </tbody>
+</table>
+<p>Your <g-t>private key</g-t> is k. Your <g-t>public key</g-t> is k·G. Anyone can check your public key, but nobody can work back to k. You’ll do this for real in <a data-l="public-key"></a>.</p>
+
+<div class="key">
+  <ul>
+    <li>Bitcoin’s curve is y² = x³ + 7 (secp256k1), computed mod a 256-bit prime.</li>
+    <li>P + Q: line through both, take the third crossing, flip it.</li>
+    <li>k·G = G added k times. Fast to compute with double-and-add.</li>
+    <li>Getting k back from k·G is practically impossible. Private key = k, public key = k·G.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"How do you get P + Q from the third crossing point of the line?","a":["Reflect it over the x-axis","Use it as is","Double it","Reflect it over the y-axis"],"why":"The third intersection is −(P+Q). Flipping it over the x-axis gives P + Q."},
+  {"q":"What line do you use to compute P + P?","a":["The tangent at P","A vertical line through P","A line through P and G","A horizontal line through P"],"why":"With only one point, the tangent line at P plays the role of the line through two points."},
+  {"q":"Why is k·G safe to publish when k is your private key?","a":["Nobody can work out k from k·G","k·G is encrypted","It’s too long to copy","Only miners can read it"],"why":"Recovering k is the discrete logarithm problem: there are about 10⁷⁷ possibilities and no shortcut."},
+  {"q":"In the mod-97 widget, why could you find k by guessing?","a":["There were only 78 possible values","The curve is different","Small curves have a formula to undo k·G","The widget gives hints"],"why":"Brute force works on a tiny curve. secp256k1 has about 1.16 × 10⁷⁷ points."}
+]</script></div>
