@@ -44,16 +44,16 @@ The site must feel instant on a cheap phone on a slow connection.
 
 ## 5. Design: must not look AI-made or templated
 
-### Our look: a printed technical field guide
+### Our look: an engineering notebook
 
-Paper and ink, hairlines, real data in monospace. Calm, dense, and readable, like a well-typeset textbook with working instruments in the margins.
+Cool white graph paper, black ink, sans-serif text, real data in monospace. Precise, calm and dense, like an engineer's notebook with working instruments taped in. Bitcoin orange marks only the thing that is active right now.
 
 | Token | Rule |
 |---|---|
-| Color | Warm paper (`--bg`) and ink (`--text`). **One accent: Bitcoin orange**, used sparingly: the primary action, links, the current position. Semantic colors (good/bad/info) and byte-field colors only where they carry meaning. All colors are CSS variables in `css/base.css`; never hard-code colors in widgets. |
-| Dark theme | Warm charcoal, not navy or pure black. Same rules, no glow. |
-| Type | Prose and headings: system serif stack (`--serif`: Charter, Sitka, Cambria, Georgia…). UI controls and labels: system sans (`--sans`). Hex, code, numbers from the protocol: `--mono`. Sizes from the scale in `base.css`, not ad hoc. Sentence case everywhere. |
-| Shape | Hairline 1 px borders and rules. Radius `--r` (3 px) for controls, `--r-lg` (6 px) max for panels. **No shadows** except a single subtle one on floating layers (popover, palette, toast). |
+| Color | Cool white paper (`--bg`) with a faint 24 px graph grid (`--grid`, the only allowed background pattern) and black ink (`--text`). Links in blue ink (`--link`). **Orange (`--accent-fill`) only for the active element**: the primary button, the current step, the changed bit, the selected tab. Semantic colors (good/bad/info) and byte-field colors only where they carry meaning. All colors are CSS variables in `css/base.css`; never hard-code colors in widgets. |
+| Dark theme | Neutral graphite, not navy, not pure black, faint grid. Same rules, no glow. |
+| Type | Everything in system sans (`--sans`), headings bold and tight. Hex, code, numbers from the protocol, section numbers: `--mono`. `--serif` exists only to quote print (the Times headline). Sizes from the scale in `base.css`, not ad hoc. Sentence case everywhere. |
+| Shape | Hairline 1 px borders and rules. Radius `--r` (2 px) for controls, `--r-lg` (4 px) max for panels. **No shadows** except a single subtle one on floating layers (popover, palette, toast). |
 | Layout | Left-aligned reading column (~68ch). Asymmetric, content-led pages. Lists and tables before cards. |
 | Motion | Short (120-250 ms), ease-out (`--ease`). No bounce or overshoot. Animate specific properties, never `all`. |
 
@@ -69,13 +69,14 @@ Layout
 Color and effects
 - Gradients on text, buttons or backgrounds; purple/indigo/blue gradients above all.
 - Glows, neon accents, colored or soft drop shadows, `box-shadow` halos, blurred blobs, glassmorphism/`backdrop-filter`.
-- Pure `#000` / `#fff` backgrounds; cyan-on-black "tech" palettes.
+- Pure `#000` backgrounds and flat empty `#fff` pages; cyan-on-black "tech" palettes.
 - Gray text on colored backgrounds with poor contrast.
 
 Typography
 - Gradient or glowing headings; all-caps letter-spaced eyebrow labels ("CHAPTER 2 · CRYPTO TOOLKIT").
 - Monospace for non-data text to look "techy".
 - Default Inter/Roboto look with no choice made.
+- **The Claude/Anthropic look**: cream or beige paper + serif headings + clay/terracotta orange. It is the house style of AI products now, so it reads as AI-made. (We had it once; don't drift back.)
 
 Components and decoration
 - An icon above or beside every heading; generic line icons as decoration; emoji as icons.

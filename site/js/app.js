@@ -41,7 +41,7 @@ function applyTheme(t) {
   document.documentElement.dataset.theme = t;
   const b = $('#theme-btn');
   if (b) b.replaceChildren(icon(t === 'light' ? 'moon' : 'sun'));
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'light' ? '#f4f1ea' : '#171613');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'light' ? '#fbfcfd' : '#141618');
 }
 const theme = store.get().theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 applyTheme(theme);
