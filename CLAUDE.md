@@ -25,6 +25,13 @@ These rules are the project's philosophy. Every change must follow them. If a ch
 - Widgets use real Bitcoin data (genesis block, block 170, real scripts) and the tested library. They react instantly to input.
 - Animation exists only to show cause and effect (bits flipping, a hash changing, blocks linking). Never decorative.
 
+## 2b. Why learners come back (keep these working)
+
+- **Visible finish line**: per-chapter "2/5", overall "N of 30 passed", and the "Continue: <lesson>" button on the home page.
+- **Short lessons that end in a win**: 3-7 minutes, completed only by passing the quiz.
+- **Spaced review** (`js/review-store.js`, page `#/review`): every missed quiz question comes back after 1 day, then 3, 7, 21 days per correct answer, then it is mastered; a miss resets to 1 day. The home page and the Review link show how many are due. Questions are keyed by lesson id + hash of the question text, so editing a question's wording drops it from the queue (fine).
+- **Chapter milestone**: passing the last quiz of a chapter shows an inline completion panel (lesson list, date, next chapter, copy-as-text) and marks the chapter "Complete" in the home contents. No confetti, no modal, no points, streaks or leaderboards.
+
 ## 3. Fast and light
 
 The site must feel instant on a cheap phone on a slow connection.
@@ -143,13 +150,14 @@ Before finishing any UI change, check the screen against these lists. Two or mor
 ```
 site/            static site (served as-is, no build)
   index.html     shell; css/ base.css (tokens, layout) + components.css
-  js/app.js      router (#/learn/<id>, #/tools, #/tool/<id>, #/glossary), sidebar, search, quiz gating
+  js/app.js      router (#/learn/<id>, #/review, #/tools, #/tool/<id>, #/glossary), sidebar, search, quiz gating, chapter milestone
+  js/review.js   review page (lazy); js/review-store.js schedule
   js/lessons.js  course outline · js/glossary.js terms · js/ui/ shared DOM helpers
   js/lib/        Bitcoin crypto from scratch (BigInt), fully tested
   js/widgets/    one file per widget, lazy-loaded
   lessons/*.html lesson fragments
   sw.js          service worker (version stamped in CI)
-tests/           node tests: library vectors, quiz pools, size budgets, style rules, contrast
+tests/           node tests: library vectors, quiz pools, size budgets, style rules, contrast, review schedule
 ```
 
 - Progress lives in `localStorage` key `bbb:v1`. A lesson is complete only after its quiz is passed (all 5 drawn questions right).
@@ -160,7 +168,7 @@ tests/           node tests: library vectors, quiz pools, size budgets, style ru
 The host has no Node; run everything in Docker (Git Bash: prefix with `MSYS_NO_PATHCONV=1`).
 
 ```bash
-# all tests (library, quiz pools, budgets, style rules)
+# all tests (library, quiz pools, budgets, style rules, contrast, review schedule)
 docker run --rm -v "$PWD":/w -w /w node:24-alpine sh -c 'for t in tests/*.test.mjs; do node $t || exit 1; done'
 # dev server with live files
 docker run -d --rm --name bbb-dev -p 8890:80 -v "$PWD/site":/usr/share/nginx/html:ro -v "$PWD/nginx.conf":/etc/nginx/conf.d/default.conf:ro nginx:1.31.10-alpine

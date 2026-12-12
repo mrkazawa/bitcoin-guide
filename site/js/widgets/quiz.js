@@ -1,11 +1,12 @@
 // Lesson quiz. The lesson holds a POOL of questions; each attempt draws a
 // random set, and the lesson is completed only when every drawn question is
-// answered correctly. Usage:
+// answered correctly. Missed questions go to the spaced-review queue. Usage:
 // <div data-widget="quiz"><script type="application/json">[
 //   {"q":"…","a":["correct","wrong","wrong","wrong"],"why":"…"},     multiple choice: first answer is correct (shuffled on screen)
 //   {"q":"…","input":["50000000"],"hint":"in sats","why":"…"}         typed answer: any listed form is accepted
 // ]</script></div>
-import { h, icon, store } from '../ui/dom.js';
+import { h, store } from '../ui/dom.js';
+import { addMissed } from '../review-store.js';
 
 export const DRAW = 5;        // questions per attempt
 export const PASS_RATIO = 1;  // fraction that must be correct to complete the lesson
@@ -19,24 +20,88 @@ const shuffle = (arr) => {
   return a;
 };
 
+// shuffle a question's choices for display
+export const prepare = (q) => {
+  if (q.input) return { ...q, type: 'input' };
+  const order = shuffle(q.a.map((_, k) => k));
+  return { ...q, type: 'choice', opts: order.map((k) => q.a[k]), correct: order.indexOf(0) };
+};
+
+export const answerText = (q) => (q.input ? [].concat(q.input)[0] : q.a[0]);
+
+// One question with its answer UI, feedback and a Next button.
+// onResult(ok) fires once when answered; onNext() when Next is pressed.
+export function askQuestion(q, { label = '', nextLabel = 'Next', onResult, onNext }) {
+  const next = h('button.btn.btn-primary', { hidden: true, on: { click: onNext } }, nextLabel);
+  const why = h('div');
+  const reveal = (ok, rightText) => {
+    onResult?.(ok);
+    why.replaceChildren(h('div.quiz-why', h('strong', ok ? 'Correct. ' : 'Not quite. '),
+      !ok && rightText ? h('span', { html: `The answer is <b>${rightText}</b>. ` }) : null,
+      h('span', { html: q.why || '' })));
+    next.hidden = false; next.focus({ preventScroll: true });
+  };
+  let answerUI;
+  if (q.type === 'choice') {
+    let answered = false;
+    const buttons = q.opts.map((o, j) => h('button.quiz-opt', {
+      on: {
+        click: () => {
+          if (answered) return;
+          answered = true;
+          const ok = j === q.correct;
+          buttons.forEach((b, k) => { b.disabled = true; if (k === q.correct) b.classList.add('ok'); });
+          if (!ok) buttons[j].classList.add('no');
+          reveal(ok);
+        },
+      },
+    }, h('span.k', String.fromCharCode(65 + j)), h('span', { html: o })));
+    answerUI = h('div.quiz-opts', buttons);
+  } else {
+    const answers = [].concat(q.input);
+    const inp = h('input.input.mono', { placeholder: q.hint || 'Type your answer', autocomplete: 'off', spellcheck: false, 'aria-label': 'Answer' });
+    const check = h('button.btn', { type: 'submit' }, 'Check');
+    answerUI = h('form.row', { on: {
+      submit: (e) => {
+        e.preventDefault();
+        if (!inp.value.trim() || inp.disabled) return;
+        const ok = answers.some((a) => norm(a) === norm(inp.value));
+        inp.disabled = true; check.disabled = true;
+        inp.classList.add(ok ? 'good' : 'bad');
+        reveal(ok, ok ? null : answers[0]);
+      },
+    } }, h('div.grow', inp), check);
+    setTimeout(() => inp.focus({ preventScroll: true }), 50);
+  }
+  return h('div',
+    h('div.quiz-q', label && h('span.quiz-n', label), h('span', { html: q.q })),
+    answerUI, why, h('div.quiz-foot', next));
+}
+
+// keyboard: A-D / 1-4 pick an option
+export const optionKeys = (el) => el.addEventListener('keydown', (e) => {
+  if (e.target.matches('input')) return;
+  const k = e.key.toUpperCase();
+  const idx = 'ABCD'.indexOf(k) >= 0 ? 'ABCD'.indexOf(k) : '1234'.indexOf(k);
+  const o = el.querySelectorAll('.quiz-opt');
+  if (idx >= 0 && o[idx]) o[idx].click();
+});
+
 export default function quiz(el, opts, ctx) {
   const pool = opts.json || [];
   const n = Math.min(DRAW, pool.length);
   const need = Math.ceil(n * PASS_RATIO);
+  const lessonId = ctx.lesson?.id;
   el.className = 'quiz';
   el.id = 'quiz';
   let qs, i, score, results;
   const prog = h('div.qprog');
   const body = h('div.quiz-body');
-  const sub = h('span', { style: { color: 'var(--muted)', fontSize: '14px', fontWeight: 500 } });
+  const sub = h('span.quiz-sub');
   el.replaceChildren(h('div.quiz-head', h('div', h('h3', 'Check yourself'), sub), prog), body);
 
   const start = () => {
-    qs = shuffle(pool).slice(0, n).map((q) => {
-      if (q.input) return { ...q, type: 'input' };
-      const order = shuffle(q.a.map((_, k) => k));
-      return { ...q, type: 'choice', opts: order.map((k) => q.a[k]), correct: order.indexOf(0) };
-    });
+    qs = shuffle(pool).slice(0, n).map(prepare);
     i = 0; score = 0; results = [];
     prog.replaceChildren(...qs.map(() => h('i')));
     sub.textContent = `${n} questions drawn from ${pool.length}. Get ${need === n ? 'all' : need} right to complete the lesson.`;
@@ -49,83 +114,40 @@ export default function quiz(el, opts, ctx) {
     paint();
     if (i >= qs.length) return finish();
     const q = qs[i];
-    const next = h('button.btn.btn-primary', { hidden: true, on: { click: () => { i++; show(); } } }, i === qs.length - 1 ? 'See result' : 'Next');
-    const why = h('div');
-    const reveal = (ok, rightText) => {
-      results[i] = ok; if (ok) score++;
-      why.replaceChildren(h('div.quiz-why', h('strong', ok ? 'Correct. ' : 'Not quite. '),
-        !ok && rightText ? h('span', { html: `The answer is <b>${rightText}</b>. ` }) : null,
-        h('span', { html: q.why || '' })));
-      next.hidden = false; next.focus({ preventScroll: true });
-      paint();
-    };
-    let answerUI;
-    if (q.type === 'choice') {
-      let answered = false;
-      const buttons = q.opts.map((o, j) => h('button.quiz-opt', {
-        on: {
-          click: () => {
-            if (answered) return;
-            answered = true;
-            const ok = j === q.correct;
-            buttons.forEach((b, k) => { b.disabled = true; if (k === q.correct) b.classList.add('ok'); });
-            if (!ok) buttons[j].classList.add('no');
-            reveal(ok);
-          },
-        },
-      }, h('span.k', String.fromCharCode(65 + j)), h('span', { html: o })));
-      answerUI = h('div.quiz-opts', buttons);
-    } else {
-      const answers = [].concat(q.input);
-      const inp = h('input.input.mono', { placeholder: q.hint || 'Type your answer', autocomplete: 'off', spellcheck: false, 'aria-label': 'Answer' });
-      const check = h('button.btn', { type: 'submit' }, 'Check');
-      const form = h('form.row', { on: {
-        submit: (e) => {
-          e.preventDefault();
-          if (!inp.value.trim() || inp.disabled) return;
-          const ok = answers.some((a) => norm(a) === norm(inp.value));
-          inp.disabled = true; check.disabled = true;
-          inp.classList.add(ok ? 'good' : 'bad');
-          reveal(ok, ok ? null : answers[0]);
-        },
-      } }, h('div.grow', inp), check);
-      answerUI = form;
-      setTimeout(() => inp.focus({ preventScroll: true }), 50);
-    }
-    body.replaceChildren(
-      h('div.quiz-q', { html: `<span style="color:var(--muted);font-weight:500">${i + 1}/${qs.length} · </span>${q.q}` }),
-      answerUI, why, h('div.quiz-foot', next));
+    body.replaceChildren(askQuestion(q, {
+      label: `${i + 1}/${qs.length} · `,
+      nextLabel: i === qs.length - 1 ? 'See result' : 'Next',
+      onResult: (ok) => {
+        results[i] = ok; if (ok) score++;
+        if (!ok && lessonId) addMissed(lessonId, q);
+        paint();
+      },
+      onNext: () => { i++; show(); },
+    }));
   };
 
   const finish = () => {
     const passed = score >= need;
-    const id = ctx.lesson?.id;
-    if (id) {
+    if (lessonId) {
       const best = store.get().quiz || {};
-      best[id] = Math.max(typeof best[id] === 'number' ? best[id] : 0, score);
+      best[lessonId] = Math.max(typeof best[lessonId] === 'number' ? best[lessonId] : 0, score);
       const pass = store.get().passed || {};
-      if (passed) pass[id] = true;
+      if (passed) pass[lessonId] = true;
       store.set({ quiz: best, passed: pass });
-      if (passed) ctx.markDone(id);
     }
-    
-    const missed = qs.map((q, k) => ({ q, ok: results[k] })).filter((x) => !x.ok);
+    const missed = qs.filter((_, k) => !results[k]);
     body.replaceChildren(h('div.quiz-result',
       h('div.score.pop', { style: { color: passed ? 'var(--good)' : 'var(--text)' } }, `${score}/${qs.length}`),
       h('p', passed ? 'Passed. This lesson is complete.' : `Not yet: you need ${need === n ? 'every answer' : need + ' answers'} right. Read the explanations, then try a new set of questions.`),
-      missed.length ? h('div', { style: { textAlign: 'left', margin: '14px 0' } }, missed.map(({ q }) =>
-        h('div.quiz-why', h('div', { html: `<b>${q.q}</b>` }), h('div', { style: { marginTop: '4px' }, html: `${q.type === 'input' ? 'Answer: <b>' + [].concat(q.input)[0] + '</b>. ' : 'Answer: <b>' + q.a[0] + '</b>. '}${q.why || ''}` })))) : null,
+      missed.length ? h('p.quiz-sub', `The ${missed.length === 1 ? 'question you missed comes' : missed.length + ' questions you missed come'} back for review tomorrow.`) : null,
+      missed.length ? h('div', { style: { textAlign: 'left', margin: '14px 0' } }, missed.map((q) =>
+        h('div.quiz-why', h('div', { html: `<b>${q.q}</b>` }), h('div', { style: { marginTop: '4px' }, html: `Answer: <b>${answerText(q)}</b>. ${q.why || ''}` })))) : null,
       h('div.row', { style: { justifyContent: 'center' } },
         h('button.btn' + (passed ? '' : '.btn-primary'), { on: { click: start } }, passed ? 'Practice again' : 'Try a new set'))));
+    // after the result is on screen, so a chapter milestone can follow it
+    if (passed && lessonId) ctx.markDone(lessonId);
   };
 
-  // keyboard: A-D / 1-4 pick an option
-  el.addEventListener('keydown', (e) => {
-    if (e.target.matches('input')) return;
-    const k = e.key.toUpperCase();
-    const idx = 'ABCD'.indexOf(k) >= 0 ? 'ABCD'.indexOf(k) : '1234'.indexOf(k);
-    const o = body.querySelectorAll('.quiz-opt');
-    if (idx >= 0 && o[idx]) o[idx].click();
-  });
+  optionKeys(el);
   start();
 }

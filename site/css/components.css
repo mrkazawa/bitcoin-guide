@@ -130,6 +130,8 @@
 .quiz-head .qprog i.no { background: var(--bad); }
 .quiz-body { padding: 16px; }
 .quiz-q { font: 600 1.1rem/1.45 var(--sans); color: var(--text); margin-bottom: 12px; }
+.quiz-n { color: var(--muted); font-weight: 400; }
+.quiz-sub { display: block; color: var(--muted); font-size: 15px; }
 .quiz-opts { display: grid; gap: 6px; }
 .quiz-opt {
   display: flex; align-items: center; gap: 10px; text-align: left; width: 100%; min-height: 44px; padding: 8px 12px; border-radius: var(--r);
@@ -250,3 +252,30 @@
 .lg-ring { box-sizing: border-box; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--c); }
 .lg-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--c); }
 .lg-outline { box-sizing: border-box; width: 16px; height: 14px; border: 1.5px dashed var(--c); border-radius: 2px; }
+
+/* due-count badge (Review link, home) */
+.count { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; margin-left: 6px; border-radius: 11px; background: var(--accent-fill); color: var(--accent-ink); font: 700 14px/1 var(--sans); }
+.count[hidden] { display: none; }
+.review-due { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 18px; padding: 12px 14px; border: 1px solid var(--border-2); border-radius: var(--r-lg); color: var(--text); text-decoration: none; max-width: 560px; }
+.review-due .count { margin: 0; }
+.review-due .go { margin-left: auto; color: var(--accent); font-weight: 700; }
+.review-due:hover { background: var(--surface-2); }
+.review-from { font-size: 15px; color: var(--muted); margin-bottom: 8px; }
+.review-list { list-style: none; padding: 0 !important; margin: 14px 0 !important; text-align: left; }
+.review-list li { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 15px; margin: 0 !important; } /* divider */
+.rv-mark { flex: none; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; }
+.rv-mark svg { width: 14px; height: 14px; }
+.rv-mark.good { background: var(--good); color: var(--on-good); }
+.rv-mark.bad { background: var(--bad-soft); color: var(--bad); }
+.review-next { color: var(--muted); white-space: nowrap; }
+
+/* chapter milestone */
+.milestone { margin: 24px 0; padding: 22px 24px; border: 1px solid var(--border-2); border-radius: var(--r-lg); background: var(--surface); }
+.milestone-k { font: 700 15px/1.3 var(--sans); color: var(--good); }
+.milestone h3 { margin: 4px 0 6px !important; font-size: 1.6rem !important; }
+.milestone p { margin: 0 0 12px; color: var(--text-2); }
+.milestone-list { list-style: none; padding: 0 !important; margin: 0 0 14px !important; display: grid; gap: 6px; }
+.milestone-list li { display: flex; align-items: center; gap: 10px; margin: 0 !important; }
+.milestone-note { font-size: 15px; }
+.ch-done { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; font: 400 14px var(--sans); color: var(--good); vertical-align: 2px; }
+.side-foot .count { vertical-align: 1px; }

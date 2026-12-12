@@ -1,7 +1,8 @@
 // App shell: routing, sidebar, lesson loading, widgets, progress, search.
 import { CHAPTERS, LESSONS, TOOLS, lessonById, lessonIndex } from './lessons.js';
 import { GLOSSARY, lookup } from './glossary.js';
-import { h, $, $$, icon, store, readOpts } from './ui/dom.js';
+import { h, $, $$, icon, store, readOpts, copyText } from './ui/dom.js';
+import { dueCount } from './review-store.js';
 
 const app = $('#app');
 let cleanups = [];
@@ -33,8 +34,35 @@ export const markDone = (id) => {
   progress.mark(id, 'done');
   const b = $('.done-banner');
   if (b) setDoneBanner(b, true);
+  const ch = lessonById(id)?.chapter;
+  if (!was && ch && ch.lessons.every((l) => progress.get()[l.id] === 'done')) {
+    const cd = store.get().chDone || {};
+    cd[ch.id] = cd[ch.id] || Date.now();
+    store.set({ chDone: cd });
+    const m = milestone(ch);
+    ($('#quiz') || b)?.after(m);
+    m.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
   return !was;
 };
+const fmtDay = (t) => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+function milestone(ch) {
+  const p = progress.get();
+  const all = LESSONS.every((l) => p[l.id] === 'done');
+  const nextCh = CHAPTERS[CHAPTERS.indexOf(ch) + 1];
+  const text = all
+    ? `I finished all ${LESSONS.length} lessons of Bitcoin, Byte by Byte: ${location.origin}${location.pathname}`
+    : `I finished chapter ${ch.n}, ${ch.title}, of Bitcoin, Byte by Byte: ${location.origin}${location.pathname}`;
+  return h('section.milestone', { 'aria-live': 'polite' },
+    h('div.milestone-k', all ? 'Course complete' : `Chapter ${ch.n} complete`),
+    h('h3', all ? `You passed all ${LESSONS.length} quizzes` : ch.title),
+    h('p', `${ch.lessons.length} of ${ch.lessons.length} quizzes passed · ${fmtDay(store.get().chDone?.[ch.id] || Date.now())}`),
+    h('ul.milestone-list', ch.lessons.map((l) => h('li', h('span.dot.done', { 'aria-hidden': 'true' }), l.title))),
+    h('p.milestone-note', 'Anything you missed along the way comes back on the Review page, spaced over the next weeks.'),
+    h('div.row',
+      nextCh && !all ? h('a.btn.btn-primary', { href: `#/learn/${nextCh.lessons[0].id}` }, `Start chapter ${nextCh.n}: ${nextCh.title}`) : h('a.btn.btn-primary', { href: '#/review' }, 'Go to review'),
+      h('button.btn', { on: { click: () => copyText(text) } }, 'Copy as text')));
+}
 
 /* ---------------- theme ---------------- */
 function applyTheme(t) {
@@ -53,6 +81,7 @@ function shell() {
     h('a.brand', { href: '#/' }, h('span.brand-mark', '₿'), h('span', 'Bitcoin, Byte by Byte')),
     h('nav.top-links',
       h('a', { href: '#/learn/what-is-bitcoin', 'data-nav': 'learn' }, 'Learn'),
+      h('a', { href: '#/review', 'data-nav': 'review' }, 'Review', h('span.count.review-count', { hidden: true })),
       h('a', { href: '#/tools', 'data-nav': 'tools' }, 'Tools'),
       h('a', { href: '#/glossary', 'data-nav': 'glossary' }, 'Glossary')),
     h('div.spacer'),
@@ -91,6 +120,7 @@ function sidebar() {
   }
   frag.append(h('div.side-foot',
     statusLegend(),
+    h('a', { href: '#/review' }, 'Review missed questions', h('span.count.review-count', { hidden: true })),
     h('a', { href: '#/tools' }, 'All tools'),
     h('a', { href: '#/glossary' }, 'Glossary'),
     h('div', { style: { marginTop: '8px' } }, 'Progress is saved in this browser.')));
@@ -109,6 +139,8 @@ function renderSidebarState() {
     const st = p[d.dataset.dot] || '';
     d.setAttribute('aria-label', STATUS[st]); d.title = STATUS[st];
   }
+  const due = dueCount();
+  for (const c of $$('.review-count')) { c.textContent = due; c.hidden = !due; c.title = `${due} due`; }
   for (const c of $$('[data-count]')) {
     const ch = CHAPTERS.find((x) => x.id === c.dataset.count);
     c.textContent = `${ch.lessons.filter((l) => p[l.id] === 'done').length}/${ch.lessons.length}`;
@@ -147,6 +179,7 @@ async function route() {
     else if (kind === 'tools') renderTools(main);
     else if (kind === 'tool' && TOOLS.find((t) => t.id === id)) await renderTool(main, TOOLS.find((t) => t.id === id));
     else if (kind === 'glossary') renderGlossary(main, id);
+    else if (kind === 'review') await (await import('./review.js')).renderReview(main, { fetchLesson, lessonById, onChange: renderSidebarState });
     else await renderHome(main);
   };
   if (document.startViewTransition && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches && main.childElementCount) {
@@ -227,7 +260,7 @@ function setDoneBanner(b, done) {
   b.replaceChildren(
     statusDot(done ? 'done' : ''),
     h('span.grow', done ? 'Lesson complete: you passed the quiz.' : 'Pass the quiz (every answer right) to complete this lesson.'),
-    !done && h('button.btn.btn-sm', { on: { click: () => $('.quiz, [data-widget="quiz"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) } }, 'Go to quiz'),
+    ...(done ? [] : [h('button.btn.btn-sm', { on: { click: () => $('.quiz, [data-widget="quiz"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) } }, 'Go to quiz')]),
   );
 }
 
@@ -345,7 +378,8 @@ async function renderHome(main) {
     h('p.lead', `How Bitcoin works, from the shared ledger down to the bytes. ${LESSONS.length} short lessons; each one has something to click, change and break.`),
     h('div.row',
       h('a.btn.btn-primary.btn-lg', { href: `#/learn/${start.id}` }, resume ? `Continue: ${resume.title}` : 'Start lesson 1'),
-      done ? h('span.resume', `${done} of ${LESSONS.length} lessons passed`) : h('a', { href: '#/tools' }, 'or open the tools')));
+      done ? h('span.resume', `${done} of ${LESSONS.length} lessons passed`) : h('a', { href: '#/tools' }, 'or open the tools')),
+    dueCount() ? h('a.review-due', { href: '#/review' }, h('span.count', dueCount()), `review question${dueCount() === 1 ? '' : 's'} waiting from earlier quizzes`, h('span.go', 'Review now →')) : null);
 
   // A real instrument on the front page: SHA-256 of whatever you type.
   const FIRST = 'Hello, Bitcoin', FIRST_HASH = 'd8125d715a1f87012093af8dfd389e1d96d9c68ab58bf024a7a8d9e73056724b';
@@ -365,7 +399,7 @@ async function renderHome(main) {
 
   const toc = h('section.toc-home', h('h2', 'Contents'), statusLegend(), h('div.toc-chs', CHAPTERS.map((ch) =>
     h('div.toc-ch',
-      h('h3', h('span.n', ch.n), ch.title), h('p', ch.blurb),
+      h('h3', h('span.n', ch.n), ch.title, store.get().chDone?.[ch.id] && h('span.ch-done', { title: 'Every quiz in this chapter passed' }, h('span.dot.done', { 'aria-hidden': 'true' }), `Complete · ${fmtDay(store.get().chDone[ch.id])}`)), h('p', ch.blurb),
       h('ol', ch.lessons.map((l, i) => h('li', h('a', { href: `#/learn/${l.id}` },
         h('span.ln', `${ch.n}.${i + 1}`), h('span.t', l.title), l.deep && h('span.badge', 'deep dive'),
         h('span.m', `${l.min} min`), statusDot(p[l.id] || '')))))))));
