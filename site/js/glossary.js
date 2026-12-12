@@ -53,7 +53,7 @@ export const GLOSSARY = {
   signature: { t: 'Digital signature', d: 'Proof that the owner of a private key approved a message, without revealing the key.', l: 'signatures' },
   ecdsa: { t: 'ECDSA', d: 'Elliptic Curve Digital Signature Algorithm. Bitcoin’s original signature scheme.', l: 'signatures' },
   schnorr: { t: 'Schnorr signature', d: 'A simpler, smaller signature scheme added with Taproot (BIP 340). 64 bytes.', l: 'taproot' },
-  der: { t: 'DER', d: 'The encoding ECDSA signatures use in Bitcoin: 30 len 02 len r 02 len s. About 71-72 bytes.', l: 'signing' },
+  der: { t: 'DER', d: 'The encoding ECDSA signatures use in Bitcoin: 30 len 02 len r 02 len s. Usually 70-71 bytes, plus 1 sighash byte.', l: 'signing' },
   sighash: { t: 'Sighash', d: 'The hash of the parts of a transaction that a signature commits to. The flag (usually ALL = 0x01) says which parts.', l: 'signing' },
   address: { t: 'Address', d: 'A short, typo-safe way to write a locking script, such as 1…, 3…, bc1q… or bc1p….', l: 'address' },
   base58: { t: 'Base58', d: 'A 58-character alphabet without 0, O, I and l, so humans don’t confuse characters.', l: 'address' },

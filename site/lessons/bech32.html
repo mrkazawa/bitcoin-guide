@@ -1,4 +1,4 @@
-<p class="tldr">bc1 addresses use Bech32: lowercase only, a human-readable prefix, a witness version, the program, and a checksum strong enough to catch any 4 typos.</p>
+<p class="tldr">bc1 addresses use Bech32: one case only (normally lowercase), a human-readable prefix, a witness version, the program, and a checksum strong enough to catch any 4 typos.</p>
 
 <h2>Anatomy of a bc1 address</h2>
 <p>With <g-t>SegWit</g-t> came a new format, <g-t>Bech32</g-t>. Every bc1 address has five parts:</p>
@@ -19,7 +19,7 @@
 
 <h2>Why it beats Base58</h2>
 <ul>
-  <li><strong>Lowercase only</strong> (32 characters). Easy to read out loud, and smaller in QR codes.</li>
+  <li><strong>One case, 32 characters.</strong> Written lowercase (all-uppercase is also valid; mixed case is rejected). Easy to read out loud, and smaller in QR codes.</li>
   <li><strong>Stronger checksum.</strong> Base58Check catches typos by luck (1 in 4 billion slip through). Bech32 is <em>guaranteed</em> to detect up to 4 wrong characters.</li>
   <li><strong>No hashing to verify</strong>, just simple math on 5-bit groups.</li>
 </ul>
@@ -47,8 +47,14 @@
 </div>
 
 <div data-widget="quiz"><script type="application/json">[
-  {"q":"What does the q in bc1q… mean?","a":["Witness version 0","Quantum-safe","The address is a script","Testnet"],"why":"In the Bech32 alphabet q has value 0, so bc1q = SegWit version 0. p has value 1 (Taproot)."},
-  {"q":"Which checksum does a Taproot (bc1p) address use?","a":["Bech32m","Bech32","Base58Check","None"],"why":"Witness version 1 and higher use Bech32m."},
-  {"q":"How many bits does one Bech32 data character carry?","a":["5","8","6","4"],"why":"32 characters = 2^5, so each character is 5 bits."},
-  {"q":"What is the main advantage of Bech32’s checksum over Base58Check?","a":["It is guaranteed to detect up to 4 typos","It is shorter","It hides the public key","It works without a network"],"why":"Base58Check catches typos only with high probability. Bech32 guarantees detection of small errors."}
+  {"q":"A P2WPKH program is 20 bytes = 160 bits. How many Bech32 characters does it take?","input":["32"],"hint":"Each character carries 5 bits","why":"160 / 5 = 32 characters. Add bc, 1, the version q and 6 checksum characters and you get the 42-character address."},
+  {"q":"A P2WSH or P2TR program is 32 bytes = 256 bits. How many 5-bit characters are needed (round up)?","input":["52"],"hint":"256 / 5 = 51.2","why":"51.2 rounds up to 52 characters, padded with zero bits. 2 (bc) + 1 + 1 + 52 + 6 = 62, the length of these addresses."},
+  {"q":"You see <code>tb1qw508d6qejxtdg4y5r3zarvary0c5xw7kxpjzsx</code>. What is it?","a":["A testnet P2WPKH address","A mainnet P2WPKH address with a typo","A testnet Taproot address","A mainnet P2WSH address"],"why":"The human-readable part tb means testnet, q means version 0, and its 42-character length means a 20-byte program (P2WPKH). It isn’t Taproot, which would start tb1p."},
+  {"q":"A tool encodes a version 1 (Taproot) program with the Bech32 checksum instead of Bech32m. What does the bech32 lab report?","a":["Checksum valid, but the wrong kind for this witness version","Valid Taproot address: either checksum is accepted","Invalid: Bech32 cannot hold 32-byte programs","Valid, but it is read as a P2WSH address"],"why":"Version 1 and up must use Bech32m, so the address is rejected even though the Bech32 math checks out. Bech32 can hold 32-byte programs; P2WSH uses one."},
+  {"q":"You click two tiles in the lab and change two characters of a valid bc1q address. Is the error guaranteed to be caught?","a":["Yes: Bech32 guarantees detection of up to 4 wrong characters","No: only a single wrong character is guaranteed to be caught","Only if both changes fall inside the checksum part","No: about 1 in 4 billion such typos slips through"],"why":"Bech32 is designed to always catch up to 4 errors. “1 in 4 billion” describes Base58Check, whose protection is probabilistic."},
+  {"q":"A bc1q address is 62 characters long. What is its program?","a":["The SHA-256 of a script (P2WSH)","The HASH160 of a public key (P2WPKH)","A 32-byte Taproot key (P2TR)","An uncompressed 65-byte public key"],"why":"q = version 0, and 62 characters means a 32-byte program, which for v0 is P2WSH. P2WPKH is the 42-character form, and Taproot would start bc1p."},
+  {"q":"What flaw in Bech32 led to Bech32m?","a":["Adding or removing a q just before a final p could go undetected","Bech32 could not encode programs longer than 20 bytes","A Bech32 checksum was too short to catch one typo","Bech32 needed SHA-256, which was too slow on phones"],"why":"That insertion/deletion case slipped through, so Bech32m changes one checksum constant. Bech32 already handled 32-byte programs (P2WSH) and uses no hashing."},
+  {"q":"The Base58 example <code>1BgGZ9tcN…</code> and the Bech32 example <code>bc1qw508d6…</code> both contain the same 20 bytes <code>751e76e8…</code>. What does that mean?","a":["Same public key hash in two formats: P2PKH and P2WPKH","One is a typo of the other that the checksum missed","They are one address, and wallets treat them the same","The bc1q one is the testnet form of the 1… address"],"why":"Both lock to HASH160 of the same compressed key (private key 1), one as legacy P2PKH and one as native SegWit. They are different addresses with different output scripts, and both are mainnet."},
+  {"q":"What does the character right after <code>bc1</code> tell you?","a":["The witness version: q = 0 uses Bech32, p = 1 uses Bech32m","The network: q for mainnet, p for testnet","The program length: q = 20 bytes, p = 32 bytes","The key format: q compressed, p uncompressed"],"why":"It is the witness version, read as a 5-bit value (q = 0, p = 1), and it decides the checksum type. The network is the hrp (bc/tb), and v0 can have either program length."},
+  {"q":"Why is a bc1 address easier to read aloud than a Base58 address?","a":["It uses a single case, so there is no upper/lower confusion","It is always shorter than a Base58 address","It has no checksum characters to read out","It uses only the digits 0-9"],"why":"Bech32 has 32 lowercase characters, so you never say “capital K”. It is not shorter: a P2WPKH address has 42 characters, while P2PKH is usually 34."}
 ]</script></div>

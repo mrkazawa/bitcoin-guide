@@ -15,7 +15,7 @@
   <li><strong>Pick a secret one-time number</strong> k and compute the point R = k·G. Let r = R.x mod n.</li>
   <li><strong>Mix it all together:</strong> s = k⁻¹ (z + r·d) mod n. The signature is the pair <strong>(r, s)</strong>.</li>
 </ol>
-<p>To verify, compute u1 = z·s⁻¹ and u2 = r·s⁻¹, then X = u1·G + u2·Q. If X.x equals r, the signature is valid. The algebra only works out if s was made with the right d.</p>
+<p>To verify, compute u1 = z·s⁻¹ and u2 = r·s⁻¹, then X = u1·G + u2·Q. If X.x (mod n) equals r, the signature is valid. The algebra only works out if s was made with the right d.</p>
 
 <div data-widget="ecdsa-lab"></div>
 
@@ -27,7 +27,7 @@
 </div>
 
 <h2>How it looks in Bitcoin</h2>
-<p>Inside transactions, (r, s) is written in <g-t>DER</g-t> format, about 71-72 bytes: <code>30</code> (sequence), lengths, <code>02</code> + r, <code>02</code> + s. A sighash byte is added at the end; see <a data-l="signing"></a>. Since 2021, Taproot also allows shorter <g-t k="schnorr">Schnorr signatures</g-t> (64 bytes).</p>
+<p>Inside transactions, (r, s) is written in <g-t>DER</g-t> format, usually 70-71 bytes: <code>30</code> (sequence), lengths, <code>02</code> + r, <code>02</code> + s. A sighash byte is added at the end (71-72 bytes in total); see <a data-l="signing"></a>. Since 2021, Taproot also allows shorter <g-t k="schnorr">Schnorr signatures</g-t> (64 bytes).</p>
 
 <div class="key">
   <ul>
@@ -39,8 +39,14 @@
 </div>
 
 <div data-widget="quiz"><script type="application/json">[
-  {"q":"What does a verifier need to check an ECDSA signature?","a":["The message, the signature and the public key","The private key","The nonce k","The signer’s password"],"why":"Verification uses only public information: message, (r, s) and the public key."},
-  {"q":"You change one word of a signed message. What happens?","a":["The signature becomes invalid","The signature stays valid","The private key changes","The public key changes"],"why":"The signature is tied to the hash of the exact message. A different message gives a different z."},
-  {"q":"Why is reusing the nonce k dangerous?","a":["Two signatures with the same k reveal the private key","The signature gets longer","Nodes reject duplicate r values","It slows down verification"],"why":"With the same k, the two s equations can be solved for d, the private key."},
-  {"q":"Roughly how big is a DER-encoded ECDSA signature?","a":["About 71-72 bytes","32 bytes","20 bytes","256 bytes"],"why":"r and s are up to 32 bytes each, plus 6 bytes of DER headers (and sometimes a leading zero)."}
+  {"q":"Toy ECDSA with n = 11: k = 3, z = 5, r = 4, d = 2, and k⁻¹ mod 11 = 4 (because 3 × 4 = 12 ≡ 1). Compute s = k⁻¹ (z + r·d) mod 11.","input":["8"],"hint":"First z + r·d, then multiply by 4, then take the remainder mod 11.","why":"z + r·d = 5 + 8 = 13; 4 × 13 = 52; 52 mod 11 = 8. Dividing 13 by 3 instead of multiplying by the inverse 4 does not work with whole numbers mod n."},
+  {"q":"A DER signature begins <code>30 45 02 21 00 …</code>. The byte after each <code>02</code> is the length of that integer in bytes. How many bytes long is r here?","input":["33"],"hint":"The length byte is hex.","why":"0x21 = 2 × 16 + 1 = 33 bytes: a 32-byte r plus a leading 00 byte. Reading 21 as decimal is the trap."},
+  {"q":"In the lab, with “k from RFC 6979”, Alice signs the same message with the same key twice. What do the two signatures look like?","a":["Identical, since k is made from d and z","Different r and s every time, since each signature is fresh","Same r but a different s","The second one fails verification"],"why":"RFC 6979 derives k from the private key and the message hash, so the same inputs give the same k and the same (r, s). Different messages still get different k."},
+  {"q":"Alice switches to “random k” and signs the same message twice. Bob verifies both. What happens?","a":["Both are valid, though their r and s differ","Only the first signature is valid","Both fail: signatures must be deterministic","Both are valid and byte-for-byte identical"],"why":"Many signatures exist for one message and key; any fresh k gives a different but valid (r, s). What matters is that k never repeats across messages."},
+  {"q":"You notice two signatures from the same public key, on different messages, with the same r value. What does that tell you?","a":["The nonce k was reused, so the private key can be computed","The two messages must have had the same hash z, since r comes from z","Nothing: r values often repeat","The public key was reused, which is harmless"],"why":"r comes from R = k·G, so a repeated r means k was repeated (or negated, which works just as well for an attacker), and then the two s equations can be solved for d. Different messages have different hashes, so z is not the cause."},
+  {"q":"Bob clicks “Change the message” (1 BTC becomes 10 BTC). Which value does he now compute differently?","a":["z, the hash of the message he received","r, taken from Alice’s point R","Alice’s public key Q","The nonce k"],"why":"Bob hashes the message himself, so a changed message gives a different z and X.x no longer matches r. He never knows k, and r and Q come unchanged from Alice."},
+  {"q":"Bob clicks “Wrong public key” but keeps the message and (r, s). Why does verification fail?","a":["X = u1·G + u2·Q lands on a different point, so X.x ≠ r","The new key’s hash no longer matches z","The new public key has the wrong length","r must equal the public key’s x coordinate, and the new key’s x is different"],"why":"Verification only works out if Q = d·G for the d used in s; with another Q the point X is different. r is the x of R = k·G, not of the public key."},
+  {"q":"What does a valid ECDSA signature on a transaction prove to a node?","a":["The holder of private key d approved this exact message","The private key d is attached and correct","The transaction is encrypted and private","The signer chose a random nonce k"],"why":"A signature proves ownership of d and integrity of the exact message, without revealing d. It does not encrypt anything, and RFC 6979 signatures use no random k at all."},
+  {"q":"A website asks for your private key “to verify your signature”. Why is that request wrong?","a":["Verification needs only the message, (r, s) and the public key","Verification needs the secret nonce k instead, so asking for d is the wrong secret","Only miners can verify, with their own keys","Verification needs both d and k together"],"why":"Anyone can verify using public information: u1·G + u2·Q uses Q, not d. Revealing k would be just as bad, since k and s together give d."},
+  {"q":"Which part of an ECDSA signature depends on the private key d?","a":["s, through s = k⁻¹ (z + r·d)","r, through r = (d·G).x mod n","Both r and s, through R = d·G","Neither: d only makes the public key"],"why":"r comes only from the nonce (R = k·G); d enters through s. R = d·G would be the public key, not part of the signature."}
 ]</script></div>

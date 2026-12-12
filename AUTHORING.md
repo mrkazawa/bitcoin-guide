@@ -8,7 +8,7 @@ How lessons and widgets are written. Keep to this so the site feels like one voi
 - Short sections (`<h2>`). At most 2-3 short paragraphs before something visual or interactive.
 - Plain words. Define a term the first time with `<g-t>term</g-t>` (glossary popover). No hype, no history lessons, no "In this lesson we will…".
 - Show, then tell: put the widget right after the idea it demonstrates, and tell the student what to try (one line, or a `<div class="tip">`).
-- End with `<div class="key"><ul>…</ul></div>` (3-5 bullets), then a quiz of 3-4 questions.
+- End with `<div class="key"><ul>…</ul></div>` (3-5 bullets), then the quiz (see "Quiz rules").
 - Target 350-700 words of prose per lesson. If it's longer, cut.
 - Link other lessons with `<a data-l="lesson-id"></a>` (the title fills in automatically) or `<a data-l="id">custom text</a>`.
 - English, US spelling. Use real numbers and real data where possible.
@@ -27,7 +27,21 @@ Available blocks:
 | `<table>` | Styled table |
 | `<g-t>UTXO</g-t>`, `<g-t k="private key">keys</g-t>` | Glossary term, key from `site/js/glossary.js` |
 | `<div data-widget="name" data-opts='{"x":1}'></div>` | Interactive widget |
-| `<div data-widget="quiz"><script type="application/json">[{"q":"…","a":["correct","wrong",…],"why":"…"}]</script></div>` | Quiz; the first answer is the correct one (shuffled on screen). `q`/`a` may contain inline HTML |
+| `<div data-widget="quiz"><script type="application/json">[{"q":"…","a":["correct","wrong","wrong","wrong"],"why":"…"}, {"q":"…","input":["42"],"hint":"…","why":"…"}]</script></div>` | Quiz pool; for choice questions the first answer is the correct one (shuffled on screen). `q`/`a` may contain inline HTML |
+
+## Quiz rules
+
+A lesson is marked complete **only** when the student passes its quiz: 5 questions drawn at random from the lesson's pool, all 5 answered correctly (`DRAW` and `PASS_RATIO` in `js/widgets/quiz.js`). A failed attempt shows the explanations and draws a new set. So the pool must make "passed" mean "understood":
+
+- **8-10 questions per lesson**, each able to stand alone (any 5 can be drawn).
+- **Test understanding, not recall.** Most questions are scenarios: "what happens if…", "which input would…", "why does…", "predict the result", "spot the mistake". At most 2 pure definition questions.
+- **At least 2 typed-answer questions** (`"input": ["answer", "other accepted form"]`, optional `"hint"`): a small calculation or a value read from a widget, so guessing doesn't work. Answers are compared after lower-casing and removing spaces, commas, underscores and `0x`. Keep answers short and unambiguous; list every reasonable form.
+- **Multiple choice: exactly 4 options**, all plausible to someone who skimmed, similar length and style. Each distractor is a real misconception. No "all/none of the above", no joke options, and the correct one shouldn't stand out (e.g. by always being the longest).
+- **Cover the whole lesson**, not just the first section; include the main widget's behaviour.
+- **Everything must be answerable from the lesson** (plus earlier lessons) and technically exact. Compute numbers with the library, don't guess.
+- **`why`** says why the right answer is right and why the tempting wrong answer is wrong, in 1-2 sentences.
+
+`tests/quiz.test.mjs` checks the structure.
 
 ## Widget file
 

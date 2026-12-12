@@ -19,6 +19,15 @@ const progress = {
   },
   doneCount: () => Object.values(progress.get()).filter((v) => v === 'done').length,
 };
+// Completion now requires a passed quiz. Older versions had a manual
+// "Mark complete" button: demote those lessons to "seen" (runs once).
+(() => {
+  const st = store.get();
+  if (st.migr >= 2) return;
+  const p = st.progress || {}, passed = st.passed || {};
+  for (const id of Object.keys(p)) if (p[id] === 'done' && !passed[id]) p[id] = 'seen';
+  store.set({ progress: p, migr: 2 });
+})();
 export const markDone = (id) => {
   const was = progress.get()[id] === 'done';
   progress.mark(id, 'done');
@@ -197,8 +206,8 @@ function setDoneBanner(b, done) {
   b.classList.toggle('is-done', done);
   b.replaceChildren(
     h('span.dot', { class: done ? 'done' : '', style: { width: '22px', height: '22px', '--c': 'var(--good)' } }),
-    h('span.grow', done ? 'Lesson complete. Nice work.' : 'Finish the quiz (or mark it yourself) to complete this lesson.'),
-    !done && h('button.btn.btn-sm', { on: { click: () => { markDone(currentLesson.id); toast('Marked as complete'); } } }, icon('check'), 'Mark complete'),
+    h('span.grow', done ? 'Lesson complete: you passed the quiz.' : 'Pass the quiz (every answer right) to complete this lesson.'),
+    !done && h('button.btn.btn-sm', { on: { click: () => $('.quiz, [data-widget="quiz"]')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) } }, icon('check'), 'Go to quiz'),
   );
 }
 
