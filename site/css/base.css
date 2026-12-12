@@ -203,9 +203,9 @@ kbd { font: 500 12px/1 var(--mono); padding: 3px 5px; border-radius: var(--r); b
 }
 
 /* Lesson page */
-.page { max-width: 1160px; margin: 0 auto; padding: 40px 32px 90px; display: grid; grid-template-columns: minmax(0, 1fr) 190px; gap: 48px; }
+.page { max-width: 1160px; margin: 0 auto; padding: 40px 32px 90px; display: grid; grid-template-columns: minmax(0, 720px) 190px; justify-content: center; gap: 48px; } /* lesson column centred; the toc sits beside it, no dead strip */
 .page.wide { grid-template-columns: minmax(0, 1fr); max-width: 1100px; }
-@media (max-width: 1240px) { .page { grid-template-columns: minmax(0, 1fr); } .toc { display: none; } }
+@media (max-width: 1240px) { .page { grid-template-columns: minmax(0, 720px); } .toc { display: none; } }
 @media (max-width: 640px) { .page { padding: 24px 16px 64px; } }
 .article { max-width: 720px; min-width: 0; width: 100%; }
 .page.wide .article { max-width: none; }
