@@ -82,7 +82,7 @@ export default function weightCalc(el, opts) {
     h('div.wc-ctrl', slider('nIn', 'Inputs', 1, 10, ''), slider('nOut', 'Outputs', 1, 5, ''), slider('rate', 'Fee rate', 0, 0, ' sat/vB', [0.1, 0.2, 0.3, 0.5, 0.7, ...Array.from({ length: 100 }, (_, i) => i + 1)])),
     h('div.wc-rows', rows.map((r) => r.row)),
     h('div.wc-key', h('span.k1', 'Base bytes (weight ×4)'), h('span.k2', 'Witness bytes (weight ×1)'), h('span', 'Bar length = weight')));
-  setFoot(h('span', 'Typical sizes: 72-byte ECDSA signature, 33-byte compressed key, 64-byte Schnorr signature. Real sizes vary by a byte or two.'));
+  setFoot(h('span', 'Sizes use a 72-byte ECDSA signature (the worst case), a 33-byte key and a 64-byte Schnorr signature. Most wallets now make 71-byte signatures: 1 vbyte less per legacy input, ¼ vbyte per SegWit input.'));
 
   const paint = () => {
     const sizes = rows.map((r) => sizeOf(r.t, st.nIn, st.nOut));
