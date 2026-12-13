@@ -117,6 +117,13 @@ export const GLOSSARY = {
   'payment channel': { t: 'Payment channel', d: 'Coins locked in a 2-of-2 output that two parties re-split off the chain by signing new commitment transactions.', l: 'lightning' },
   'commitment transaction': { t: 'Commitment transaction', d: 'A signed, unbroadcast transaction that pays out a channel’s current split. Each new one revokes the one before.', l: 'lightning' },
   htlc: { t: 'HTLC', d: 'Hash time-locked contract: a payment claimable with the secret behind a hash before a deadline, otherwise refunded.', l: 'lightning' },
+  descriptor: { t: 'Descriptor', d: 'One line of text that names a wallet’s script type and keys, such as wsh(sortedmulti(2,A,B,C)). Enough to rebuild every address.', l: 'multisig' },
+  psbt: { t: 'PSBT', d: 'Partially Signed Bitcoin Transaction (BIP 174): a file holding an unsigned transaction plus what signers need. Devices add signatures until it can be finalized.', l: 'multisig' },
+  'watch-only': { t: 'Watch-only wallet', d: 'A wallet that holds only public keys. It can make addresses and build transactions, but cannot sign.', l: 'multisig' },
+  'hardware wallet': { t: 'Hardware wallet', d: 'A small offline device that holds private keys, shows what it is asked to sign and signs it.', l: 'multisig' },
+  'mining pool': { t: 'Mining pool', d: 'A service that has many miners search for the same block and splits the reward by the work each one proves.', l: 'mining-pools' },
+  share: { t: 'Share', d: 'A hash that meets a pool’s easier target. It proves work done and decides each miner’s part of the reward.', l: 'mining-pools' },
+  extranonce: { t: 'Extranonce', d: 'Extra bytes in the coinbase transaction that miners change once the 4-byte header nonce runs out. Pools give each miner a different one.', l: 'mining-pools' },
   'most work': { t: 'Most-work chain', d: 'Nodes follow the valid chain with the most total proof of work (often called the longest chain).', l: 'forks' },
 };
 

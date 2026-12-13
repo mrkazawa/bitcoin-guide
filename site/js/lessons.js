@@ -39,17 +39,19 @@ export const CHAPTERS = [
       { id: 'signing', title: 'Signing a transaction', summary: 'Verify Satoshi’s signature yourself.', min: 7, deep: true },
       { id: 'segwit', title: 'SegWit', summary: 'Witness data, weight and vbytes.', min: 6 },
       { id: 'taproot', title: 'Taproot & Schnorr', summary: 'Simpler signatures, hidden scripts.', min: 6 },
+      { id: 'multisig', title: 'Multisig wallets & PSBT', summary: 'Several keys, several devices, one transaction.', min: 6 },
       { id: 'fees', title: 'Fees & the mempool', summary: 'Who gets in the next block?', min: 5 },
     ],
   },
   {
-    id: 'blocks', n: 5, title: 'Blocks & Mining', blurb: 'Headers, Merkle trees, targets and the 21M cap.',
+    id: 'blocks', n: 5, title: 'Blocks & Mining', blurb: 'Headers, Merkle trees, targets, the 21M cap and pools.',
     lessons: [
       { id: 'block-header', title: 'The block header', summary: '80 bytes that seal a block.', min: 5 },
       { id: 'merkle', title: 'Merkle trees', summary: 'One hash for thousands of transactions.', min: 5 },
       { id: 'target', title: 'Target & difficulty', summary: 'How small must the hash be?', min: 5 },
       { id: 'difficulty-adjustment', title: 'Difficulty adjustment', summary: 'Keeping blocks at 10 minutes.', min: 5 },
       { id: 'supply', title: 'Block reward & 21 million', summary: 'Halvings and the supply curve.', min: 4 },
+      { id: 'mining-pools', title: 'Mining pools', summary: 'Why miners share the search.', min: 5 },
     ],
   },
   {
@@ -82,10 +84,12 @@ export const TOOLS = [
   { id: 'hd', widget: 'hd-tree', title: 'HD wallet explorer', desc: 'Derive keys from a seed.', group: 'Keys' },
   { id: 'tx', widget: 'tx-decoder', title: 'Transaction decoder', desc: 'Paste raw hex, see every field.', group: 'Transactions' },
   { id: 'script', widget: 'script-debugger', title: 'Script debugger', desc: 'Step through Bitcoin Script.', group: 'Transactions' },
+  { id: 'multisig', widget: 'psbt-lab', title: 'Multisig signer', desc: 'Collect 2 of 3 real signatures.', group: 'Transactions' },
   { id: 'channel', widget: 'channel-lab', title: 'Payment channel', desc: 'Open, pay, close or cheat on Lightning.', group: 'Transactions' },
   { id: 'weight', widget: 'weight-calc', title: 'Weight calculator', desc: 'vbytes and fees for each address type.', group: 'Transactions' },
   { id: 'miner', widget: 'miner', title: 'Toy miner', desc: 'Search for a nonce yourself.', group: 'Blocks' },
   { id: 'merkle', widget: 'merkle-tree', title: 'Merkle tree builder', desc: 'Build trees and proofs.', group: 'Blocks' },
   { id: 'target', widget: 'target-lab', title: 'Bits ↔ target', desc: 'Decode the difficulty field.', group: 'Blocks' },
+  { id: 'pool', widget: 'pool-sim', title: 'Solo vs pool', desc: 'A year of mining income, alone and pooled.', group: 'Blocks' },
   { id: 'units', widget: 'units', title: 'Unit converter', desc: 'BTC, mBTC, bits, sats.', group: 'Basics' },
 ];

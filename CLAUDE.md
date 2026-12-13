@@ -1,6 +1,6 @@
 # Bitcoin, Byte by Byte (bitcoin-guide)
 
-An interactive course that teaches how Bitcoin works: 31 short lessons, each with something to click, change and break.
+An interactive course that teaches how Bitcoin works: 33 short lessons, each with something to click, change and break.
 
 - Live site: https://mrkazawa.github.io/bitcoin-guide/
 - Repo: github.com/mrkazawa/bitcoin-guide · Docker image: `yoktian/bitcoin-guide`
@@ -27,7 +27,7 @@ These rules are the project's philosophy. Every change must follow them. If a ch
 
 ## 2b. Why learners come back (keep these working)
 
-- **Visible finish line**: per-chapter "2/5" and overall "N of 31 passed". No "Continue" button (user removed it): the top-bar "Learn" link reopens the last lesson opened.
+- **Visible finish line**: per-chapter "2/5" and overall "N of 33 passed". No "Continue" button (user removed it): the top-bar "Learn" link reopens the last lesson opened.
 - **Short lessons that end in a win**: 3-7 minutes, completed only by passing the quiz.
 - **No review feature** (user decision): no spaced-review queue, no Review page. A missed quiz is retaken from the lesson.
 - **Chapter milestone**: passing the last quiz of a chapter shows an inline completion panel (lesson list, date, next chapter, copy-as-text) and shows the chapter done in the sidebar count. No confetti, no modal, no points, streaks or leaderboards.
@@ -72,7 +72,7 @@ A clean technical book: white page, near-black text, gray hairlines, real data i
 Status and keys (learned the hard way)
 - Lesson status has **two states only** (user decision): **empty gray ring** = not completed, **solid green circle with a check** = completed (quiz passed). No "read" or "in progress" state. Always with a text label (title/aria-label). **No legend** for it (user decision): the check mark explains itself. Never a ring with a center dot: it reads as a radio button.
 - The current page is marked with a neutral highlight (gray fill + bold), never the same green as "passed".
-- Show progress where it matters: "2/5" quizzes passed per chapter, "N of 31 passed" overall.
+- Show progress where it matters: "2/5" quizzes passed per chapter, "N of 33 passed" overall.
 - **Data charts** (dashboard): follow the dataviz rules. Chart hues are `--c1` green, `--c2` blue, `--c3` amber (validated for colour blindness in both themes); one hue per chart, never all three in one chart. Bars ≤ 24 px with a 4 px rounded end, square at the baseline; lines 2 px with a 10% area wash; hairline solid grid; reference lines 1.5 px dashed in text-2 with their label; values and labels in text colours, never the series colour. Charts draw at 1 SVG unit = 1 px so their text stays 14 px. Every chart has a hover/tap tooltip.
 - Every chart or drawing that uses color has a **legend with real swatches** (`legend()` in `ui/dom.js`: box, line, dash, dot, ring, outline) right under it. Never explain colors in prose ("green line = ...").
 

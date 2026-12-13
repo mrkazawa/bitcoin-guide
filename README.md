@@ -1,6 +1,6 @@
 # Bitcoin, Byte by Byte
 
-How Bitcoin works, from the shared ledger down to the bytes. 31 short lessons in 6 chapters, each with something to click, change and break: mine a block, step through SHA-256, sign with secp256k1, run Script one opcode at a time, decode real transactions from 2009, open a Lightning channel. A lesson counts as complete only when its quiz is passed.
+How Bitcoin works, from the shared ledger down to the bytes. 33 short lessons in 6 chapters, each with something to click, change and break: mine a block, step through SHA-256, sign with secp256k1, run Script one opcode at a time, decode real transactions from 2009, open a Lightning channel. A lesson counts as complete only when its quiz is passed.
 
 - **Website:** https://mrkazawa.github.io/bitcoin-guide/
 - **Docker image** (works offline once pulled):
