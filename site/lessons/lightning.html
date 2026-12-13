@@ -21,7 +21,7 @@
   <li>If you close alone, your own coins are held by a <g-t>timelock</g-t> (for example 144 blocks, about a day). During that wait, the other side can use the secret of a revoked split to take <em>everything</em> in the channel.</li>
 </ul>
 <div class="tip"><p>Open a new channel, pay Bob, then press <strong>Alice broadcasts an old split</strong>.</p></div>
-<p>The catch: someone must watch the chain during that wait. A wallet that is often offline can pay a watchtower to watch for it.</p>
+<p>The catch: someone must watch the chain during that wait. A wallet that is often offline can hand that job to a watchtower.</p>
 
 <h2>Paying through other people</h2>
 <p>You don’t need a channel with everyone. A payment can hop across several channels, and no hop can steal it, because each step is an <g-t>HTLC</g-t> (hash time-locked contract).</p>
