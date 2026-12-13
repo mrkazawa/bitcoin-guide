@@ -232,7 +232,7 @@ const shortHex = (x, n = 14) => (x.length > n * 2 + 1 ? `${x.slice(0, n)}…${x.
 // output types as mempool.space names them → label + the lesson that explains them
 const TYPES = {
   p2pkh: ['P2PKH', 'locking-scripts'], p2sh: ['P2SH', 'locking-scripts'], p2pk: ['P2PK', 'locking-scripts'], multisig: ['Bare multisig', 'locking-scripts'],
-  v0_p2wpkh: ['P2WPKH', 'segwit'], v0_p2wsh: ['P2WSH', 'segwit'], v1_p2tr: ['P2TR', 'taproot'], op_return: ['OP_RETURN', 'script'],
+  v0_p2wpkh: ['P2WPKH', 'segwit'], v0_p2wsh: ['P2WSH', 'segwit'], v1_p2tr: ['P2TR', 'taproot'], op_return: ['OP_RETURN', 'script'], anchor: ['P2A', 'locking-scripts'],
 };
 const type = (o) => TYPES[o?.scriptpubkey_type] || [o?.scriptpubkey_type ? 'Other' : '?', 'locking-scripts'];
 const SHOW = 6; // inputs/outputs listed before "+N more"

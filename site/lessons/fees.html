@@ -17,6 +17,7 @@
 <h2>The mempool</h2>
 <p>A new transaction first lands in each node’s <g-t>mempool</g-t>, a waiting room of valid but unconfirmed transactions. A block has limited space, so when the mempool holds more than one block’s worth, miners must choose.</p>
 <p>They pick by <g-t>fee rate</g-t>, not by total fee: sats per virtual byte (sat/vB). A big transaction must pay more to get the same priority.</p>
+<p>Nodes relay a transaction only if it pays at least 0.1 sat/vB, the default minimum since Bitcoin Core 29.1 (2025).</p>
 
 <div data-widget="mempool-sim"></div>
 

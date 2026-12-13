@@ -33,11 +33,13 @@ css('mempool-sim', `
 `);
 
 const CAP = 4000;            // toy block size in vB
+// fee rates a node relays: from 0.1 sat/vB (the default minimum since Bitcoin Core 29.1, 2025) upward
+const STOPS = [0.1, 0.2, 0.3, 0.5, 0.7, ...Array.from({ length: 150 }, (_, i) => i + 1)];
 const SIZES = [110, 141, 141, 141, 170, 225, 250, 300, 420, 560];
 const MAX_POOL = 64;
 const MINE_EVERY = 9000;     // ms (a "10-minute" block, sped up)
 const color = (r) => {
-  const t = Math.min(1, Math.log(r) / Math.log(120));
+  const t = Math.max(0, Math.min(1, Math.log(r) / Math.log(120)));
   return t < 0.6
     ? `color-mix(in srgb, var(--accent) ${Math.round((t / 0.6) * 100)}%, var(--surface-3))`
     : `color-mix(in srgb, var(--bad) ${Math.round(((t - 0.6) / 0.4) * 100)}%, var(--accent))`;
@@ -59,13 +61,14 @@ export default function mempoolSim(el) {
   const autoB = btn('Auto-mine: on', () => { auto = !auto; autoB.lastChild.textContent = `Auto-mine: ${auto ? 'on' : 'off'}`; lastMine = performance.now(); }, { cls: 'btn-sm' });
   const mineB = btn('Mine a block now', () => mine(), { cls: 'btn-sm' });
 
-  const rate = h('input.range', { type: 'range', min: 1, max: 150, value: 12 });
+  const rate = h('input.range', { type: 'range', min: 0, max: STOPS.length - 1, value: STOPS.indexOf(12), 'aria-label': 'Your fee rate' });
+  const rateV = () => STOPS[+rate.value];
   const rateOut = h('span.rate');
   const feeOut = h('span', { style: { fontSize: '14px', color: 'var(--text-2)' } });
   const msg = h('div.mp-msg', 'Pick a fee rate and broadcast your own transaction.');
   const sendB = btn('Broadcast my tx', () => sendYours(), { cls: 'btn-primary' });
   const MY_SIZE = 141;
-  const paintRate = () => { rateOut.textContent = `${rate.value} sat/vB`; feeOut.textContent = ` = ${fmt(rate.value * MY_SIZE)} sats fee for a ${MY_SIZE} vB tx`; sendB.lastChild.textContent = you ? 'Bump fee (RBF)' : 'Broadcast my tx'; };
+  const paintRate = () => { rateOut.textContent = `${rateV()} sat/vB`; feeOut.textContent = ` = ${fmt(Math.ceil(rateV() * MY_SIZE))} sats fee for a ${MY_SIZE} vB tx`; sendB.lastChild.textContent = you ? 'Bump fee (RBF)' : 'Broadcast my tx'; };
   rate.addEventListener('input', paintRate);
 
   body.append(
@@ -82,7 +85,7 @@ export default function mempoolSim(el) {
 
   const makeTx = (r, size, isYou = false) => {
     const t = { id: ++uid, size, rate: r, you: isYou };
-    t.el = h(`div.mp-tx${isYou ? '.you' : ''}`, { title: `${size} vB · ${r} sat/vB · fee ${fmt(size * r)} sats`, style: { width: `${Math.round(size / 9)}px`, background: color(r) } }, size / 9 > String(r).length * 8.5 + 4 ? String(r) : '');
+    t.el = h(`div.mp-tx${isYou ? '.you' : ''}`, { title: `${size} vB · ${r} sat/vB · fee ${fmt(Math.ceil(size * r))} sats`, style: { width: `${Math.round(size / 9)}px`, background: color(r) } }, size / 9 > String(r).length * 8.5 + 4 ? String(r) : '');
     return t;
   };
 
@@ -130,12 +133,13 @@ export default function mempoolSim(el) {
   };
 
   const randomRate = () => {
-    const base = Math.exp(Math.random() * Math.log(40));        // 1..40 log-uniform
-    return Math.max(1, Math.round(base * (0.6 + traffic * 0.6) + (traffic > 2 ? Math.random() * 40 : 0)));
+    const base = Math.exp(Math.log(0.1) + Math.random() * Math.log(400)); // 0.1..40 log-uniform
+    const r = base * (0.6 + traffic * 0.6) + (traffic > 2 ? Math.random() * 40 : 0);
+    return r < 1 ? Math.max(0.1, Math.round(r * 10) / 10) : Math.round(r);
   };
 
   const sendYours = () => {
-    const r = Number(rate.value);
+    const r = rateV();
     if (you) {
       if (r <= you.rate) { msg.textContent = `RBF needs a higher fee than your current ${you.rate} sat/vB.`; return; }
       pool.splice(pool.indexOf(you), 1); you.el.remove();
@@ -161,7 +165,7 @@ export default function mempoolSim(el) {
     await wait(800 + picked.length * 18);
     blockEl.classList.add('sealing');
     await wait(650);
-    const fees = picked.reduce((a, t) => a + t.size * t.rate, 0);
+    const fees = picked.reduce((a, t) => a + Math.ceil(t.size * t.rate), 0);
     const rates = picked.map((t) => t.rate).sort((a, b) => a - b);
     const mineHad = picked.find((t) => t.you);
     const bk = h(`div.bk${mineHad ? '.mine' : ''}`, h('b', `#${fmt(++height)}`), ` · ${picked.length} txs · fees ${fmt(fees)} sats`, h('br'),
@@ -171,7 +175,7 @@ export default function mempoolSim(el) {
     blockEl.replaceChildren(); blockEl.classList.remove('sealing'); capBar.style.width = '0';
     if (mineHad) {
       const secs = ((performance.now() - youT0) / 1000).toFixed(1);
-      msg.innerHTML = `<b style="color:var(--good)">Confirmed</b> in block #${fmt(height)} after ${secs}s at ${mineHad.rate} sat/vB (fee ${fmt(mineHad.rate * MY_SIZE)} sats).`;
+      msg.innerHTML = `<b style="color:var(--good)">Confirmed</b> in block #${fmt(height)} after ${secs}s at ${mineHad.rate} sat/vB (fee ${fmt(Math.ceil(mineHad.rate * MY_SIZE))} sats).`;
       toast('Your transaction is confirmed');
       you = null; paintRate();
     }

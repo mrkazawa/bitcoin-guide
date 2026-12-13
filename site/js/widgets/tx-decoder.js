@@ -69,7 +69,7 @@ export function addressOf(spk) {
     if (t === 'P2PKH') return base58CheckEncode(concat(Uint8Array.of(0), spk.subarray(3, 23)));
     if (t === 'P2SH') return base58CheckEncode(concat(Uint8Array.of(5), spk.subarray(2, 22)));
     if (t === 'P2WPKH' || t === 'P2WSH') return segwitEncode(spk.subarray(2), 0);
-    if (t === 'P2TR') return segwitEncode(spk.subarray(2), 1);
+    if (t === 'P2TR' || t === 'P2A') return segwitEncode(spk.subarray(2), 1);
     if (t === 'P2PK') return '(no address: the full public key is in the script)';
   } catch { /* ignore */ }
   return null;

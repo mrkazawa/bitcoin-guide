@@ -34,12 +34,12 @@
 
 <div data-widget="target-lab"></div>
 
-<div class="tip"><p>Pick “Genesis” and choose <strong>Laptop CPU</strong>: a few minutes per block, which is how early miners did it. Now pick “2024 era” and see why nobody mines on a laptop any more.</p></div>
+<div class="tip"><p>Pick “Genesis” and choose <strong>Laptop CPU</strong>: a few minutes per block, which is how early miners did it. Now pick “2026” and see why nobody mines on a laptop any more.</p></div>
 
 <h2>Difficulty: a friendlier number</h2>
 <p>Targets are hard to compare by eye, so people quote <g-t>difficulty</g-t>:</p>
 <p style="text-align:center;font:600 1.05rem var(--mono);color:var(--text)">difficulty = genesis target ÷ current target</p>
-<p>Difficulty 1 means the genesis target. Difficulty 86 trillion means a valid hash is 86 trillion times rarer. On average a miner needs about difficulty × 2³² hashes to find one block.</p>
+<p>Difficulty 1 means the genesis target. Difficulty 135 trillion (late 2026) means a valid hash is 135 trillion times rarer. On average a miner needs about difficulty × 2³² hashes to find one block.</p>
 
 <div class="note"><p>The target is not fixed. Every 2,016 blocks the network adjusts it to keep blocks about 10 minutes apart. That is the <a data-l="difficulty-adjustment">next lesson</a>.</p></div>
 
@@ -60,6 +60,6 @@
   {"q":"The difficulty is about 100 trillion (10¹⁴). Roughly how many hashes does the whole network need, on average, to find one block?","a":["About 4.3 × 10²³","About 10¹⁴","About 4.3 × 10⁹","About 2²⁵⁶"],"why":"Expected work ≈ difficulty × 2³² = 10¹⁴ × 4.3 × 10⁹. About 4.3 × 10⁹ is the work at difficulty 1, and difficulty alone leaves out the 2³² factor."},
   {"q":"A friend says: “A block is valid if its hash starts with 19 zeros.” What is wrong with that?","a":["The rule is hash &lt; target; two hashes with the same zeros can fall on opposite sides of it","Nothing; the number of zeros is fixed in the protocol and never changes","The rule is about zero bytes in the nonce, not zeros in the hash","It should be 19 zeros at the end of the hash, since hashes are stored reversed"],"why":"The zeros are only a side effect of the hash being a small number. The real rule compares the hash with the target, which also changes over time."},
   {"q":"In the target lab with the genesis bits <code>1d00ffff</code>, at least how many leading zero bits must a valid hash have?","input":["32"],"hint":"The target is 0x00000000ffff… in hex.","why":"The target begins with 8 hex zeros = 32 zero bits, so any hash below it has at least 32 leading zero bits. Having 32 is not enough on its own; the hash must still be below the target."},
-  {"q":"A 10 MH/s laptop finds a genesis-difficulty block in about 7 minutes. About how long would it need at difficulty 86 trillion?","a":["Over a billion years","About 10 minutes, since the network keeps blocks at 10 minutes","About 600 days","About 86 years"],"why":"86 trillion × 2³² hashes ÷ 10⁷ hashes per second is about 3.7 × 10¹⁶ seconds, over a billion years. The 10-minute average is for the whole network’s hashrate, not for one machine."},
+  {"q":"A 10 MH/s laptop finds a genesis-difficulty block in about 7 minutes. About how long would it need at difficulty 135 trillion?","a":["Over a billion years","About 10 minutes, since the network keeps blocks at 10 minutes","About 600 days","About 135 years"],"why":"135 trillion × 2³² hashes ÷ 10⁷ hashes per second is about 5.8 × 10¹⁶ seconds, over a billion years. The 10-minute average is for the whole network’s hashrate, not for one machine."},
   {"q":"Compared with the genesis bits <code>1d00ffff</code>, what are the regtest bits <code>207fffff</code>?","a":["A much larger target, so difficulty is far below 1","A much smaller target, so difficulty is far above 1","The same target written in a different form","Exactly half the genesis target, because the mantissa starts with 7f"],"why":"Exponent 0x20 = 32 bytes with mantissa 7fffff gives a target near 2²⁵⁵, far above the genesis target, so difficulty is about 5 × 10⁻¹⁰. Test networks use it so blocks are found instantly."}
 ]</script></div>

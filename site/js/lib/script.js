@@ -147,6 +147,7 @@ export const templates = {
   p2wsh: (h256) => concat(Uint8Array.of(0), pushData(h256)),
   p2tr: (x32) => concat(Uint8Array.of(OP.OP_1), pushData(x32)),
   multisig: (m, pubs) => concat(Uint8Array.of(0x50 + m), ...pubs.map(pushData), Uint8Array.of(0x50 + pubs.length, OP.OP_CHECKMULTISIG)),
+  p2a: () => Uint8Array.of(OP.OP_1, 2, 0x4e, 0x73), // pay-to-anchor: witness v1, 2-byte program 4e73, no key
   opReturn: (data) => concat(Uint8Array.of(OP.OP_RETURN), pushData(data)),
 };
 
@@ -158,6 +159,7 @@ export function classify(script) {
   if (n === 22 && s[0] === 0 && s[1] === 20) return 'P2WPKH';
   if (n === 34 && s[0] === 0 && s[1] === 32) return 'P2WSH';
   if (n === 34 && s[0] === 0x51 && s[1] === 32) return 'P2TR';
+  if (n === 4 && s[0] === 0x51 && s[1] === 2 && s[2] === 0x4e && s[3] === 0x73) return 'P2A';
   if ((n === 35 && s[0] === 33) || (n === 67 && s[0] === 65)) if (s[n - 1] === 0xac) return 'P2PK';
   if (n > 0 && s[0] === 0x6a) return 'OP_RETURN';
   if (n > 0 && s[n - 1] === 0xae) return 'P2MS';

@@ -83,6 +83,7 @@ export const GLOSSARY = {
   p2ms: { t: 'P2MS', d: 'Bare multisig: m-of-n public keys written directly in the output.', l: 'locking-scripts' },
   p2wpkh: { t: 'P2WPKH', d: 'Native SegWit pay-to-pubkey-hash. Addresses start with bc1q.', l: 'locking-scripts' },
   p2wsh: { t: 'P2WSH', d: 'Native SegWit pay-to-script-hash (32-byte SHA-256). Long bc1q addresses.', l: 'locking-scripts' },
+  p2a: { t: 'P2A', d: 'Pay-to-anchor: a tiny keyless output (OP_1 <4e73>) that anyone can spend, used to bump a fee with CPFP. Standard since 2024.', l: 'locking-scripts' },
   p2tr: { t: 'P2TR', d: 'Pay to Taproot: locked to a tweaked public key. Addresses start with bc1p.', l: 'taproot' },
   multisig: { t: 'Multisig', d: 'Requires m signatures from a set of n keys, such as 2-of-3.', l: 'locking-scripts' },
   segwit: { t: 'SegWit', d: 'Segregated Witness (2017): moves signatures into a separate witness area, fixing malleability and raising capacity.', l: 'segwit' },

@@ -64,10 +64,10 @@ export default function weightCalc(el, opts) {
   if (opts.view === 'tx') return segwitTx(el);
   const { body, setFoot } = frame(el, { title: 'Weight & fee calculator', sub: 'Move the sliders to compare four address types.' });
   const st = { nIn: 1, nOut: 2, rate: 10 };
-  const slider = (key, label, min, max, unit) => {
+  const slider = (key, label, min, max, unit, stops) => {
     const val = h('b');
-    const r = h('input.range', { type: 'range', min, max, value: st[key] });
-    const upd = () => { st[key] = +r.value; val.textContent = `${r.value}${unit}`; paint(); };
+    const r = stops ? h('input.range', { type: 'range', min: 0, max: stops.length - 1, value: stops.indexOf(st[key]) }) : h('input.range', { type: 'range', min, max, value: st[key] });
+    const upd = () => { st[key] = stops ? stops[+r.value] : +r.value; val.textContent = `${st[key]}${unit}`; paint(); };
     r.addEventListener('input', upd);
     val.textContent = `${st[key]}${unit}`;
     return h('div.field', h('label', label, val), r);
@@ -79,7 +79,7 @@ export default function weightCalc(el, opts) {
     return { t, row, base, wit, vb, fee, save };
   });
   body.append(
-    h('div.wc-ctrl', slider('nIn', 'Inputs', 1, 10, ''), slider('nOut', 'Outputs', 1, 5, ''), slider('rate', 'Fee rate', 1, 100, ' sat/vB')),
+    h('div.wc-ctrl', slider('nIn', 'Inputs', 1, 10, ''), slider('nOut', 'Outputs', 1, 5, ''), slider('rate', 'Fee rate', 0, 0, ' sat/vB', [0.1, 0.2, 0.3, 0.5, 0.7, ...Array.from({ length: 100 }, (_, i) => i + 1)])),
     h('div.wc-rows', rows.map((r) => r.row)),
     h('div.wc-key', h('span.k1', 'Base bytes (weight ×4)'), h('span.k2', 'Witness bytes (weight ×1)'), h('span', 'Bar length = weight')));
   setFoot(h('span', 'Typical sizes: 72-byte ECDSA signature, 33-byte compressed key, 64-byte Schnorr signature. Real sizes vary by a byte or two.'));
@@ -94,7 +94,7 @@ export default function weightCalc(el, opts) {
       r.wit.style.width = `${(s.wit / max) * 100}%`;
       r.row.title = `base ${s.base} B · witness ${s.wit} B · weight ${s.weight} WU`;
       countTo(r.vb, s.vsize, { dur: 500, format: (n) => `${fmt(n)} vB` });
-      r.fee.textContent = `${fmt(s.vsize * st.rate)} sats fee`;
+      r.fee.textContent = `${fmt(Math.ceil(s.vsize * st.rate))} sats fee`;
       r.save.style.color = k === 0 ? 'var(--muted)' : '';
       r.save.textContent = k === 0 ? `${fmt(s.weight)} WU` : `${Math.round((1 - s.vsize / legacy.vsize) * 100)}% cheaper`;
     });
