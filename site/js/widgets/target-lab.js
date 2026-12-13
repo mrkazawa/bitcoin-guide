@@ -33,7 +33,7 @@ css('target-lab', `
 const TWO256 = 1n << 256n;
 const PRESETS = [
   ['1d00ffff', 'Genesis (2009)'],
-  ['17034219', '2024 era (approx.)'],
+  ['17034219', '2024 era (block 840,000)'],
   ['1b0404cb', '2010 era (approx.)'],
   ['207fffff', 'Regtest (easiest)'],
 ];

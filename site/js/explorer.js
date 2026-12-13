@@ -435,7 +435,7 @@ function explain(f, tx, t, cb) {
   if (f.key === 'version') return [f.label, String(v), null, 'tx-anatomy'];
   if (f.key === 'marker' || f.key === 'flag') return [f.label, `0x0${v}`, null, 'segwit'];
   if (f.key === 'incount' || f.key === 'outcount') return [f.label, fmt(v), null, 'tx-anatomy'];
-  if (f.key === 'locktime') return [f.label, String(v), v === 0 ? 'No lock: valid in any block.' : v < 5e8 ? `Not valid before block ${fmt(v)}.` : `Not valid before ${new Date(v * 1000).toUTCString()}.`, 'tx-anatomy'];
+  if (f.key === 'locktime') return [f.label, String(v), v === 0 ? 'No lock: valid in any block.' : v < 5e8 ? `Can only be mined after block ${fmt(v)}.` : `Can only be mined after ${new Date(v * 1000).toUTCString()}.`, 'tx-anatomy'];
   if (kind === 'in') {
     const x = t.vin[i];
     if (cb && sub === 'txid') return [f.label, 'All zeros', 'A coinbase spends no earlier coin.', 'supply'];
@@ -443,7 +443,7 @@ function explain(f, tx, t, cb) {
     if (sub === 'vout') return [f.label, cb ? '0xffffffff' : String(v), cb ? null : `Output ${v} of that transaction.`, 'transactions-basics'];
     if (sub === 'slen') return [f.label, `${fmt(v)} bytes`, null, 'tx-anatomy'];
     if (sub === 'script') return [f.label, shortHex(v), cb ? 'Block height, then whatever the miner wants to write.' : v ? null : 'Empty: the proof sits in the witness instead.', cb ? 'supply' : 'script'];
-    if (sub === 'seq') return [f.label, `0x${v.toString(16).padStart(8, '0')}`, v === 0xffffffff ? 'Final.' : v >= 0xfffffffe ? 'Final, but the locktime applies.' : 'Signals replace-by-fee or a relative timelock.', 'tx-anatomy'];
+    if (sub === 'seq') return [f.label, `0x${v.toString(16).padStart(8, '0')}`, v === 0xffffffff ? 'Final.' : v >= 0xfffffffe ? 'Final, but the locktime applies.' : 'Can set a relative timelock (and once signalled RBF; nodes now allow replacement anyway).', 'tx-anatomy'];
   }
   if (kind === 'out') {
     const o = t.vout[i];

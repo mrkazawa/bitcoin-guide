@@ -1,7 +1,7 @@
 <p class="tldr">Nodes pass transactions and blocks to their peers, and when they disagree, every node follows the chain with the most work.</p>
 
 <h2>Gossip</h2>
-<p>Each <g-t>node</g-t> connects to a handful of <g-t k="peer">peers</g-t>. When it hears something new and valid, it checks it and passes it on. Within seconds, a message reaches the whole network. No node is in charge.</p>
+<p>Each <g-t>node</g-t> connects to a handful of <g-t k="peer">peers</g-t>. When it hears something new, it checks it and passes it on only if it is valid. Within seconds, a message reaches the whole network. No node is in charge.</p>
 
 <h2>The mempool</h2>
 <p>A new transaction waits in each node’s <g-t>mempool</g-t>, a waiting room for unconfirmed transactions. Miners pick transactions from their mempool to build the next block. When a block arrives, nodes remove its transactions from their mempool.</p>
@@ -13,7 +13,7 @@
 <h2>When two miners win at once</h2>
 <p>Blocks take time to cross the network. Sometimes two miners find a block at the same height within seconds. Half the network sees one first, half sees the other: a temporary <g-t>fork</g-t>.</p>
 <ol class="steps">
-  <li>Each node keeps the block it saw first and mines on top of it.</li>
+  <li>Each node keeps the block it saw first; miners build the next block on top of it.</li>
   <li>The next block lands on one side, making that chain longer.</li>
   <li>Every node now follows that longer branch. Nodes that had the other block switch over: this is a <g-t>reorg</g-t>. The losing block becomes a <g-t k="stale block">stale block</g-t>, and any of its transactions not in the winning branch go back to waiting.</li>
 </ol>

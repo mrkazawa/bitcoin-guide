@@ -2,7 +2,7 @@
 
 <h2>The puzzle</h2>
 <p>A <g-t>miner</g-t> takes a block it wants to publish and hashes it. A block counts only if its hash is below the network’s <g-t>target</g-t>. In our toy version, that means it starts with enough zeros.</p>
-<p>Hashes are unpredictable, so there is no shortcut. The miner changes one small field, the <g-t>nonce</g-t>, and hashes again. And again. Billions of times.</p>
+<p>Hashes are unpredictable, so there is no shortcut. The miner changes one small field, the <g-t>nonce</g-t>, and hashes again, over and over.</p>
 
 <figure class="fig"><svg viewBox="0 0 410 194" role="img" aria-label="Mining loop: hash the block with a nonce; if the hash is not below the target, add 1 to the nonce and repeat; if it is, publish the block">
 <defs><marker id="ah-mine" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
@@ -27,7 +27,7 @@
 <div class="tip"><p>Click + a few times by hand. Then press <strong>Start mining</strong>. Raise the difficulty one zero at a time: each zero makes it about 16× harder.</p></div>
 
 <h2>Hard to find, easy to check</h2>
-<p>Finding a valid nonce took your browser thousands of tries. Checking it takes one hash. That asymmetry is <g-t>proof of work</g-t>: anyone can verify, in a millisecond, that a miner spent real effort.</p>
+<p>Finding a valid nonce took your browser thousands of tries. Checking it takes one hash. That asymmetry is <g-t>proof of work</g-t>: anyone can verify, instantly, that a miner spent real effort.</p>
 
 <h2>It’s a lottery</h2>
 <ul>
@@ -35,7 +35,7 @@
   <li>Sometimes you win fast (lucky), sometimes slowly (unlucky), but the average is predictable.</li>
   <li>More hashing power = more tickets per second = a bigger share of the blocks.</li>
 </ul>
-<p>Real miners compute hundreds of trillions of hashes per second. The network sets the target so that someone wins about every 10 minutes. See <a data-l="difficulty-adjustment"></a> for how.</p>
+<p>A single mining machine computes hundreds of trillions of hashes per second. The network sets the target so that someone wins about every 10 minutes. See <a data-l="difficulty-adjustment"></a> for how.</p>
 
 <h2>Why bother?</h2>
 <p>The winner adds the block and collects the <g-t>block reward</g-t>: newly created bitcoin plus every fee in the block. This pays miners to secure the chain, and it’s the only way new bitcoin enters circulation.</p>

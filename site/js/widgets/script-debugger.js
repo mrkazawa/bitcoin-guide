@@ -92,7 +92,7 @@ function presets() {
   }
   {
     const lock = `850000 OP_CHECKLOCKTIMEVERIFY OP_DROP ${hx(hexToBytes(PUB.bob))} OP_CHECKSIG`;
-    P.timelock = { label: 'Timelock', unlock: hx(sign(KEYS.bob, lk(lock))), lock, desc: 'Bob can spend only from block 850,000. This transaction’s locktime is 850,000. Change the lock to 900000 and it fails.' };
+    P.timelock = { label: 'Timelock', unlock: hx(sign(KEYS.bob, lk(lock))), lock, desc: 'Bob can spend only after block 850,000. This transaction’s locktime is 850,000. Change the lock to 900000 and it fails.' };
   }
   {
     const lock = `OP_IF ${hx(hexToBytes(PUB.alice))} OP_ELSE ${hx(hexToBytes(PUB.bob))} OP_ENDIF OP_CHECKSIG`;

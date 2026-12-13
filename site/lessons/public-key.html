@@ -31,7 +31,7 @@
     <tr><td>Compressed</td><td>33</td><td><code>02</code> (y even) or <code>03</code> (y odd) + x</td></tr>
   </tbody>
 </table>
-<p>Early wallets (2009-2012) used uncompressed keys. Today everything uses compressed keys; SegWit even requires them. Smaller keys mean smaller transactions and lower fees.</p>
+<p>Early wallets (2009-2012) used uncompressed keys. Today wallets use compressed keys, and SegWit requires them. Taproot goes further and keeps only x (32 bytes). Smaller keys mean smaller transactions and lower fees.</p>
 <div class="note"><p>Compressed and uncompressed versions of the same key give <strong>different addresses</strong>, because the address is a hash of the exact bytes.</p></div>
 
 <div class="key">

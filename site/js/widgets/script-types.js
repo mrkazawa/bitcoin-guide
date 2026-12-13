@@ -29,7 +29,7 @@ const TYPES = {
   P2WPKH: { spk: templates.p2wpkh(hash160(pub)), unlock: 'witness: <signature> <public key>', year: 2017, blurb: 'SegWit version 0 + a 20-byte key hash. The signature moves to the witness, which costs less.' },
   P2WSH: { spk: templates.p2wsh(sha256(ms)), unlock: 'witness: <sigs…> <witness script>', year: 2017, blurb: 'SegWit version of P2SH, with a 32-byte SHA-256 for extra security.' },
   P2TR: { spk: templates.p2tr(xonly(0xa11cen)), unlock: 'witness: <schnorr signature>  (or a script path)', year: 2021, blurb: 'Taproot: version 1 + a 32-byte tweaked key. A single key and a complex script tree look the same on chain.' },
-  OP_RETURN: { spk: templates.opReturn(utf8('hello, bitcoin')), unlock: 'nothing: it can never be spent', year: 2014, blurb: 'Provably unspendable. Used to put up to 80 bytes of data in the chain.' },
+  OP_RETURN: { spk: templates.opReturn(utf8('hello, bitcoin')), unlock: 'nothing: it can never be spent', year: 2014, blurb: 'Provably unspendable. Used to put data in the chain: up to 80 bytes by default until Bitcoin Core 30 (2025) raised the limit.' },
 };
 
 function fieldsFor(spk) {

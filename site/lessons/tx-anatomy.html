@@ -44,7 +44,7 @@
 <p>The <g-t>scriptsig</g-t> next to it proves the right to spend: here, just a <g-t>signature</g-t>. You will verify that exact signature in <a data-l="signing"></a>.</p>
 
 <h2>The TXID</h2>
-<p>A transaction’s ID is its fingerprint: <code>HASH256(bytes)</code>, written in reverse byte order. Change one byte and the ID changes, so you can’t edit a transaction once others refer to it.</p>
+<p>A transaction’s ID is its fingerprint: <code>HASH256(bytes)</code>, written in reverse byte order (for SegWit, the bytes without the witness). Change one byte and the ID changes, so you can’t edit a transaction once others refer to it.</p>
 
 <h2>Coinbase and SegWit</h2>
 <p>Switch the decoder to <strong>Genesis coinbase</strong>. A <g-t>coinbase</g-t> input points to nothing (all zeros). Its scriptSig can hold any data: Satoshi put a newspaper headline there.</p>
@@ -56,7 +56,7 @@
     <li>Inputs reference earlier outputs by TXID + VOUT and carry the unlocking proof.</li>
     <li>Outputs hold an amount in satoshis and a locking script.</li>
     <li>Integers are little-endian; counts and lengths are varints.</li>
-    <li>TXID = HASH256 of the transaction, shown byte-reversed.</li>
+    <li>TXID = HASH256 of the transaction (minus any witness), shown byte-reversed.</li>
   </ul>
 </div>
 
@@ -66,7 +66,7 @@
   {"q":"In block 170’s raw bytes, the input’s previous-TXID field begins <code>c997a5e5…</code>, but the decoder shows it as <code>0437cd7f…a597c9</code>. Why?","a":["TXIDs are shown byte-reversed; it is the same 32-byte hash","The decoder hashes the field again before showing it","The first bytes are a length prefix that the decoder strips","The input points to a different transaction than the bytes say"],"why":"Hashes sit in raw data “backwards” and are shown byte-reversed by convention, so both strings are the same hash. Nothing is re-hashed or stripped."},
   {"q":"Where in a transaction’s input is the amount of the coin being spent?","a":["Nowhere: it sits in the earlier output the input points to","In an 8-byte amount field right after the vout","Inside the scriptSig, right next to the signature","In the 4-byte sequence field at the end of the input"],"why":"An input is just TXID + VOUT, an unlocking script and a sequence. Nodes look up the amount in the UTXO it points to; only outputs carry amounts."},
   {"q":"An input has VOUT <code>01000000</code>. Which output of the earlier transaction does it spend?","a":["The second one (index 1, counting from 0)","The first one (outputs are numbered from 1)","The output whose amount is exactly 1 BTC","Output number 16,777,216 of that transaction"],"why":"VOUT is a little-endian 4-byte index starting at 0, so <code>01000000</code> = 1 = the second output. Reading it big-endian gives 16,777,216."},
-  {"q":"After broadcasting, someone changes the amount of one output by 1 sat and re-signs nothing else. What happens to the TXID?","a":["It changes completely, since the TXID hashes every byte","It stays the same: the TXID is fixed when first broadcast","Only the last byte of the TXID changes","It stays the same: amounts are not part of the TXID"],"why":"The TXID is a hash of the serialized transaction, so any one-byte edit gives an unrelated ID. Hashes don’t change “a little”."},
+  {"q":"After broadcasting, someone changes the amount of one output by 1 sat and re-signs nothing else. What happens to the TXID?","a":["It changes completely: the amount is hashed into it","It stays the same: the TXID is fixed when first broadcast","Only the last byte of the TXID changes","It stays the same: amounts are not part of the TXID"],"why":"The TXID is a hash of the serialized transaction, so any one-byte edit gives an unrelated ID. Hashes don’t change “a little”."},
   {"q":"You decode a transaction whose only input has a previous TXID of 32 zero bytes. What is it?","a":["A coinbase: it creates new coins and spends no earlier output","An invalid transaction spending a coin that does not exist","A SegWit transaction whose signature moved to the witness","A transaction that burns the coins of its input"],"why":"All-zero outpoints mark a coinbase, the miner’s reward transaction; its scriptSig can hold arbitrary data like the Genesis headline. It isn’t invalid, because it spends nothing."},
   {"q":"A transaction starts <code>02000000 00 01 …</code>: the 4-byte version is followed by <code>00 01</code>. What does that tell you?","a":["It is SegWit: marker 00, flag 01, and a witness later","It has zero inputs and exactly one output","Its version is 0x0001, a newer format","It is a coinbase, since 00 means no earlier output"],"why":"A real transaction can’t have 0 inputs, so <code>00 01</code> after the version is the SegWit marker and flag. The signatures then live in the witness."},
   {"q":"A non-SegWit transaction ends with the 4 bytes <code>10270000</code>. What locktime value do they encode?","input":["10000","10,000"],"hint":"Locktime is a 4-byte little-endian integer.","why":"Reversed: <code>00002710</code> = 10,000, so it can’t be mined before block 10,000. Reading it big-endian (270,991,360) is the classic mistake."},

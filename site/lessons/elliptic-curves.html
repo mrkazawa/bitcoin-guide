@@ -1,4 +1,4 @@
-<p class="tldr">On an elliptic curve you can “add” points together; multiplying a point by a number is fast, but undoing it is practically impossible, and that one-way trick is what makes Bitcoin keys work.</p>
+<p class="tldr">On an elliptic curve you can “add” points; multiplying a point by a number is fast, undoing it is practically impossible, and that one-way trick makes Bitcoin keys work.</p>
 
 <h2>The curve</h2>
 <p>Bitcoin uses the <g-t>elliptic curve</g-t> <strong>y² = x³ + 7</strong>, called <g-t>secp256k1</g-t>. Over normal numbers it’s a smooth curve, symmetric above and below the x-axis.</p>
@@ -26,7 +26,7 @@
 <p>Compute a few values of k·G: each hop lands somewhere unpredictable. Then switch to <strong>Find k</strong> and try to recover the secret. Being close to k doesn’t help at all.</p>
 
 <h2>Easy forward, impossible back</h2>
-<p>Computers find k·G quickly with “double and add”: for a 256-bit k that’s only about 256 doublings plus some additions. But given the result, finding k means trying values one by one. This is the <strong>discrete logarithm problem</strong>.</p>
+<p>Computers find k·G quickly with “double and add”: for a 256-bit k that’s only about 256 doublings plus some additions. But given the result, there is no shortcut back to k: even the best known attack needs about 2¹²⁸ steps. This is the <strong>discrete logarithm problem</strong>.</p>
 
 <figure class="fig"><svg viewBox="0 0 460 110" role="img" aria-label="Double and add for k equals 13: G, doubled to 2G, plus G is 3G, doubled to 6G, doubled to 12G, plus G is 13G">
 <defs><marker id="ah-dbl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
@@ -62,7 +62,7 @@
     <tr><td>G (x coordinate)</td><td><code>79be667e…16f81798</code></td></tr>
   </tbody>
 </table>
-<p>Your <g-t>private key</g-t> is k. Your <g-t>public key</g-t> is k·G. Anyone can check your public key, but nobody can work back to k. You’ll do this for real in <a data-l="public-key"></a>.</p>
+<p>Your <g-t>private key</g-t> is k. Your <g-t>public key</g-t> is k·G. Anyone can see your public key, but nobody can work back to k. You’ll do this for real in <a data-l="public-key"></a>.</p>
 
 <div class="key">
   <ul>

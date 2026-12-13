@@ -36,7 +36,7 @@
 
 <div data-widget="hash-playground" data-opts='{"mode":"avalanche","a":"Bitcoin","b":"bitcoin"}'></div>
 
-<p>Highlighted squares are bits that differ. Change <code>bitcoin</code> to <code>Bitcoin</code> and the count stays near 128 out of 256.</p>
+<p>Highlighted squares are bits that differ. Change any single letter and the count stays near 128 out of 256.</p>
 
 <h2>Where Bitcoin uses hashes</h2>
 <table>
@@ -44,7 +44,7 @@
   <tbody>
     <tr><td><g-t k="hash256">HASH256</g-t></td><td>SHA-256 twice</td><td>Block hashes, <g-t k="txid">TXIDs</g-t>, checksums</td></tr>
     <tr><td><g-t k="hash160">HASH160</g-t></td><td><g-t k="ripemd-160">RIPEMD-160</g-t> of SHA-256 (20 bytes)</td><td>Addresses</td></tr>
-    <tr><td>SHA-256</td><td>One pass</td><td>Signatures, Taproot, scripts</td></tr>
+    <tr><td>SHA-256</td><td>One pass</td><td>Taproot, SegWit script hashes</td></tr>
   </tbody>
 </table>
 <p>Switch the algorithm buttons in the first widget to try each one.</p>

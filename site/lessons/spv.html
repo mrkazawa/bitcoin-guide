@@ -1,11 +1,11 @@
 <p class="tldr">A light wallet stores only the 80-byte block headers and checks that a payment is in a block with a Merkle proof of a few hundred bytes.</p>
 
 <h2>Full nodes vs light clients</h2>
-<p>A <g-t>full node</g-t> downloads every block and checks every rule: about 700 GB today. A phone can’t do that. The whitepaper describes a lighter way: <g-t>spv</g-t> (Simplified Payment Verification).</p>
+<p>A <g-t>full node</g-t> downloads every block and checks every rule: hundreds of gigabytes. A phone can’t do that. The whitepaper describes a lighter way: <g-t>spv</g-t> (Simplified Payment Verification).</p>
 <table>
   <thead><tr><th></th><th>Full node</th><th>SPV client</th></tr></thead>
   <tbody>
-    <tr><td>Downloads</td><td>Every block</td><td>Only headers (~70 MB)</td></tr>
+    <tr><td>Downloads</td><td>Every block</td><td>Only headers (under 100 MB)</td></tr>
     <tr><td>Checks</td><td>Every transaction and rule</td><td>Proof of work, and that a tx is in a block</td></tr>
     <tr><td>Trusts</td><td>Nobody</td><td>That the most-work chain is valid</td></tr>
   </tbody>
@@ -65,7 +65,7 @@
   <li><strong>Absence.</strong> A node can hide a transaction from you by not sending it. Connecting to several nodes helps.</li>
   <li><strong>Privacy.</strong> Asking about your own transactions tells the node which ones are yours. Newer methods (compact block filters, BIP 157/158) let the wallet download filters and check locally instead.</li>
 </ul>
-<p>Running your own full node removes all three problems. It is the only way to verify everything yourself.</p>
+<p>Running your own full node removes all three problems.</p>
 
 <div class="key">
   <ul>
@@ -77,7 +77,7 @@
 </div>
 
 <div data-widget="quiz"><script type="application/json">[
-  {"q":"A light client stores every header of an 880,000-block chain. About how many megabytes is that (1 MB = 1,000,000 bytes)?","input":["70.4","70.4mb","70","70mb","70400000","70400000bytes"],"hint":"Each header is 80 bytes.","why":"880,000 × 80 bytes = 70,400,000 bytes ≈ 70 MB, compared with about 700 GB for the whole blockchain."},
+  {"q":"A light client stores every header of an 880,000-block chain. About how many megabytes is that (1 MB = 1,000,000 bytes)?","input":["70.4","70.4mb","70","70mb","70400000","70400000bytes"],"hint":"Each header is 80 bytes.","why":"880,000 × 80 bytes = 70,400,000 bytes ≈ 70 MB, compared with hundreds of gigabytes for the whole blockchain."},
   {"q":"Your payment is in a block with 3,000 transactions. How many sibling hashes does the full node send in the Merkle proof?","input":["12"],"hint":"Find the smallest power of 2 that is at least 3,000.","why":"2¹¹ = 2,048 is too small and 2¹² = 4,096 is enough, so the tree has 12 levels above the leaves and the proof has 12 sibling hashes (384 bytes)."},
   {"q":"A lying node wants your wallet to believe a fake payment is in block #880,003. Why does its proof fail?","a":["The hashes won’t end at the Merkle root in the header you already have, unless it finds a hash collision","It must sign the proof, and the wallet checks the node’s signature","The wallet re-downloads the whole block and compares","Merkle proofs are encrypted, so a fake one cannot be decrypted"],"why":"Hashing the fake transaction with any siblings gives a different root, and the real root sits in a header backed by proof of work. Matching it would need a hash collision."},
   {"q":"Why does an SPV client check the proof of work of every header, not just collect them?","a":["Otherwise a node could feed it made-up headers with any Merkle root it likes","Headers without proof of work are much larger and would not fit in a phone’s storage","The proof of work also proves that every transaction is valid","The client needs it to decrypt the transactions in each block"],"why":"Proof of work is what makes a header costly to fake and lets the client find the most-work chain. It says nothing about transaction validity, which SPV assumes."},

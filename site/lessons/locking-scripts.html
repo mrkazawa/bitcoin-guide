@@ -1,7 +1,7 @@
 <p class="tldr">A handful of standard locking scripts cover almost every coin; each newer one hides more and costs less to spend.</p>
 
 <h2>Eight ways to lock a coin</h2>
-<p>Any valid script could lock an output, but nodes only relay a few <em>standard</em> patterns. Each has an address format, so a sender only needs a short string.</p>
+<p>Any valid script could lock an output, but nodes only relay a few <em>standard</em> patterns. Most have an address format, so a sender only needs a short string.</p>
 
 <div data-widget="script-types"></div>
 
@@ -42,7 +42,7 @@
 
 <div class="key">
   <ul>
-    <li>Standard types: P2PK, P2PKH, P2MS, P2SH, P2WPKH, P2WSH, P2TR, OP_RETURN.</li>
+    <li>Main standard types: P2PK, P2PKH, P2MS, P2SH, P2WPKH, P2WSH, P2TR, OP_RETURN.</li>
     <li>Hashing the key (P2PKH) or the script (P2SH) makes outputs short and private until spent.</li>
     <li>P2SH runs in two phases: check the script’s hash, then run the script.</li>
     <li>SegWit outputs are <code>version + program</code>; the proof lives in the witness.</li>

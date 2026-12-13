@@ -33,7 +33,7 @@ export function parseTx(hex) {
     inp.scriptSig = b.slice(o, o + sl.value);
     f(`in${i}.script`, `Input ${i} · ScriptSig`, sl.value, bytesToHex(inp.scriptSig), 'script', 'Unlocking script: proves the right to spend (e.g. a signature, or signature + public key).');
     inp.sequence = readUintLE(b, o, 4);
-    f(`in${i}.seq`, `Input ${i} · Sequence`, 4, inp.sequence, 'input', '0xffffffff = final. Lower values enable RBF and relative timelocks.');
+    f(`in${i}.seq`, `Input ${i} · Sequence`, 4, inp.sequence, 'input', '0xffffffff = final. Lower values can set a relative timelock (and once signalled RBF).');
     inp.witness = [];
     tx.inputs.push(inp);
   }
@@ -144,7 +144,7 @@ export function parseHeader(hex) {
   const b = typeof hex === 'string' ? hexToBytes(hex) : hex;
   if (b.length !== 80) throw new Error('A block header is exactly 80 bytes');
   const fields = [
-    { key: 'version', label: 'Version', start: 0, end: 4, value: readUintLE(b, 0, 4), group: 'version', info: 'Block version. Today its bits also signal soft-fork readiness.' },
+    { key: 'version', label: 'Version', start: 0, end: 4, value: readUintLE(b, 0, 4), group: 'version', info: 'Block version. Since 2016 (BIP 9) its bits also signal soft-fork readiness.' },
     { key: 'prev', label: 'Previous block hash', start: 4, end: 36, value: bytesToHex(reverse(b.subarray(4, 36))), group: 'input', info: 'Hash of the block before this one. This is the "chain". Reversed byte order.' },
     { key: 'merkle', label: 'Merkle root', start: 36, end: 68, value: bytesToHex(reverse(b.subarray(36, 68))), group: 'output', info: 'One hash that commits to every transaction in the block.' },
     { key: 'time', label: 'Time', start: 68, end: 72, value: readUintLE(b, 68, 4), group: 'locktime', info: 'Unix timestamp chosen by the miner (seconds since 1970).' },

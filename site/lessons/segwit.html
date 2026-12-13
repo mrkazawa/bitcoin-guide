@@ -19,7 +19,7 @@
 
 <h2>Weight and virtual bytes</h2>
 <p>Blocks are now measured in <g-t>weight</g-t>:</p>
-<p style="text-align:center"><code>weight = base bytes × 4 + witness bytes × 1</code> &nbsp;·&nbsp; <code>vbytes = weight ÷ 4</code></p>
+<p style="text-align:center"><code>weight = base bytes × 4 + witness bytes × 1</code> &nbsp;·&nbsp; <code>vbytes = weight ÷ 4</code> (rounded up)</p>
 <p>A block may hold 4,000,000 weight units. Witness bytes are 4× cheaper, so <g-t k="fee rate">fee rates</g-t> are quoted in sat/<g-t k="vbyte">vB</g-t>. Moving signatures to the witness makes the same payment cheaper.</p>
 
 <div data-widget="weight-calc"></div>

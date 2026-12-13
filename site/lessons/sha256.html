@@ -1,16 +1,17 @@
 <p class="tldr">SHA-256 pads your message into 512-bit blocks, stretches each block into 64 words, then mixes them into eight registers over 64 rounds of simple bit operations.</p>
 
 <div class="note">
-  <p>This is an optional deep dive. You don’t need it to understand Bitcoin, but it shows there is no magic inside a hash: just additions, rotations and XORs, repeated many times.</p>
+  <p>Optional deep dive. It shows there is no magic inside a hash: just additions, rotations and XORs, repeated many times.</p>
 </div>
 
 <h2>The building blocks</h2>
 <p>Everything works on 32-bit words. Only a few operations are used:</p>
 <table>
-  <thead><tr><th>Symbol</th><th>Operation</th><th>Example (8 bits)</th></tr></thead>
+  <thead><tr><th>Symbol</th><th>Operation</th><th>Example</th></tr></thead>
   <tbody>
     <tr><td><code>⊕</code></td><td>XOR: 1 if the bits differ</td><td>1100 ⊕ 1010 = 0110</td></tr>
     <tr><td><code>∧</code></td><td>AND: 1 if both bits are 1</td><td>1100 ∧ 1010 = 1000</td></tr>
+    <tr><td><code>¬</code></td><td>NOT: flip every bit</td><td>¬1100 = 0011</td></tr>
     <tr><td><code>⋙ n</code></td><td>Rotate right: bits falling off the end come back at the front</td><td>0000 0011 ⋙ 1 = 1000 0001</td></tr>
     <tr><td><code>≫ n</code></td><td>Shift right: bits fall off, zeros come in</td><td>0000 0011 ≫ 1 = 0000 0001</td></tr>
     <tr><td><code>+</code></td><td>Addition mod 2³² (overflow wraps around)</td><td></td></tr>
@@ -62,7 +63,7 @@
 </div>
 
 <div data-widget="quiz"><script type="application/json">[
-  {"q":"How many 512-bit blocks does SHA-256 process for a 100-byte message?","input":["2"],"hint":"Message + 1 byte (0x80) + 8-byte length, rounded up to a multiple of 64 bytes.","why":"100 + 1 + 8 = 109 bytes, which needs 128 bytes = 2 blocks. Forgetting the padding and length would still give 2 here, but 1 block (64 bytes) is clearly too small."},
+  {"q":"How many 512-bit blocks does SHA-256 process for a 120-byte message?","input":["3"],"hint":"Message + 1 byte (0x80) + 8-byte length, rounded up to a multiple of 64 bytes.","why":"120 + 1 + 8 = 129 bytes, which needs 192 bytes = 3 blocks. Forgetting the 0x80 byte and the length gives the wrong answer 2."},
   {"q":"In the widget’s padding view for <code>abc</code>, the last 8 bytes hold the message length in bits. What is that length in decimal?","input":["24"],"hint":"abc is 3 bytes.","why":"3 bytes × 8 = 24 bits, which the widget shows as hex 18. The length is counted in bits, not bytes (3)."},
   {"q":"Rotate the 8-bit value <code>0000 0101</code> right by 1 (⋙ 1). Write the 8-bit result.","input":["10000010","1000 0010"],"hint":"In a rotation, the bit that falls off the right end comes back at the left.","why":"The last 1 wraps around to the front: 1000 0010. A shift (≫ 1) would drop it and give 0000 0010."},
   {"q":"SHA-256 adds 32-bit words mod 2³². What is <code>ffffffff + 00000002</code>? Answer in hex.","input":["00000001","1"],"hint":"ffffffff is the largest 32-bit value.","why":"The true sum is 1 00000001, which needs 33 bits; the carry is dropped, leaving 00000001. That lost carry is one reason the steps can’t be undone."},
