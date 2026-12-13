@@ -5,7 +5,7 @@
 const load = (path) => import(path).catch(async (err) => {
   if (!sessionStorage.getItem('bbb:healed') && navigator.onLine !== false) {
     sessionStorage.setItem('bbb:healed', '1');
-    try { for (const k of await caches.keys()) await caches.delete(k); } catch {}
+    try { for (const k of await caches.keys()) if (k.startsWith('bitcoin-guide-')) await caches.delete(k); } catch {}
     location.reload();
     return new Promise(() => {});
   }

@@ -4,11 +4,12 @@
 // newer copy in the background (that mixed old and new modules and broke pages).
 // A new deploy ships a new sw.js → new cache → the page reloads once (app.js).
 const VERSION = 'dev';
-const CACHE = 'bitcoin-guide-' + VERSION;
+const PREFIX = 'bitcoin-guide-';
+const CACHE = PREFIX + VERSION;
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
-  for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k);
+  for (const k of await caches.keys()) if (k.startsWith(PREFIX) && k !== CACHE) await caches.delete(k); // other sites share this origin
   await self.clients.claim();
 })()));
 
