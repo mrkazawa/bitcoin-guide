@@ -1,8 +1,8 @@
-<p class="tldr">The target is a huge number; a block is valid only if its hash, read as a number, is smaller than the target.</p>
+<p class="tldr">The target is a huge number; a block is valid only if its hash, read as a number, is no larger than the target.</p>
 
 <h2>“Below the target”, not “starts with zeros”</h2>
 <p>A block hash is 256 bits, so it is just a number between 0 and 2²⁵⁶. The <g-t>target</g-t> is another 256-bit number. The rule is a single comparison:</p>
-<p style="text-align:center;font:600 1.15rem var(--mono);color:var(--text)">hash &lt; target → valid block</p>
+<p style="text-align:center;font:600 1.15rem var(--mono);color:var(--text)">hash ≤ target → valid block</p>
 <p>Small numbers written in 64 hex digits start with zeros. That is why valid block hashes look like <code>0000000000000000000233…</code>. The zeros are a side effect, not the rule.</p>
 <figure class="fig"><svg viewBox="0 0 480 196" role="img" aria-label="Number line of all hashes from 0 to 2 to the 256. The genesis target sits about 1 in 4.3 billion of the way along. Zoomed in, hashes below the target are valid, hashes above are not.">
   <text class="sm t2" x="20" y="16">every possible hash</text>
@@ -14,7 +14,7 @@
   <path class="ln dash" d="M20 52L20 110M23 52L460 110"/>
   <rect class="goods" x="20" y="110" width="220" height="32"/>
   <rect class="bx" x="240" y="110" width="220" height="32"/>
-  <text class="sm" x="130" y="131" text-anchor="middle">hash &lt; target: valid</text>
+  <text class="sm" x="130" y="131" text-anchor="middle">hash ≤ target: valid</text>
   <text class="sm t2" x="350" y="131" text-anchor="middle">too big: invalid</text>
   <path class="ln ac" d="M240 102V150" stroke-width="1.5"/>
   <text class="mono sm" x="20" y="166">0</text>
@@ -45,7 +45,7 @@
 
 <div class="key">
   <ul>
-    <li>Valid block: HASH256(header), read as a number, is below the target.</li>
+    <li>Valid block: HASH256(header), read as a number, is at or below the target.</li>
     <li>The header stores the target as 4-byte <strong>bits</strong>: 1 exponent byte + 3 mantissa bytes.</li>
     <li>Smaller target = harder. Difficulty = genesis target ÷ current target.</li>
     <li>Expected work per block ≈ difficulty × 2³² hashes.</li>
@@ -58,7 +58,7 @@
   {"q":"Bits change from <code>1b0404cb</code> to <code>1a0404cb</code>. What happens to mining?","a":["The target is 256 times smaller, so a block is 256 times harder","The target is 256 times larger, so a block is 256 times easier","The target drops by only one unit, so almost nothing changes","The exponent counts zero bits, so a block is 2 times harder"],"why":"target = mantissa × 256^(exponent − 3), so lowering the exponent by one divides the target by 256. A smaller target means fewer hashes are below it."},
   {"q":"Bits = <code>1c7fff80</code>. What is the difficulty? (Genesis bits are <code>1d00ffff</code>.)","input":["2","2.0"],"hint":"Write both targets as mantissa × 256^25 and divide.","why":"Genesis target = 0xffff00 × 256²⁵ and this target = 0x7fff80 × 256²⁵. 0xffff00 ÷ 0x7fff80 = 2, so this target is half the genesis target."},
   {"q":"The difficulty is about 100 trillion (10¹⁴). Roughly how many hashes does the whole network need, on average, to find one block?","a":["About 4.3 × 10²³","About 10¹⁴","About 4.3 × 10⁹","About 2²⁵⁶"],"why":"Expected work ≈ difficulty × 2³² = 10¹⁴ × 4.3 × 10⁹. About 4.3 × 10⁹ is the work at difficulty 1, and difficulty alone leaves out the 2³² factor."},
-  {"q":"A friend says: “A block is valid if its hash starts with 19 zeros.” What is wrong with that?","a":["The rule is hash &lt; target; two hashes with the same zeros can fall on opposite sides of it","Nothing; the number of zeros is fixed in the protocol and never changes","The rule is about zero bytes in the nonce, not zeros in the hash","It should be 19 zeros at the end of the hash, since hashes are stored reversed"],"why":"The zeros are only a side effect of the hash being a small number. The real rule compares the hash with the target, which also changes over time."},
+  {"q":"A friend says: “A block is valid if its hash starts with 19 zeros.” What is wrong with that?","a":["The rule is hash ≤ target; two hashes with the same zeros can fall on opposite sides of it","Nothing; the number of zeros is fixed in the protocol and never changes","The rule is about zero bytes in the nonce, not zeros in the hash","It should be 19 zeros at the end of the hash, since hashes are stored reversed"],"why":"The zeros are only a side effect of the hash being a small number. The real rule compares the hash with the target, which also changes over time."},
   {"q":"In the target lab with the genesis bits <code>1d00ffff</code>, at least how many leading zero bits must a valid hash have?","input":["32"],"hint":"The target is 0x00000000ffff… in hex.","why":"The target begins with 8 hex zeros = 32 zero bits, so any hash below it has at least 32 leading zero bits. Having 32 is not enough on its own; the hash must still be below the target."},
   {"q":"A 10 MH/s laptop finds a genesis-difficulty block in about 7 minutes. About how long would it need at difficulty 135 trillion?","a":["Over a billion years","About 10 minutes, since the network keeps blocks at 10 minutes","About 600 days","About 135 years"],"why":"135 trillion × 2³² hashes ÷ 10⁷ hashes per second is about 5.8 × 10¹⁶ seconds, over a billion years. The 10-minute average is for the whole network’s hashrate, not for one machine."},
   {"q":"Compared with the genesis bits <code>1d00ffff</code>, what are the regtest bits <code>207fffff</code>?","a":["A much larger target, so difficulty is far below 1","A much smaller target, so difficulty is far above 1","The same target written in a different form","Exactly half the genesis target, because the mantissa starts with 7f"],"why":"Exponent 0x20 = 32 bytes with mantissa 7fffff gives a target near 2²⁵⁵, far above the genesis target, so difficulty is about 5 × 10⁻¹⁰. Test networks use it so blocks are found instantly."}

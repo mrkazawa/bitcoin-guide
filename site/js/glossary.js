@@ -26,7 +26,7 @@ export const GLOSSARY = {
   miner: { t: 'Miner', d: 'Someone who spends electricity hashing block headers to win the right to add the next block.', l: 'mining-basics' },
   nonce: { t: 'Nonce', d: '"Number used once": a 4-byte field in the header that miners change to get a new hash.', l: 'mining-basics' },
   'proof of work': { t: 'Proof of work', d: 'A hash below the target. It is hard to find but anyone can check it instantly.', l: 'mining-basics' },
-  target: { t: 'Target', d: 'A 256-bit number. A block is valid only if its hash is below it. Lower target = harder.', l: 'target' },
+  target: { t: 'Target', d: 'A 256-bit number. A block is valid only if its hash is at or below it. Lower target = harder.', l: 'target' },
   difficulty: { t: 'Difficulty', d: 'How many times harder the current target is than the easiest one ever allowed.', l: 'target' },
   bits: { t: 'Bits', d: 'The 4-byte compact encoding of the target inside the block header.', l: 'target' },
   hashrate: { t: 'Hashrate', d: 'How many hashes per second the miners compute in total.', l: 'difficulty-adjustment' },

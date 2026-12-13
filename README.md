@@ -13,7 +13,7 @@ How Bitcoin works, from the shared ledger down to the bytes. 30 short lessons in
 
 ## How it's built
 
-- Plain HTML, CSS and JavaScript modules in `site/`. No build step, no dependencies, no web fonts, no trackers.
+- Plain HTML, CSS and JavaScript modules in `site/`. No build step, no dependencies, no web fonts, no trackers. The home dashboard and the block explorer read live data from the public mempool.space API; everything else works offline.
 - The cryptography is written from scratch in `site/js/lib/` so students can read it: SHA-256, SHA-512, RIPEMD-160, HMAC, PBKDF2, secp256k1, ECDSA (RFC 6979), Schnorr (BIP 340), Base58Check, Bech32/Bech32m, BIP 32/39, Script and transactions.
 - `tests/` checks the library against known vectors and real chain data (genesis block, block 170, Satoshi's signature, BIP 32/173/340/350), validates every quiz pool, and enforces size budgets. The Docker build and CI run them.
 

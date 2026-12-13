@@ -34,12 +34,12 @@ export const CHAPTERS = [
     id: 'tx', n: 4, title: 'Transactions', blurb: 'Every byte of a real transaction.',
     lessons: [
       { id: 'tx-anatomy', title: 'Anatomy of a transaction', summary: 'Decode real bytes from 2009.', min: 6 },
-      { id: 'fees', title: 'Fees & the mempool', summary: 'Who gets in the next block?', min: 5 },
       { id: 'script', title: 'Script', summary: 'A tiny stack language that locks coins.', min: 7 },
       { id: 'locking-scripts', title: 'Locking script types', summary: 'P2PK → P2PKH → P2SH → P2WPKH → P2TR.', min: 6 },
       { id: 'signing', title: 'Signing a transaction', summary: 'Verify Satoshi’s signature yourself.', min: 7, deep: true },
       { id: 'segwit', title: 'SegWit', summary: 'Witness data, weight and vbytes.', min: 6 },
       { id: 'taproot', title: 'Taproot & Schnorr', summary: 'Simpler signatures, hidden scripts.', min: 6 },
+      { id: 'fees', title: 'Fees & the mempool', summary: 'Who gets in the next block?', min: 5 },
     ],
   },
   {

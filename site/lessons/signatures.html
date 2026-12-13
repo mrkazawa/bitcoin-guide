@@ -40,7 +40,7 @@
 <h2>ECDSA in three moves</h2>
 <p>Bitcoin’s original scheme is <g-t>ECDSA</g-t>, built on the curve from <a data-l="elliptic-curves"></a>. Here <strong>d</strong> is the private key, <strong>Q = d·G</strong> the public key, <strong>n</strong> the number of curve points.</p>
 <ol class="steps">
-  <li><strong>Hash</strong> the message: z = SHA-256(message).</li>
+  <li><strong>Hash</strong> the message: z = SHA-256(message). (Bitcoin hashes the transaction data twice; see <a data-l="signing"></a>.)</li>
   <li><strong>Pick a secret one-time number</strong> k and compute the point R = k·G. Let r = R.x mod n.</li>
   <li><strong>Mix it all together:</strong> s = k⁻¹ (z + r·d) mod n. The signature is the pair <strong>(r, s)</strong>.</li>
 </ol>

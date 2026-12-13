@@ -1,7 +1,7 @@
 <p class="tldr">A transaction is a short string of bytes: a version, a list of inputs (coins being spent), a list of outputs (new coins) and a locktime.</p>
 
 <h2>The real thing</h2>
-<p>Below is the very first payment from one person to another: Satoshi sending 10 BTC to Hal Finney in block 170, January 2009. Every node on the network has these exact 275 bytes.</p>
+<p>Below is the very first payment from one person to another: Satoshi sending 10 BTC to Hal Finney in block 170, January 2009. Every node that keeps the full chain stores these exact 275 bytes.</p>
 
 <div data-widget="tx-decoder" data-preset="tx170"></div>
 
@@ -11,12 +11,12 @@
 <table>
   <thead><tr><th>Field</th><th>Size</th><th>What it says</th></tr></thead>
   <tbody>
-    <tr><td><strong>Version</strong></td><td>4 bytes</td><td>Which rules apply. <code>01000000</code> = 1.</td></tr>
+    <tr><td><strong>Version</strong></td><td>4 bytes</td><td>Which rules apply. <code>01000000</code> = 1. Most transactions today use 2.</td></tr>
     <tr><td><strong>Input count</strong></td><td><g-t>varint</g-t></td><td>How many coins are being spent.</td></tr>
     <tr><td><strong><g-t>input</g-t></strong></td><td>41+ bytes</td><td>Which coin (<g-t>txid</g-t> + <g-t>vout</g-t>), the unlocking script, and a <g-t>sequence</g-t>.</td></tr>
     <tr><td><strong>Output count</strong></td><td>varint</td><td>How many new coins are created.</td></tr>
     <tr><td><strong><g-t>output</g-t></strong></td><td>9+ bytes</td><td>An amount in sats (8 bytes) and a locking script.</td></tr>
-    <tr><td><strong><g-t>locktime</g-t></strong></td><td>4 bytes</td><td>Earliest block or time it may be mined. Usually 0.</td></tr>
+    <tr><td><strong><g-t>locktime</g-t></strong></td><td>4 bytes</td><td>Block height or time after which it may be mined. 0 = no lock.</td></tr>
   </tbody>
 </table>
 
