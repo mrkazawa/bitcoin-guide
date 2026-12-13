@@ -53,11 +53,12 @@ export const CHAPTERS = [
     ],
   },
   {
-    id: 'security', n: 6, title: 'Network & Security', blurb: 'Forks, attacks and light clients.',
+    id: 'security', n: 6, title: 'Network & Security', blurb: 'Forks, attacks, light clients and Lightning.',
     lessons: [
       { id: 'forks', title: 'Forks & reorgs', summary: 'When two miners win at once.', min: 5 },
       { id: 'double-spend', title: 'Double-spend attacks', summary: 'Why you wait for confirmations.', min: 5 },
       { id: 'spv', title: 'Light clients & SPV', summary: 'Check a payment without the whole chain.', min: 5 },
+      { id: 'lightning', title: 'The Lightning Network', summary: 'Instant payments that settle on Bitcoin.', min: 6 },
     ],
   },
 ];
@@ -81,6 +82,7 @@ export const TOOLS = [
   { id: 'hd', widget: 'hd-tree', title: 'HD wallet explorer', desc: 'Derive keys from a seed.', group: 'Keys' },
   { id: 'tx', widget: 'tx-decoder', title: 'Transaction decoder', desc: 'Paste raw hex, see every field.', group: 'Transactions' },
   { id: 'script', widget: 'script-debugger', title: 'Script debugger', desc: 'Step through Bitcoin Script.', group: 'Transactions' },
+  { id: 'channel', widget: 'channel-lab', title: 'Payment channel', desc: 'Open, pay, close or cheat on Lightning.', group: 'Transactions' },
   { id: 'weight', widget: 'weight-calc', title: 'Weight calculator', desc: 'vbytes and fees for each address type.', group: 'Transactions' },
   { id: 'miner', widget: 'miner', title: 'Toy miner', desc: 'Search for a nonce yourself.', group: 'Blocks' },
   { id: 'merkle', widget: 'merkle-tree', title: 'Merkle tree builder', desc: 'Build trees and proofs.', group: 'Blocks' },

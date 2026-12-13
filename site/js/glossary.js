@@ -113,6 +113,10 @@ export const GLOSSARY = {
   entropy: { t: 'Entropy', d: 'Randomness. A wallet seed needs 128-256 bits of it.', l: 'private-key' },
   avalanche: { t: 'Avalanche effect', d: 'A tiny change to the input flips about half the output bits of a hash.', l: 'hashing' },
   'consensus': { t: 'Consensus', d: 'Every node applies the same rules to the same data, so they all agree on one ledger without a leader.', l: 'network-basics' },
+  'lightning network': { t: 'Lightning Network', d: 'A network of payment channels on top of Bitcoin. Payments are instant; only opening and closing a channel go on the blockchain.', l: 'lightning' },
+  'payment channel': { t: 'Payment channel', d: 'Coins locked in a 2-of-2 output that two parties re-split off the chain by signing new commitment transactions.', l: 'lightning' },
+  'commitment transaction': { t: 'Commitment transaction', d: 'A signed, unbroadcast transaction that pays out a channel’s current split. Each new one revokes the one before.', l: 'lightning' },
+  htlc: { t: 'HTLC', d: 'Hash time-locked contract: a payment claimable with the secret behind a hash before a deadline, otherwise refunded.', l: 'lightning' },
   'most work': { t: 'Most-work chain', d: 'Nodes follow the valid chain with the most total proof of work (often called the longest chain).', l: 'forks' },
 };
 
