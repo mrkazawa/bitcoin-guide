@@ -28,7 +28,7 @@ css('network-sim', `
 .ns-log b { color: var(--text); }
 `);
 
-const COLORS = ['var(--accent)', 'var(--info)', 'var(--good)', 'var(--violet)', 'var(--pink)', 'var(--teal)', 'var(--amber)'];
+const COLORS = ['var(--accent)', 'var(--info)', 'var(--good)', 'var(--violet)', 'var(--pink)', 'var(--teal)', 'var(--slate)'];
 const POS = [[90, 62], [250, 40], [420, 62], [505, 160], [405, 252], [230, 252], [70, 200], [262, 148]];
 const EDGES = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 0], [7, 0], [7, 2], [7, 4], [7, 5], [7, 6]];
 const MINERS = [0, 3, 6];

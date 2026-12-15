@@ -53,14 +53,14 @@ The site must feel instant on a cheap phone on a slow connection.
 
 ## 5. Design: must not look AI-made or templated
 
-### Our look: white paper, black ink, ledger green
+### Our look: white paper, black ink, Bitcoin orange
 
-A clean technical book: white page, near-black text, gray hairlines, real data in monospace. One accent, **ledger green** (a nod to "Bitcoin is a ledger"), marks only the thing that is active or actionable right now.
+A clean technical book: white page, near-black text, gray hairlines, real data in monospace. One accent, **Bitcoin orange**, marks only the thing that is active or actionable right now.
 
 | Token | Rule |
 |---|---|
-| Color | White (`--bg`), ink (`--text`), grays (`--text-2`, `--muted`, `--border*`). **Ledger green** `--accent` / `--accent-fill` (#0b6e4f; white `--accent-ink` on it) for: the primary button, the current step, the selected tab or item, links, changed bits. `--accent-soft` for selected rows. Semantic good/bad/info and byte-field colors only where they carry meaning, always paired with text or an icon. All colors are CSS variables in `css/base.css`; never hard-code colors in widgets. |
-| Dark theme | Neutral graphite (#121416), not navy, not pure black. Lighter green. Same rules, no glow. |
+| Color | White (`--bg`), ink (`--text`), grays (`--text-2`, `--muted`, `--border*`). **Bitcoin orange**: `--accent-fill` (#f7931a, fills only, with dark `--accent-ink` text on it) and `--accent` (burnt orange #854700 for text and strokes on the light theme, 7:1 on white; #f7931a on dark). Never put #f7931a text on white (2.3:1). Green now only means good/valid. Use the accent for: the primary button, the current step, the selected tab or item, links, changed bits. `--accent-soft` for selected rows. Semantic good/bad/info and byte-field colors only where they carry meaning, always paired with text or an icon. All colors are CSS variables in `css/base.css`; never hard-code colors in widgets. |
+| Dark theme | Neutral graphite (#121416), not navy, not pure black. Orange #f7931a for both text and fills. Same rules, no glow. |
 | Type | **Atkinson Hyperlegible** (`--sans`, self-hosted in `site/fonts/`, 400 and 700 only), made by the Braille Institute for legibility: sturdy strokes, I/l/1 and O/0 always distinct. Never a thin or light weight; use 400 for text and 700 for headings, labels and emphasis (500/600 snap to these). Hex, code, protocol numbers, section numbers: `--mono`. `--serif` only to quote print (the Times headline). Sentence case everywhere. |
 | Type size | **Body 17 px. Nothing below 14 px** (captions, labels, badges, hex, chart and figure labels included; the only exception is the 12 px `kbd` key cap). Smallest text ≥ 0.8 × body. De-emphasize with weight and color, never with tiny size. At most 3 sizes per component. Lesson figures never render below their viewBox width (they scroll sideways on phones), so their 14 px labels stay 14 px. The one exception: SVG text inside a widget drawing that scales with the panel may be set lower (never below 12) only if it renders ≥ 13 px at a 640 px panel; mark that line `/* svg-scaled */`. Full-width section dividers and table row lines are marked `/* divider */`. `tests/style.test.mjs` enforces all of this. |
 | Shape | Hairline 1 px borders. Radius `--r` (3 px) controls, `--r-lg` (6 px) max panels. **No shadows** except one subtle shadow on floating layers (popover, search, toast). |
