@@ -1,0 +1,63 @@
+<p class="tldr">Mining is guessing a number (the nonce) until the block’s hash falls below a target: hard to find, instant to check.</p>
+
+<h2>The puzzle</h2>
+<p>A <g-t>miner</g-t> takes a block it wants to publish and hashes it. A block counts only if its hash is below the network’s <g-t>target</g-t>. In our toy version, that means it starts with enough zeros.</p>
+<p>Hashes are unpredictable, so there is no shortcut. The miner changes one small field, the <g-t>nonce</g-t>, and hashes again, over and over.</p>
+
+<figure class="fig"><svg viewBox="0 0 410 194" role="img" aria-label="Mining loop: hash the block with a nonce; if the hash is not below the target, add 1 to the nonce and repeat; if it is, publish the block">
+<defs><marker id="ah-mine" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<rect x="10" y="54" width="110" height="40" rx="3" class="bx"/>
+<text x="65" y="79" text-anchor="middle">block + nonce</text>
+<rect x="150" y="54" width="90" height="40" rx="3" class="bx"/>
+<text x="195" y="79" text-anchor="middle">hash it</text>
+<path d="M260 74L330 44L400 74L330 104Z" class="bx2 ac"/>
+<text x="330" y="79" text-anchor="middle">below target?</text>
+<path d="M120 74H147" class="ln" marker-end="url(#ah-mine)"/>
+<path d="M240 74H257" class="ln" marker-end="url(#ah-mine)"/>
+<path d="M330 44V22H65V51" class="ln" marker-end="url(#ah-mine)"/>
+<text x="198" y="40" text-anchor="middle" class="mut sm">no: nonce + 1</text>
+<path d="M330 104V147" class="ln" marker-end="url(#ah-mine)"/>
+<text x="338" y="130" text-anchor="start" class="mut sm">yes</text>
+<rect x="270" y="150" width="120" height="36" rx="3" class="bx goods sgood"/>
+<text x="330" y="173" text-anchor="middle">publish block</text>
+</svg><figcaption>There is no shortcut: change the nonce, hash, compare, and repeat until the hash lands below the target.</figcaption></figure>
+
+<div data-widget="miner"></div>
+
+<div class="tip"><p>Click + a few times by hand. Then press <strong>Start mining</strong>. Raise the difficulty one zero at a time: each zero makes it about 16× harder.</p></div>
+
+<h2>Hard to find, easy to check</h2>
+<p>Finding a valid nonce took your browser thousands of tries. Checking it takes one hash. That asymmetry is <g-t>proof of work</g-t>: anyone can verify, instantly, that a miner spent real effort.</p>
+
+<h2>It’s a lottery</h2>
+<ul>
+  <li>Every hash is an independent ticket. Past failures don’t bring you closer.</li>
+  <li>Sometimes you win fast (lucky), sometimes slowly (unlucky), but the average is predictable.</li>
+  <li>More hashing power = more tickets per second = a bigger share of the blocks.</li>
+</ul>
+<p>A single mining machine computes hundreds of trillions of hashes per second. The network sets the target so that someone wins about every 10 minutes. See <a data-l="difficulty-adjustment"></a> for how.</p>
+
+<h2>Why bother?</h2>
+<p>The winner adds the block and collects the <g-t>block reward</g-t>: newly created bitcoin plus every fee in the block. This pays miners to secure the chain, and it’s the only way new bitcoin enters circulation.</p>
+
+<div class="key">
+  <ul>
+    <li>Miners change the nonce and re-hash until the hash is below the target.</li>
+    <li>Finding a valid hash is hard; checking it takes one hash.</li>
+    <li>Mining is a lottery: more hashes per second, more wins.</li>
+    <li>The winner earns new bitcoin plus fees.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"In the widget, what does the <em>Expected tries</em> box show when the difficulty is set to 4 leading zeros?","input":["65536","65,536","16^4"],"hint":"Each hex digit has 16 possible values.","why":"The chance of 4 leading hex zeros is 1 in 16<sup>4</sup> = 65,536. Answering 40,000 or 10,000 treats hex digits like decimal ones."},
+  {"q":"At 3 zeros (expected 4,096 tries) the widget finds a valid nonce after 2,048 tries. What luck factor does the <em>This block</em> box show?","input":["0.5","0.50","0.5x","0.50x","0.50×","0.5×"],"hint":"luck = tries ÷ expected tries","why":"2,048 ÷ 4,096 = 0.50×, a lucky block (below 1). A value above 1 would mean it took longer than average."},
+  {"q":"Going from 3 to 5 required leading hex zeros multiplies the expected work by about…","a":["256×","32×","2×","100×"],"why":"Each extra zero is 16× harder, so two extra zeros are 16 × 16 = 256×. 32× wrongly adds the factors (16 + 16) instead of multiplying."},
+  {"q":"A node receives a new block whose miner claims nonce 3,871,224 works. How much work does the node do to check it?","a":["One hash, compared with the target","Every nonce from 0 up to 3,871,224","About 10 minutes of hashing","Asking other miners whether they agree"],"why":"Checking means hashing the block once with that nonce and comparing with the target. Finding the nonce was the hard part; verifying is nearly instant."},
+  {"q":"At 3 zeros, the widget has already run 3× the expected tries without success. What is the chance that the next hash wins?","a":["Still 1 in 4,096, the same as the first try","Higher, because a win is now overdue","Lower, because this block is an unlucky one","Exactly 1 in 3, since it’s at 3× expected"],"why":"Every hash is an independent lottery ticket with the same 1-in-4,096 chance. Past failures don’t make a win more or less likely."},
+  {"q":"Miner X controls about 10% of all the hashing power. Over many blocks, what should it expect?","a":["To win about 10% of the blocks, at irregular times","To win exactly every 10th block, in turn","To win nothing, since the biggest miner wins all","To win about half, since each block is a coin flip"],"why":"More hashes per second means proportionally more lottery tickets, so about 10% of wins on average. Wins come randomly, not in a fixed rotation."},
+  {"q":"In the widget you found a valid nonce, then you edit one character of the block data. What about that nonce?","a":["Almost certainly no longer valid; the search starts over","Still valid, because the nonce itself didn’t change","Valid again if you add exactly 1 to it","Still valid, because the difficulty setting hasn’t changed at all"],"why":"The hash covers the data plus the nonce, so changing the data gives a completely new, unpredictable hash. The old nonce has no special link to the new data."},
+  {"q":"In real Bitcoin, what makes a block’s hash good enough?","a":["It is a number below the network’s target","It starts with exactly three zeros","It is the lowest hash found by any miner that round","It matches the previous block’s hash"],"why":"A block is valid when its hash is below the target; the ‘starts with zeros’ rule is the toy version of that. There is no contest for the lowest hash: the first valid one wins."},
+  {"q":"Real miners together compute an enormous number of hashes per second, yet blocks still arrive about every 10 minutes. Why?","a":["The target is set so the network needs about 10 minutes on average","Each miner is allowed only one attempt every 10 minutes","Nodes hold back new blocks for 10 minutes before relaying","A single SHA-256 hash takes about 10 minutes to compute on any hardware"],"why":"The network adjusts the target so that, given all the hashing power, someone wins about every 10 minutes. A single hash is very fast; it’s the number needed that is huge."},
+  {"q":"A miner’s winning block contains transactions paying 0.3 BTC in fees in total. What does the miner collect?","a":["New bitcoin plus the 0.3 BTC of fees","Only the 0.3 BTC of fees, nothing newly created","Only the new bitcoin; the fees go to relaying nodes","The new bitcoin; the fees go back to the senders"],"why":"The block reward is new bitcoin plus every fee in the block. Relaying nodes earn nothing, and fees are never refunded."}
+]</script></div>

@@ -1,0 +1,78 @@
+<p class="tldr">Lightning lets two people lock coins in a shared output and pay each other instantly by re-signing how it is split; only opening and closing the channel touch the blockchain.</p>
+
+<h2>Why a second layer</h2>
+<p>Every on-chain payment competes for block space and waits about 10 minutes for a <g-t>confirmation</g-t>. That suits a house purchase, not a coffee. The <g-t>Lightning Network</g-t> moves small, frequent payments off the chain and keeps the blockchain as the judge.</p>
+
+<h2>A payment channel</h2>
+<ol class="steps">
+  <li><strong>Open.</strong> A funding transaction locks coins in a 2-of-2 <g-t>multisig</g-t> output. Neither side can move them alone. One on-chain transaction.</li>
+  <li><strong>Pay.</strong> Both sign a new <g-t>commitment transaction</g-t>: a valid transaction that spends the funding output with a different split. They keep it instead of broadcasting it. Each payment is just a new split.</li>
+  <li><strong>Close.</strong> Broadcast the latest split. One more on-chain transaction, however many payments happened.</li>
+</ol>
+
+<div data-widget="channel-lab"></div>
+
+<div class="tip"><p>Open the channel and let Alice pay Bob a few times. Try to send more than she has left on her side. Then press <strong>Close together</strong> and count the on-chain transactions.</p></div>
+
+<h2>Why an old split is worthless</h2>
+<p>Old commitment transactions are still valid Bitcoin transactions, and an earlier one may pay you more. Two rules make broadcasting it a losing move:</p>
+<ul>
+  <li>When a new split is signed, each side hands the other a secret that <em>revokes</em> its old one.</li>
+  <li>If you close alone, your own coins are held by a <g-t>timelock</g-t> (for example 144 blocks, about a day). During that wait, the other side can use the secret of a revoked split to take <em>everything</em> in the channel.</li>
+</ul>
+<div class="tip"><p>Open a new channel, pay Bob, then press <strong>Alice broadcasts an old split</strong>.</p></div>
+<p>The catch: someone must watch the chain during that wait. A wallet that is often offline can hand that job to a watchtower.</p>
+
+<h2>Paying through other people</h2>
+<p>You don’t need a channel with everyone. A payment can hop across several channels, and no hop can steal it, because each step is an <g-t>HTLC</g-t> (hash time-locked contract).</p>
+<figure class="fig"><svg viewBox="0 0 480 206" role="img" aria-label="Alice has a channel with Bob, and Bob with Carol. Step 1: Carol's invoice gives Alice H, the hash of a secret. Step 2: Alice offers Bob 10,010 sats and Bob offers Carol 10,000 sats, both locked to H. Step 3: Carol reveals the secret to Bob, and Bob to Alice.">
+  <defs><marker id="ah-ln" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah" d="M0 0L8 4L0 8z"/></marker></defs>
+  <path class="ln" d="M90 24H200M280 24H390"/>
+  <g class="sm mut" text-anchor="middle"><text x="145" y="18">channel</text><text x="335" y="18">channel</text></g>
+  <rect class="bx" x="10" y="8" width="80" height="32" rx="3"/><rect class="bx" x="200" y="8" width="80" height="32" rx="3"/><rect class="bx" x="390" y="8" width="80" height="32" rx="3"/>
+  <g class="b" text-anchor="middle"><text x="50" y="29">Alice</text><text x="240" y="29">Bob</text><text x="430" y="29">Carol</text></g>
+  <text class="sm" x="10" y="70"><tspan class="b">1</tspan>  Carol’s invoice: H = hash(secret)</text>
+  <path class="ln" marker-end="url(#ah-ln)" d="M426 82H54"/>
+  <text class="sm" x="10" y="112"><tspan class="b">2</tspan>  Each hop pays the next, locked to H</text>
+  <path class="ln ac" marker-end="url(#ah-ln)" d="M54 124H234"/><path class="ln ac" marker-end="url(#ah-ln)" d="M246 124H426"/>
+  <g class="mono sm" text-anchor="middle"><text x="145" y="142">10,010 sats</text><text x="335" y="142">10,000 sats</text></g>
+  <text class="sm" x="10" y="170"><tspan class="b">3</tspan>  The secret comes back and unlocks each one</text>
+  <path class="ln dash" marker-end="url(#ah-ln)" d="M426 182H246"/><path class="ln dash" marker-end="url(#ah-ln)" d="M234 182H54"/>
+  <g class="sm t2" text-anchor="middle"><text x="145" y="200">secret</text><text x="335" y="200">secret</text></g>
+</svg><figcaption>Carol can collect from Bob only by revealing the secret, and that same secret lets Bob collect from Alice. Bob keeps the 10 sats difference as his fee.</figcaption></figure>
+<p>If the secret never appears, every offer expires and the coins return to their senders. Each hop sees only the hop before and after it, not who is paying whom.</p>
+
+<h2>The trade-offs</h2>
+<table>
+  <thead><tr><th></th><th>On-chain</th><th>Lightning</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Speed</strong></td><td>About 10 minutes per confirmation</td><td>A second or two</td></tr>
+    <tr><td><strong>Fee</strong></td><td>By transaction size</td><td>A small fee per hop, mostly by amount</td></tr>
+    <tr><td><strong>Limit</strong></td><td>Block space</td><td>The coins on your side of your channels</td></tr>
+    <tr><td><strong>You must</strong></td><td>Nothing after broadcasting</td><td>Be online to receive, and watch for old splits</td></tr>
+  </tbody>
+</table>
+<p>You can send only what sits on your side of a channel, and receive only what sits on the other side.</p>
+
+<div class="key">
+  <ul>
+    <li>A channel is a 2-of-2 output. Payments are re-signed splits kept off the chain.</li>
+    <li>Any number of payments cost two on-chain transactions: open and close.</li>
+    <li>Broadcasting a revoked split lets the other side take the whole channel.</li>
+    <li>HTLCs link channels: one secret unlocks every hop, or every hop expires.</li>
+    <li>You can send only what is on your side of the channel.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"Alice and Bob open a channel, make 500 payments to each other, then press <strong>Close together</strong>. How many on-chain transactions did all of this need?","input":["2","two"],"hint":"Count what the widget shows under “On the blockchain”.","why":"Only the funding transaction and the closing transaction are broadcast. The 500 payments were re-signed splits that never left the channel."},
+  {"q":"A new 1,000,000-sat channel starts with everything on Alice’s side. Alice pays Bob 300,000 sats, then Bob pays Alice 50,000. How many sats are on Alice’s side now?","input":["750000","750000sats","750000 sats"],"hint":"Each payment moves sats from the sender’s side to the other side.","why":"1,000,000 − 300,000 + 50,000 = 750,000. Bob holds the other 250,000; the total never changes."},
+  {"q":"In a 1,000,000-sat channel Alice has 200,000 sats on her side. She tries to pay Bob 300,000 through it. What happens?","a":["It fails: she can send only what is on her side","It works: the channel holds 1,000,000 sats","It works, and Bob lends her the missing 100,000","It fails: payments over 250,000 sats need a block"],"why":"The channel’s total is fixed and each side owns part of it. Alice can move at most her own 200,000, whatever the channel’s capacity."},
+  {"q":"Alice has paid Bob several times. She then broadcasts an old split from when she still had every coin. What does the widget show?","a":["Bob takes the whole channel with the revoked split’s secret","Alice gets the old amounts, because that transaction is valid","Miners reject it, since nodes know it is out of date","The channel reopens with the latest split restored"],"why":"The old transaction is valid, so the chain accepts it. But Alice revoked it by giving Bob its secret, and during her waiting period he uses it to take everything."},
+  {"q":"Alice closes alone with the latest split. Bob’s coins are spendable at once, but hers wait 144 blocks. What is that wait for?","a":["It gives Bob time to punish her if the split was old","It lets miners collect a larger closing fee","It is the six-confirmation rule, applied to channels","It gives Alice time to cancel the close"],"why":"Her output is delayed so that Bob has time to claim it if the split she broadcast was revoked. For the latest split nothing happens, and she gets her coins after the wait."},
+  {"q":"Where is the current balance of an open channel recorded?","a":["In the latest commitment transaction, held by both sides","In the funding transaction on the blockchain","In every node’s mempool, until the channel closes","In a ledger kept by Lightning routing nodes"],"why":"The blockchain only shows the funding output and its total. The split lives in the latest signed commitment transaction, which stays off the chain until someone closes."},
+  {"q":"Alice pays Carol through Bob. Bob wants to keep Alice’s coins without paying Carol. Why can’t he?","a":["He can claim from Alice only with the secret Carol reveals when he pays her","Carol’s node would see the theft and close every channel he has","Lightning nodes are licensed and would lose their deposit","Alice signs the payment only after Carol confirms it on chain"],"why":"Both offers are locked to the same hash. Bob learns the secret only when Carol uses it to collect from him, so he cannot be paid without paying."},
+  {"q":"Carol must receive 10,000 sats and Bob charges a 10-sat routing fee. How many sats does Alice offer Bob?","input":["10010","10010sats","10010 sats"],"hint":"Bob passes on the payment and keeps his fee.","why":"Alice offers 10,010. Bob forwards 10,000 to Carol and keeps the 10-sat difference."},
+  {"q":"In a routed payment, Carol never reveals the secret. What happens to the coins Alice and Bob offered?","a":["The offers expire and the coins go back","Bob keeps Alice’s coins as the routing node","They stay locked until both channels close","Miners collect them as an unclaimed fee"],"why":"An HTLC has a deadline. Without the secret nobody can claim it, so after the timeout each offer is cancelled and the coins stay with their sender."},
+  {"q":"Dana’s wallet is offline for a month. What is her real risk on Lightning?","a":["An old split is broadcast and nobody punishes it","Her channel closes itself after two weeks without payments","Her coins are spent by routing nodes while she is away","Her seed phrase expires and the channel is lost"],"why":"The penalty only works if someone claims it during the waiting period. That is why an offline wallet needs a watchtower. Being offline also means she cannot receive."}
+]</script></div>

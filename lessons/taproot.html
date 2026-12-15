@@ -1,0 +1,72 @@
+<p class="tldr">Taproot (2021) adds Schnorr signatures and hides spending conditions in a tree, so most payments look like a simple single-key spend.</p>
+
+<h2>Schnorr signatures</h2>
+<p><g-t k="schnorr">Schnorr</g-t> signatures (BIP 340) do the same job as <g-t>ECDSA</g-t> with simpler math:</p>
+<p style="text-align:center"><code>s = k + e·d</code> &nbsp; where &nbsp; <code>e = hash(R ‖ P ‖ message)</code></p>
+<ul>
+  <li><strong>Always 64 bytes</strong> (R.x and s), with no DER wrapping. ECDSA needs about 71-72.</li>
+  <li><strong>x-only keys</strong>: 32 bytes. The y-coordinate is always taken to be even, so the 02/03 prefix is dropped.</li>
+  <li><strong>Tagged hashes</strong> (<code>H<sub>tag</sub>(x) = SHA256(SHA256(tag) ‖ SHA256(tag) ‖ x)</code>) keep hashes for different purposes apart.</li>
+</ul>
+
+<div data-widget="schnorr-lab" data-opts='{"tab":"sign"}'></div>
+
+<h2>Keys that add up</h2>
+<p>The formula is linear, so keys and signatures can be added. Two people can make one combined key, sign together, and produce one ordinary signature. A 2-of-2 <g-t>multisig</g-t> then looks exactly like one person paying.</p>
+
+<div data-widget="schnorr-lab" data-opts='{"tab":"agg"}'></div>
+
+<h2>Script trees (MAST)</h2>
+<p>Coins often need backup conditions, such as "Alice alone after a year". <g-t>Taproot</g-t> puts each condition in a leaf of a <g-t>merkle tree</g-t>. The <g-t k="merkle root">root</g-t> is mixed into the key:</p>
+<p style="text-align:center"><code>Q = P + hash(P ‖ root)·G</code></p>
+<p>The output only shows <em>Q</em> (address <code>bc1p…</code>, a <g-t>P2TR</g-t> output). There are two ways to spend it:</p>
+<ul>
+  <li><strong>Key path</strong>: everyone agrees and signs for <em>Q</em>. One 64-byte signature. The tree stays secret forever.</li>
+  <li><strong>Script path</strong>: reveal just one leaf, plus the sibling hashes that prove it was in the tree. The other leaves stay hidden.</li>
+</ul>
+<figure class="fig"><svg viewBox="0 0 480 196" role="img" aria-label="Internal key P and the root of a script tree with leaves A, B and C combine into Q = P + t·G, where t = hash(P ‖ root). The output shows only Q. Spend by key path, one 64-byte signature, or by script path, revealing one leaf plus P and the sibling hashes">
+<defs><marker id="ah-tr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 1L10 5L0 9z"/></marker></defs>
+<rect class="bx" x="0" y="8" width="150" height="36" rx="3"/><text x="75" y="31" text-anchor="middle">internal key <tspan class="mono b">P</tspan></text>
+<path class="ln" d="M82 96L32 122M82 96L130 133L110 168M130 133L162 168"/>
+<g text-anchor="middle">
+<rect class="bx2" x="60" y="74" width="44" height="22" rx="3"/><text class="sm" x="82" y="90">root</text>
+<rect class="bx" x="10" y="122" width="44" height="22" rx="3"/><text class="sm" x="32" y="138">C</text>
+<rect class="bx" x="88" y="168" width="44" height="22" rx="3"/><text class="sm" x="110" y="184">A</text>
+<rect class="bx" x="140" y="168" width="44" height="22" rx="3"/><text class="sm" x="162" y="184">B</text>
+<rect class="acs ac" x="204" y="62" width="110" height="40" rx="3" stroke-width="1.4"/><text class="mono" x="259" y="87">Q = P + t·G</text>
+<text class="mut sm" x="259" y="122">t = hash(P ‖ root)</text>
+<text class="mut sm" x="259" y="140">the output shows only Q</text>
+</g>
+<text class="mut sm" x="0" y="184">script tree</text>
+<g class="ln" marker-end="url(#ah-tr)"><path d="M152 30L202 68"/><path d="M106 85H202"/><path d="M316 72L348 44"/><path d="M316 92L348 136"/></g>
+<rect class="bx" x="350" y="8" width="130" height="72" rx="4"/>
+<text class="b" x="362" y="30">Key path</text><text class="t2 sm" x="362" y="50">one 64-byte sig;</text><text class="t2 sm" x="362" y="68">tree stays secret</text>
+<rect class="bx" x="350" y="96" width="130" height="94" rx="4"/>
+<text class="b" x="362" y="118">Script path</text><text class="t2 sm" x="362" y="138">reveal one leaf,</text><text class="t2 sm" x="362" y="156">plus P and the</text><text class="t2 sm" x="362" y="174">sibling hashes</text>
+</svg><figcaption>Q hides both the internal key and the tree. Sign for Q (key path), or open one leaf with its proof (script path).</figcaption></figure>
+
+<div data-widget="schnorr-lab" data-opts='{"tab":"tree"}'></div>
+
+<div class="tip"><p>Compare <strong>Leaf A</strong> with <strong>Leaf C</strong>: the deeper leaf needs one more 32-byte hash in its control block.</p></div>
+
+<div class="key">
+  <ul>
+    <li>Schnorr: <code>s = k + e·d</code>, 64-byte signatures, 32-byte x-only public keys.</li>
+    <li>Linearity lets keys and signatures be combined (MuSig2), so multisig looks like a single signer.</li>
+    <li>A P2TR output commits to an internal key plus an optional tree of scripts.</li>
+    <li>Key-path spends reveal nothing about the scripts. Script-path spends reveal only the leaf used.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"In the <strong>Script tree</strong> tab, spending Leaf C needs a 65-byte control block. How many bytes does the control block for Leaf A need?","input":["97","97bytes","97b"],"hint":"Leaf A sits one level deeper","why":"Leaf A needs two sibling hashes (Leaf B and Leaf C) instead of one, so 65 + 32 = 97 bytes."},
+  {"q":"A Taproot output commits to a balanced tree of 8 script leaves. How many sibling hashes must the control block contain to spend any one leaf?","input":["3","three"],"hint":"One hash per level between the leaf and the root","why":"8 leaves form a tree 3 levels deep (2³ = 8), so proving one leaf takes 3 sibling hashes, not 7: the other leaves are folded into branch hashes."},
+  {"q":"Alice and Bob spend a P2TR output by the key path. What can an observer learn about its script tree?","a":["Nothing: it looks like one 64-byte signature for Q","The Merkle root, so the commitment can be checked","The internal key P, plus the signature for Q","All leaf hashes, though not the scripts themselves"],"why":"The witness is a single Schnorr signature for Q. Nobody can even tell a tree exists; the root and leaf hashes are only needed on a script path."},
+  {"q":"In the Script tree tab, the coins are spent with Leaf C. What is revealed about Leaf A and Leaf B?","a":["Only their combined branch hash, not their own hashes","Both of their leaf hashes, each listed as a sibling of Leaf C","Both scripts, so the root can be recomputed","Leaf A’s hash, while Leaf B stays fully hidden"],"why":"Leaf C’s only sibling is the branch above A and B, so just that one hash goes into the control block. Their individual hashes and scripts stay hidden."},
+  {"q":"In the Script tree tab, the coins are spent with Leaf A. What is revealed about Leaf B?","a":["Only its hash, as a sibling in the control block","Its full script, so the verifier can check the whole branch","Nothing at all, not even its hash","Its public keys, but not its opcodes"],"why":"To rebuild the branch above A and B, the verifier needs B’s leaf hash, but never its script. Leaf C is likewise revealed only as a hash."},
+  {"q":"In <strong>Sign &amp; verify</strong>, you sign a message and then change one character of it. What happens?","a":["e changes, so s·G = R + e·P no longer holds","It stays valid: only R.x is checked against the message","It stays valid, because the public key is unchanged","s updates by itself, so the signature stays valid"],"why":"The challenge e = hash(R ‖ P ‖ message), so a new message gives a new e. The old s was computed for the old e and fails the check."},
+  {"q":"A wallet switches a single-key input from ECDSA to Schnorr. What happens to the signature size?","a":["A fixed 64 bytes instead of about 71-72 DER bytes","A fixed 72 bytes, exactly the same as DER-encoded ECDSA","About 33 bytes, the size of a compressed key","It now grows with the length of the message"],"why":"A Schnorr signature is R.x (32 bytes) plus s (32 bytes), with no DER wrapping. The message is hashed first, so its length never matters."},
+  {"q":"In the Key aggregation tab, why can Alice’s and Bob’s partial signatures simply be added?","a":["s = k + e·d is linear, so the sum fits the summed key and nonce","Hashes are linear, so hash(a) + hash(b) = hash(a + b)","DER encoding lets two signatures be concatenated into one","ECDSA allows several signatures to share one key"],"why":"(k₁ + e·d₁) + (k₂ + e·d₂) = (k₁ + k₂) + e·(d₁ + d₂): a valid signature for P = A + B with nonce R = R₁ + R₂. Hashes are not linear at all."},
+  {"q":"The widget warns that adding public keys directly is insecure. What attack does MuSig2 prevent?","a":["A rogue key chosen to cancel out the other signer’s key","Recovering a private key from a 64-byte signature","Forging a signature without knowing any private key","Replaying an old signature to authorize a different, newer transaction"],"why":"With a plain sum, a cheater can pick a key that subtracts yours and sign alone. MuSig2 (BIP 327) weights every key with a hash, so cancelling is impossible."},
+  {"q":"Coins already sit at a P2TR output Q. The owners later add a fourth leaf to their script tree. What happens?","a":["The root and Q change, so the existing coins still follow the old tree","Q stays the same, because only P goes into the address","The coins switch to the new tree automatically","Only the key path stops working for these coins"],"why":"Q = P + hash(P ‖ root)·G, so any change to the tree changes Q and the address. The coins at the old Q remain committed to the old root."}
+]</script></div>

@@ -1,0 +1,81 @@
+<p class="tldr">A transaction destroys some coins you own and creates new coins for someone else, plus change back to you.</p>
+
+<h2>Coins, not balances</h2>
+<p>Bitcoin has no accounts and no balance numbers. It has <g-t k="utxo">UTXOs</g-t> (unspent transaction outputs). Think of each one as a coin with a value written on it, locked so that only its owner can spend it.</p>
+<p>Your wallet balance is just the total of all the UTXOs your keys can unlock.</p>
+
+<h2>Inputs and outputs</h2>
+<p>A <g-t>transaction</g-t> has two sides:</p>
+<ul>
+  <li><strong><g-t k="input">Inputs</g-t></strong>: the coins you spend. Each one points to an earlier output and carries proof (a <g-t>signature</g-t>) that you may spend it.</li>
+  <li><strong><g-t k="output">Outputs</g-t></strong>: the new coins being created. Each one has an amount and a lock that says who can spend it next.</li>
+</ul>
+<p>Coins are spent <strong>whole</strong>. Paying 0.6 BTC with a 1.3 BTC coin destroys the whole coin and creates two new ones: 0.6 for the recipient and the rest back to you as <g-t>change</g-t>.</p>
+
+<div data-widget="utxo-builder"></div>
+
+<div class="tip"><p>Pay Bob 0.6 BTC using only the 1.3 BTC coin. Then try 0.6 BTC with the 0.5, 0.08 and 0.03 coins together. Watch which coins disappear and which appear.</p></div>
+
+<h2>The fee is what’s left over</h2>
+<p>There is no "fee" field. The <g-t>fee</g-t> is whatever the outputs don’t claim:</p>
+<p style="text-align:center"><code>fee = total inputs − total outputs</code></p>
+<p>The <g-t>miner</g-t> who puts the transaction in a block collects it. Forget the change output and the whole remainder becomes a (very generous) fee.</p>
+
+<h2>A chain of ownership</h2>
+<p>Every input points to an output of an older transaction, which pointed to an older one, and so on. Follow the links back and every coin leads to a block reward that created it. Nodes check that each input exists and is still unspent, so no coin can be spent twice.</p>
+
+<figure class="fig"><svg viewBox="0 0 486 186" role="img" aria-label="A block reward output of 3.125 BTC is spent by transaction A, whose 1.3 BTC output is spent by transaction B, which pays Bob 0.6 and returns 0.6999 as change">
+<defs><marker id="ah-own" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<text x="32" y="61" text-anchor="end" class="mut sm">in</text>
+<text x="32" y="105" text-anchor="end" class="mut sm">out</text>
+<text x="100" y="22" text-anchor="middle" class="t2 sm b">Block reward</text>
+<rect x="40" y="32" width="120" height="124" rx="3" class="bx"/>
+<line x1="40" y1="80" x2="160" y2="80" class="ln"/>
+<text x="100" y="61" text-anchor="middle" class="mut sm">new coins</text>
+<rect x="48" y="88" width="104" height="26" rx="3" class="bx2"/>
+<text x="100" y="106" text-anchor="middle" class="sm"><tspan class="mono">3.125</tspan></text>
+<text x="255" y="22" text-anchor="middle" class="t2 sm b">Tx A</text>
+<rect x="190" y="32" width="130" height="124" rx="3" class="bx"/>
+<line x1="190" y1="80" x2="320" y2="80" class="ln"/>
+<rect x="198" y="43" width="114" height="26" rx="3" class="bx2"/>
+<text x="255" y="61" text-anchor="middle" class="sm"><tspan class="mono">3.125</tspan></text>
+<rect x="198" y="88" width="114" height="26" rx="3" class="bx acs"/>
+<text x="255" y="106" text-anchor="middle" class="sm"><tspan class="mono">1.3</tspan> you</text>
+<rect x="198" y="120" width="114" height="26" rx="3" class="bx2"/>
+<text x="255" y="138" text-anchor="middle" class="sm"><tspan class="mono">1.8245</tspan></text>
+<text x="255" y="176" text-anchor="middle" class="mut sm">fee 0.0005</text>
+<text x="415" y="22" text-anchor="middle" class="t2 sm b">Tx B</text>
+<rect x="350" y="32" width="130" height="124" rx="3" class="bx"/>
+<line x1="350" y1="80" x2="480" y2="80" class="ln"/>
+<rect x="358" y="43" width="114" height="26" rx="3" class="bx acs"/>
+<text x="415" y="61" text-anchor="middle" class="sm"><tspan class="mono">1.3</tspan></text>
+<rect x="358" y="88" width="114" height="26" rx="3" class="bx2"/>
+<text x="415" y="106" text-anchor="middle" class="sm"><tspan class="mono">0.6</tspan> Bob</text>
+<rect x="358" y="120" width="114" height="26" rx="3" class="bx2"/>
+<text x="415" y="138" text-anchor="middle" class="sm"><tspan class="mono">0.6999</tspan> change</text>
+<text x="415" y="176" text-anchor="middle" class="mut sm">fee 0.0001</text>
+<path d="M152 101C175 101 175 56 195 56" class="ln" marker-end="url(#ah-own)"/>
+<path d="M312 101C335 101 335 56 355 56" class="ln" marker-end="url(#ah-own)"/>
+</svg><figcaption>Each input points back to an earlier output, all the way to a block reward; what the outputs don’t claim is the fee (amounts in BTC).</figcaption></figure>
+
+<div class="key">
+  <ul>
+    <li>Bitcoin tracks coins (UTXOs), not account balances.</li>
+    <li>Inputs spend old outputs completely; outputs create new coins.</li>
+    <li>Leftover value goes back to you as change.</li>
+    <li>Fee = inputs − outputs, and it goes to the miner.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"In the widget, you pay Bob 0.6 BTC using only the 1.3 BTC coin. The fee is 10,000 sats (0.0001 BTC). How much BTC comes back to you as change?","input":["0.6999","0.69990",".6999","69990000","69990000sats","69990000 sats"],"hint":"change = inputs − payment − fee","why":"1.3 − 0.6 − 0.0001 = 0.6999 BTC. Answering 0.7 forgets that the fee also comes out of the inputs."},
+  {"q":"A transaction spends two inputs of 0.5 and 0.08 BTC and creates outputs of 0.3 and 0.2795 BTC. What fee does the miner collect, in BTC?","input":["0.0005","0.00050",".0005","50000sats","50000 sats","50000sat"],"hint":"fee = total inputs − total outputs","why":"Inputs 0.58 − outputs 0.5795 = 0.0005 BTC (50,000 sats). There is no fee field; the fee is just what the outputs don’t claim."},
+  {"q":"You spend the 0.2 and 0.08 BTC coins to pay 0.25 BTC, with a 0.0001 BTC fee. How much change should your change output hold, in BTC?","input":["0.0299","0.02990",".0299","2990000","2990000sats","2990000 sats"],"hint":"Add the inputs first.","why":"0.28 − 0.25 − 0.0001 = 0.0299 BTC. Answering 0.03 leaves out the fee, which would make the fee zero."},
+  {"q":"You spend a 1.3 BTC coin and create only one output: 0.6 BTC to Bob. You forgot the change output. What happens to the other 0.7 BTC?","a":["The miner collects it as the fee","It returns to your wallet automatically","The transaction is rejected as unbalanced","It stays locked inside the old coin"],"why":"Fee = inputs − outputs, so all 0.7 BTC becomes the fee. Nothing returns change for you, and the old coin is spent whole and gone."},
+  {"q":"A transaction has 0.5 BTC of inputs and creates outputs totalling 0.6 BTC. What do nodes do with it?","a":["Reject it: outputs can’t claim more than the inputs provide","Accept it and quietly take the extra 0.1 BTC from your other coins","Accept it, with the miner covering a negative fee","Keep it waiting until a change output is added"],"why":"Outputs can only redistribute what the inputs bring in, so this is invalid. Nodes never reach into your other coins, and a fee can’t be negative."},
+  {"q":"Your wallet app shows a balance of 1.5 BTC. What does the network actually store for you?","a":["Several unspent outputs your keys can unlock, adding up to 1.5","An account entry recording your balance of 1.5 BTC","A single 1.5 BTC coin that the network rebuilds after every payment you make","Your address plus a running total that miners update"],"why":"Bitcoin has no accounts or balance numbers; your wallet adds up the UTXOs your keys can unlock. They stay separate coins rather than merging into one."},
+  {"q":"A classmate says: “A transaction input names the recipient and how much they receive.” What’s wrong with that?","a":["Inputs point to earlier outputs being spent; outputs carry amounts and locks","Nothing: that is exactly what a transaction input contains","Inputs only name the miner who will collect the fee","Inputs record the sender’s account balance and address, not the recipient or amount"],"why":"An input points to an existing output and proves the right to spend it. The new amounts and who can spend them next are in the outputs."},
+  {"q":"Alice’s 0.5 BTC coin was already spent in a confirmed transaction. She broadcasts a new transaction using that same coin as an input. What happens?","a":["Nodes reject it, because that output is no longer unspent","It succeeds, because her signature is still valid","It succeeds if she attaches a much higher fee","Nodes split the coin’s value between both payments"],"why":"Nodes check that every input points to an output that still exists unspent; this one is gone. A valid signature or a bigger fee doesn’t bring a spent coin back."},
+  {"q":"In the widget you pick the 0.5, 0.08 and 0.03 BTC coins (0.61 BTC total) and pay Bob 0.6 BTC. After <strong>Sign &amp; send</strong>, what appears in your wallet?","a":["A new 0.0099 BTC change coin","The three coins, with 0.6 BTC taken off","A new 0.01 BTC change coin","Nothing: the leftover stays in the inputs"],"why":"All three inputs are destroyed whole and one new change coin of 0.61 − 0.6 − 0.0001 = 0.0099 BTC is created. 0.01 would forget the 10,000-sat fee."},
+  {"q":"You follow a coin’s inputs backward, transaction after transaction. Where does the trail finally end?","a":["At a block reward that created new coins","At the first payment the sender ever received","At an exchange that originally sold the coin","At the address where the coin was first stored"],"why":"Every input points to an older output, all the way back to a block reward, the only place coins are created. Exchanges and addresses are just stops along the way."}
+]</script></div>

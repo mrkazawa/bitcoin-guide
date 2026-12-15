@@ -1,0 +1,67 @@
+<p class="tldr">New bitcoin enters circulation only through block rewards, and that reward halves every 210,000 blocks, so the total supply can never pass 21 million.</p>
+
+<h2>Where new coins come from</h2>
+<p>The first transaction in every block is the <g-t k="coinbase">coinbase transaction</g-t>. It has no real input. Instead, it pays the miner the <g-t>block reward</g-t>:</p>
+<p style="text-align:center;font:600 1.05rem var(--mono);color:var(--text)">block reward = subsidy + all fees in the block</p>
+<p>The <g-t>subsidy</g-t> is newly created bitcoin. If a miner claims even one satoshi too much, every node rejects the whole block.</p>
+
+<h2>The halving</h2>
+<p>The subsidy started at 50 BTC. Every 210,000 blocks (about four years) it is cut in half: the <g-t>halving</g-t>.</p>
+<table>
+  <thead><tr><th>Blocks</th><th>Years</th><th>Subsidy</th></tr></thead>
+  <tbody>
+    <tr><td>0 – 209,999</td><td>2009 – 2012</td><td>50 BTC</td></tr>
+    <tr><td>210,000 – 419,999</td><td>2012 – 2016</td><td>25 BTC</td></tr>
+    <tr><td>420,000 – 629,999</td><td>2016 – 2020</td><td>12.5 BTC</td></tr>
+    <tr><td>630,000 – 839,999</td><td>2020 – 2024</td><td>6.25 BTC</td></tr>
+    <tr><td>840,000 – 1,049,999</td><td>2024 – 2028</td><td>3.125 BTC</td></tr>
+  </tbody>
+</table>
+
+<div data-widget="supply-chart"></div>
+
+<div class="tip"><p>Drag the marker to “today”: more than 95% of all bitcoin has already been mined. Then click <strong>Last satoshi</strong>: the last fractions trickle out until around the year 2140.</p></div>
+
+<h2>Why it’s not exactly 21 million</h2>
+<p>Nodes compute the subsidy in whole <g-t k="satoshi">satoshis</g-t> with a bit shift: <code>5,000,000,000 &gt;&gt; halvings</code>. Each shift rounds down, so tiny fractions are lost. After 33 halvings the subsidy is 0. The real total is <strong>20,999,999.9769 BTC</strong>.</p>
+<figure class="fig"><svg viewBox="0 0 480 120" role="img" aria-label="Subsidy in satoshis for halvings 26 to 33: 74, 37, 18, 9, 4, 2, 1, 0. Halvings 26, 28, 30 and 33 each drop half a satoshi.">
+  <text class="sm mut" x="0" y="26">halving</text>
+  <text class="sm mut" x="0" y="63">sats</text>
+  <text class="sm mut" x="0" y="104">dropped</text>
+  <g class="mono sm mut" text-anchor="middle">
+    <text x="90" y="26">26</text><text x="142" y="26">27</text><text x="194" y="26">28</text><text x="246" y="26">29</text><text x="298" y="26">30</text><text x="350" y="26">31</text><text x="402" y="26">32</text><text x="454" y="26">33</text>
+  </g>
+  <rect class="bx" x="68" y="38" width="44" height="38" rx="3"/><rect class="bx" x="120" y="38" width="44" height="38" rx="3"/><rect class="bx" x="172" y="38" width="44" height="38" rx="3"/><rect class="bx" x="224" y="38" width="44" height="38" rx="3"/><rect class="bx" x="276" y="38" width="44" height="38" rx="3"/><rect class="bx" x="328" y="38" width="44" height="38" rx="3"/><rect class="bx" x="380" y="38" width="44" height="38" rx="3"/>
+  <rect class="acs ac" x="432" y="38" width="44" height="38" rx="3" stroke-width="1.4"/>
+  <g class="mono" text-anchor="middle">
+    <text x="90" y="62">74</text><text x="142" y="62">37</text><text x="194" y="62">18</text><text x="246" y="62">9</text><text x="298" y="62">4</text><text x="350" y="62">2</text><text x="402" y="62">1</text><text x="454" y="62">0</text>
+  </g>
+  <g class="sm bad" text-anchor="middle">
+    <text x="90" y="104">½</text><text x="194" y="104">½</text><text x="298" y="104">½</text><text x="454" y="104">½</text>
+  </g>
+</svg><figcaption>Halving an odd number of satoshis drops the half; at halving 33 the subsidy reaches 0.</figcaption></figure>
+<p>Some coins are also gone for good: lost keys, and the 50 BTC of the genesis block, which by a quirk of the code can never be spent.</p>
+
+<h2>After the subsidy</h2>
+<p>When the subsidy reaches zero, miners will earn only fees. Whether fees alone will pay for enough security is still debated.</p>
+
+<div class="key">
+  <ul>
+    <li>New coins are created only by the coinbase transaction, as the block subsidy.</li>
+    <li>The subsidy halves every 210,000 blocks: 50 → 25 → 12.5 → 6.25 → 3.125 BTC…</li>
+    <li>Integer rounding makes the final supply 20,999,999.9769 BTC, reached around 2140.</li>
+    <li>Block reward = subsidy + fees. Later, fees will be the only reward.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"What is the block subsidy, in BTC, at height 500,000?","input":["12.5","12.5btc","1250000000sats"],"hint":"Count how many full 210,000-block eras came before it.","why":"500,000 ÷ 210,000 = 2 full halvings, so 50 ÷ 4 = 12.5 BTC. That block is in the 420,000-629,999 era."},
+  {"q":"What is the block subsidy, in BTC, at height 1,050,000?","input":["1.5625","1.5625btc","156250000sats"],"hint":"1,050,000 = 5 × 210,000.","why":"Block 1,050,000 is the first block after the 5th halving: 5,000,000,000 sats >> 5 = 156,250,000 sats = 1.5625 BTC. It is no longer 3.125 BTC, which ended at block 1,049,999."},
+  {"q":"Block 209,999 had a 50 BTC subsidy. What was the subsidy of block 210,000?","a":["25 BTC","50 BTC","37.5 BTC","12.5 BTC"],"why":"Block 210,000 is the first block of the second era, so the subsidy is already halved to 25 BTC. The halving is an instant cut, not a gradual slide."},
+  {"q":"At height 900,000, a block contains 0.25 BTC in fees. What is the most, in BTC, its coinbase may pay the miner?","input":["3.375","3.375btc","337500000sats"],"hint":"Block reward = subsidy + fees.","why":"Height 900,000 is in the 840,000-1,049,999 era, so the subsidy is 3.125 BTC. 3.125 + 0.25 = 3.375 BTC; claiming more makes the block invalid."},
+  {"q":"A miner’s coinbase claims subsidy + fees + 1 satoshi. What do other nodes do?","a":["Reject the whole block","Accept the block but remove the extra satoshi","Accept it, since 1 satoshi is too small to matter","Accept the block but delay its confirmation"],"why":"Every node checks the coinbase amount exactly, and a block that claims even one satoshi too much is invalid. Nodes do not edit or partly accept blocks."},
+  {"q":"Why will the total supply end at 20,999,999.9769 BTC instead of exactly 21 million?","a":["Each halving is a bit shift on whole satoshis, which rounds down","Lost coins are subtracted from the supply when keys go missing","The 50 BTC of the genesis block is left out of the count","A small part of each block’s fees is destroyed"],"why":"5,000,000,000 >> halvings drops fractions of a satoshi at every era, and those amounts are never created. Lost or unspendable coins still count as issued; they just can’t move."},
+  {"q":"What is the first block height whose subsidy is 0?","input":["6930000","6,930,000"],"hint":"The subsidy reaches 0 after 33 halvings.","why":"5,000,000,000 sats >> 33 = 0, and the 33rd halving happens at 33 × 210,000 = 6,930,000. The block before it still pays 1 satoshi."},
+  {"q":"About what share of the final supply had been mined by height 840,000 (the 2024 halving)?","a":["About 94%","About 50%","About 75%","About 99%"],"why":"The first four eras issue 50% + 25% + 12.5% + 6.25% = 93.75% of the supply. Half the coins were mined in the first era alone, so 50% was already reached at the 2012 halving."},
+  {"q":"Once the subsidy reaches zero, what will miners earn for a block?","a":["Only the fees of the transactions in the block","Nothing, so mining will stop around 2140","A new 50 BTC subsidy, as the cycle restarts","A minimum subsidy of 1 satoshi per block"],"why":"Block reward = subsidy + fees, so with no subsidy only fees remain. The schedule never restarts and has no minimum; whether fees alone pay for enough security is still debated."}
+]</script></div>

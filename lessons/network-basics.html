@@ -1,0 +1,61 @@
+<p class="tldr">Nodes pass transactions and blocks to their peers, and when they disagree, every node follows the chain with the most work.</p>
+
+<h2>Gossip</h2>
+<p>Each <g-t>node</g-t> connects to a handful of <g-t k="peer">peers</g-t>. When it hears something new, it checks it and passes it on only if it is valid. Within seconds, a message reaches the whole network. No node is in charge.</p>
+
+<h2>The mempool</h2>
+<p>A new transaction waits in each node’s <g-t>mempool</g-t>, a waiting room for unconfirmed transactions. Miners pick transactions from their mempool to build the next block. When a block arrives, nodes remove its transactions from their mempool.</p>
+
+<div data-widget="network-sim"></div>
+
+<div class="tip"><p>Press play and watch the blue mempool counters rise, then drop when a block spreads. Then press <strong>Two blocks at once</strong> and watch the ring colours split, until the next block settles it.</p></div>
+
+<h2>When two miners win at once</h2>
+<p>Blocks take time to cross the network. Sometimes two miners find a block at the same height within seconds. Half the network sees one first, half sees the other: a temporary <g-t>fork</g-t>.</p>
+<ol class="steps">
+  <li>Each node keeps the block it saw first; miners build the next block on top of it.</li>
+  <li>The next block lands on one side, making that chain longer.</li>
+  <li>Every node now follows that longer branch. Nodes that had the other block switch over: this is a <g-t>reorg</g-t>. The losing block becomes a <g-t k="stale block">stale block</g-t>, and any of its transactions not in the winning branch go back to waiting.</li>
+</ol>
+
+<figure class="fig"><svg viewBox="0 0 460 140" role="img" aria-label="Block 100 has two children at height 101, A and B; block 102 extends B, so A becomes stale">
+<rect x="10" y="58" width="64" height="34" rx="3" class="bx"/>
+<text x="42" y="80" text-anchor="middle" class="mono sm">#100</text>
+<rect x="110" y="20" width="72" height="34" rx="3" class="bx dash"/>
+<text x="146" y="42" text-anchor="middle" class="mono sm mut">#101 A</text>
+<text x="192" y="42" text-anchor="start" class="mut sm">stale</text>
+<rect x="110" y="96" width="72" height="34" rx="3" class="bx acs"/>
+<text x="146" y="118" text-anchor="middle" class="mono sm">#101 B</text>
+<rect x="212" y="96" width="64" height="34" rx="3" class="bx acs"/>
+<text x="244" y="118" text-anchor="middle" class="mono sm">#102</text>
+<path d="M74 75L110 37" class="ln dash"/>
+<path d="M74 75L110 113" class="ln"/>
+<path d="M182 113H212" class="ln"/>
+<text x="290" y="110" text-anchor="start" class="sm">most work:</text>
+<text x="290" y="127" text-anchor="start" class="sm">every node follows</text>
+</svg><figcaption>A and B both sit at height 101; block 102 lands on B, so every node follows that branch and A goes stale.</figcaption></figure>
+
+<h2>The one rule everyone follows</h2>
+<p>Nodes follow the valid chain with the <g-t k="most work">most total work</g-t> (usually the longest). No vote, no leader. Because every node runs the same rules on the same data, they all end up agreeing. This is Bitcoin’s <g-t>consensus</g-t>.</p>
+
+<div class="key">
+  <ul>
+    <li>Nodes gossip transactions and blocks to their peers.</li>
+    <li>Unconfirmed transactions wait in each node’s mempool.</li>
+    <li>Two blocks at once cause a short fork; the next block resolves it.</li>
+    <li>Every node follows the valid chain with the most work.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"A node hears about a new transaction from one of its peers. The transaction follows the rules. What does the node do?","a":["Checks it, keeps it in its mempool, relays it to peers","Forwards it to a central server that stores all of them","Holds it privately until it mines a block of its own","Sends it back to the peer to double-check"],"why":"Gossip: each node checks what it hears, keeps valid transactions in its mempool and relays them. No central server exists, and holding transactions back would stop them spreading."},
+  {"q":"In the simulation, Miner A finds a block containing 5 transactions. What happens to the blue mempool counters as the block spreads?","a":["Each node removes those 5 transactions from its count","Every counter resets to 0 at the same moment","They rise, because the block brings in more transactions","Only Miner A’s counter changes"],"why":"When a block arrives, each node removes that block’s transactions from its mempool, node by node as the block travels. Transactions not in the block keep waiting, so counters don’t simply reset."},
+  {"q":"After <strong>Two blocks at once</strong>, some nodes have Miner B’s block as their tip and others have Miner C’s. Next, a miner builds a block on top of B’s block. What does a node on C’s side do?","a":["Switches to the longer chain through B’s block: a reorg","Keeps C’s block, because it saw that one first","Rejects the new block, since it builds on the wrong parent","Waits for the miners to vote on which side wins"],"why":"Nodes follow the most-work chain, so once B’s side is one block longer, C’s side switches. ‘First seen’ only decides while both sides are equal."},
+  {"q":"After a fork is settled in the simulation, which nodes flash a <strong>REORG</strong> tag?","a":["Only nodes whose tip was the losing block","Every node in the network","Only the miner that found the winning block","Only the miner that found the losing block"],"why":"A reorg means dropping your current tip for another branch, so only nodes that had the losing block do it. Nodes already on the winning side just extend their chain."},
+  {"q":"Blocks come only about every 10 minutes. Why can two miners still find a block at the same height?","a":["Blocks take seconds to spread, so another miner may win meanwhile","Miners agree in advance to split into two teams that each make a block","Nodes deliberately split the network to test it","The rules require exactly two competing blocks at every height"],"why":"During the seconds a block takes to cross the network, another miner may find one too. It is chance plus delay, not a plan or a rule."},
+  {"q":"Your transaction was in a block at height 800,000 that became stale. The winning block at 800,000 doesn’t include it. How many confirmations does your transaction have right after the reorg?","input":["0","zero","none"],"hint":"Is it in any block on the most-work chain?","why":"It is in no block on the chain nodes follow, so it has 0 confirmations and waits in the mempool again. Its confirmation from the stale block no longer counts."},
+  {"q":"Two competing blocks exist at height 800,000. At what height is the block that settles the fork?","input":["800001","800,001"],"hint":"It is built on top of one of them.","why":"The settling block extends one of the two branches, so it is at 800,001 and makes that side longer. A second block at 800,000 would just add another tie."},
+  {"q":"Chain P has 10 blocks but low total work. Chain Q has 9 blocks but more total work. Both are valid. Which one do nodes follow?","a":["Chain Q, because it has more total work","Chain P, because it has more blocks","Whichever one holds the most transactions in total","Whichever one the node received first"],"why":"The rule is most total work. Longest usually means the same thing, but here it doesn’t, and work wins."},
+  {"q":"An attacker publishes a longer chain in which one block creates 1,000 BTC out of thin air. What do honest nodes do?","a":["Ignore it: only valid chains count, however much work","Switch to it, because it is the longer chain","Accept the chain but quietly remove the bad block from it","Follow it only if most of their peers do"],"why":"Nodes follow the most-work chain among valid chains only. A rule-breaking block makes the whole chain invalid, however long it is."},
+  {"q":"There is no leader and no vote. How do thousands of nodes end up agreeing on one history?","a":["Same rules on the same data lead each to the same most-work chain","The oldest node in the network announces the official chain each day","Miners vote by spending part of their block rewards","Nodes copy whichever chain the most-connected node in the network has"],"why":"Same rules plus the same data give the same choice at every node, with no one in charge. Nobody announces or votes on the chain."}
+]</script></div>

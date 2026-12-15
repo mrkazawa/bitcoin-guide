@@ -1,0 +1,75 @@
+<p class="tldr">A block header is 80 bytes that summarize a whole block, and mining means hashing those 80 bytes until the result is below the target.</p>
+
+<h2>Six fields, 80 bytes</h2>
+<p>A <g-t>block</g-t> has two parts: a list of transactions and a small <g-t>block header</g-t>. Miners only ever hash the header. The transactions still count, because the header contains a fingerprint of all of them.</p>
+<table>
+  <thead><tr><th>Field</th><th>Size</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Version</strong></td><td>4</td><td>Rule version. Its bits also signal support for upgrades.</td></tr>
+    <tr><td><strong>Previous block hash</strong></td><td>32</td><td>Links to the parent block. This field makes the chain.</td></tr>
+    <tr><td><strong><g-t>Merkle root</g-t></strong></td><td>32</td><td>One hash that commits to every transaction.</td></tr>
+    <tr><td><strong>Time</strong></td><td>4</td><td>Unix timestamp chosen by the miner (within limits).</td></tr>
+    <tr><td><strong><g-t>Bits</g-t></strong></td><td>4</td><td>The <g-t>target</g-t>, in compact form.</td></tr>
+    <tr><td><strong><g-t>Nonce</g-t></strong></td><td>4</td><td>The number miners change to get a new hash.</td></tr>
+  </tbody>
+</table>
+<figure class="fig"><svg viewBox="0 0 480 140" role="img" aria-label="The 80-byte header drawn to scale: version 4 bytes, previous block hash 32, Merkle root 32, time 4, bits 4, nonce 4.">
+  <text class="sm mut" x="20" y="22">byte offset</text>
+  <g class="mono sm mut" text-anchor="middle">
+    <text x="20" y="46">0</text><text x="42" y="46">4</text><text x="218" y="46">36</text><text x="394" y="46">68</text><text x="416" y="46">72</text><text x="438" y="46">76</text><text x="460" y="46">80</text>
+  </g>
+  <rect class="bx2" x="20" y="54" width="22" height="44"/>
+  <rect class="bx" x="42" y="54" width="176" height="44"/>
+  <rect class="bx" x="218" y="54" width="176" height="44"/>
+  <rect class="bx2" x="394" y="54" width="22" height="44"/>
+  <rect class="bx2" x="416" y="54" width="22" height="44"/>
+  <rect class="acs ac" x="438" y="54" width="22" height="44" stroke-width="1.4"/>
+  <g text-anchor="middle">
+    <text x="130" y="74">Previous block hash</text><text class="sm mut" x="130" y="91">32 bytes</text>
+    <text x="306" y="74">Merkle root</text><text class="sm mut" x="306" y="91">32 bytes</text>
+    <text class="sm mut" x="31" y="81">4</text><text class="sm mut" x="405" y="81">4</text><text class="sm mut" x="427" y="81">4</text><text class="sm mut" x="449" y="81">4</text>
+  </g>
+  <path class="ln" d="M31 98V113M405 98L358 113M427 98L412 113M449 98L454 113"/>
+  <text class="sm" x="20" y="130">version</text>
+  <text class="sm" x="350" y="130" text-anchor="middle">time</text>
+  <text class="sm" x="410" y="130" text-anchor="middle">bits</text>
+  <text class="sm tac" x="470" y="130" text-anchor="end">nonce</text>
+</svg><figcaption>The two hashes fill 64 of the 80 bytes; the nonce miners change is just the last 4.</figcaption></figure>
+<p>All numbers are <g-t>little-endian</g-t>. The two hashes are stored in reverse byte order, which is why explorers show them “backwards”.</p>
+
+<h2>Hash it yourself</h2>
+<p>Below is the real header of the <g-t>genesis block</g-t>, mined by Satoshi Nakamoto on 3 January 2009. Its <g-t>hash256</g-t> starts with ten zeros. Change any field by one and the zeros disappear.</p>
+
+<div data-widget="header-lab"></div>
+
+<div class="tip"><p>Set the nonce to <code>2083236892</code> (one less than the real value) and see that the block becomes invalid. Then click <strong>Try 10,000 nonces</strong>: you will probably get about 12-16 zero bits, far from the 32 needed.</p></div>
+
+<h2>Why only 80 bytes matter</h2>
+<ul>
+  <li><strong>Change a transaction</strong> → its txid changes → the Merkle root changes → the header hash changes. The proof of work is lost.</li>
+  <li><strong>Change an old block</strong> → its hash changes → the next block’s “previous hash” no longer matches. Every later block would need re-mining.</li>
+  <li><strong>Light clients</strong> can follow the chain by downloading only headers: about 4 MB per 50,000 blocks.</li>
+</ul>
+
+<div class="note"><p>The nonce is only 4 bytes (about 4.3 billion values). Modern miners run through that in a fraction of a second, so they also change the time and a field in the <g-t k="coinbase">coinbase transaction</g-t> (which changes the Merkle root) to get fresh headers to try.</p></div>
+
+<div class="key">
+  <ul>
+    <li>The header is exactly 80 bytes: version, previous hash, Merkle root, time, bits, nonce.</li>
+    <li>Block hash = HASH256(header). It must be below the target encoded in bits.</li>
+    <li>The previous-hash field chains blocks. The Merkle root ties in every transaction.</li>
+    <li>Numbers are little-endian and hashes are shown byte-reversed.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"A header has six fields: version, time, bits and nonce are 4 bytes each, and the previous block hash and Merkle root are 32 bytes each. How many bytes is the header?","input":["80","80bytes","80b"],"hint":"Add up the six field sizes.","why":"4 + 32 + 32 + 4 + 4 + 4 = 80. The size never changes, no matter how many transactions the block holds."},
+  {"q":"After finding a valid hash, a miner swaps one transaction in the block for a different one. Which header field must change?","a":["The Merkle root","The previous block hash","The bits field","The version field"],"why":"The Merkle root commits to every txid, so a different transaction gives a different root and a different header hash. The previous hash only refers to the parent block, which did not change."},
+  {"q":"Someone edits a transaction in a block that already has 50 blocks on top of it. What breaks?","a":["Its hash changes, so the next block’s previous-hash link breaks and all 50 later blocks need re-mining","Only that one block needs re-mining, because each block’s proof of work is checked on its own, not as a chain","Nothing, as long as the edited block keeps its original nonce and timestamp","Only the transactions in later blocks become invalid; their headers stay valid"],"why":"The edit changes the Merkle root, then the block hash, and the next header stores the old hash in its previous-hash field. The chain of previous hashes makes the damage spread to every later block."},
+  {"q":"In the header lab you lower the genesis nonce by one, from 2083236893 to 2083236892. What happens?","a":["The hash changes completely and is no longer below the target","Only the last digit of the hash changes, so it stays valid","The hash stays valid because the nonce is not part of the hashed data","The Merkle root changes, but the block hash stays the same"],"why":"The nonce is part of the 80 hashed bytes, and a one-bit change gives an unrelated hash. A valid nonce is rare, so its neighbour is almost certainly above the target."},
+  {"q":"A light client wants the headers of 100,000 blocks. How many megabytes is that (1 MB = 1,000,000 bytes)?","input":["8","8mb","8000000","8000000bytes"],"hint":"Each header is 80 bytes.","why":"100,000 × 80 bytes = 8,000,000 bytes = 8 MB. Headers are tiny compared with full blocks, which is why light clients download only them."},
+  {"q":"Why do modern miners also change the time and the coinbase transaction instead of only the nonce?","a":["The 4-byte nonce has only about 4.3 billion values, which fast hardware tries in under a second","The network fixes the nonce for each block height, so miners are not free to choose its value themselves","The nonce is not hashed, so changing it alone never gives a new block hash","Nonces above one billion are reserved for signalling support for upgrades"],"why":"Once every nonce has been tried, changing the time or the coinbase (which changes the Merkle root) gives a fresh header with 4.3 billion new nonces to try. Upgrade signalling uses the version field, not the nonce."},
+  {"q":"You read the previous-block-hash field straight from a raw header, and its 32 bytes end with a run of <code>00</code> bytes. An explorer shows the same hash starting with zeros. Why?","a":["Hashes are stored in reverse byte order, and explorers display them reversed","The explorer adds zeros in front of every hash to make it 64 digits long","The raw field is compressed, and the explorer expands it into the full hash","The raw field holds the target, while the explorer shows the real block hash"],"why":"Bitcoin stores the two hashes in internal byte order and displays them reversed, so the zeros at the end of the raw bytes appear at the front. Nothing is added or decompressed."},
+  {"q":"With the genesis bits, the target is <code>00000000ffff0000…</code>. A header hashes to <code>00000000ffffa3…</code>. Is it a valid block?","a":["No: it has the same 8 leading zeros, but as a number it is larger than the target","Yes: it starts with 8 hex zeros, which is what the genesis bits require","Yes: any hash that starts with at least 8 zeros is below this target","No: a valid hash must start with exactly 10 hex zeros, just like the genesis block hash"],"why":"The rule is hash < target, compared as numbers. After the shared 00000000ffff the hash continues with a3 while the target continues with 00, so the hash is bigger and the block is invalid."},
+  {"q":"A miner wants to signal that it supports a proposed rule upgrade. Which header field carries that signal?","a":["Version","Nonce","Bits","Time"],"why":"The version field’s bits are used to signal upgrade support. The nonce and time are changed freely while mining, and bits must match the target set by the rules."}
+]</script></div>

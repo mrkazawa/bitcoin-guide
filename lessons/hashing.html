@@ -1,0 +1,72 @@
+<p class="tldr">A hash function turns any data into a short, fixed-size fingerprint that changes completely if a single bit of the input changes.</p>
+
+<h2>A digital fingerprint</h2>
+<p>A <g-t>hash function</g-t> takes any input (a word, a file, a whole block) and outputs a fixed number of bytes. Bitcoin’s main one is <g-t>SHA-256</g-t>: 32 bytes out, always.</p>
+
+<div data-widget="hash-playground"></div>
+
+<p>Type one letter at a time and watch the hash. Then try a whole paragraph: the output is still 64 hex characters.</p>
+
+<h2>The four properties</h2>
+<ol class="steps">
+  <li><strong>Deterministic.</strong> The same input always gives the same hash, on every computer.</li>
+  <li><strong>Fixed size.</strong> 3 bytes or 3 gigabytes in, 32 bytes out.</li>
+  <li><strong>One-way.</strong> From the hash you can’t work out the input. The only way is to guess inputs.</li>
+  <li><strong>Collision-resistant.</strong> Nobody can find two different inputs with the same hash.</li>
+</ol>
+
+<figure class="fig"><svg viewBox="0 0 460 148" role="img" aria-label="The input abc goes into SHA-256 and comes out as 32 bytes starting ba7816bf; there is no way back except guessing">
+<defs><marker id="ah-oneway" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<text x="60" y="32" text-anchor="middle" class="mut sm">3 bytes</text>
+<rect x="10" y="42" width="100" height="36" rx="3" class="bx"/>
+<text x="60" y="65" text-anchor="middle" class="mono">abc</text>
+<rect x="150" y="36" width="110" height="48" rx="3" class="bx2"/>
+<text x="205" y="65" text-anchor="middle" class="b">SHA-256</text>
+<text x="375" y="32" text-anchor="middle" class="mut sm">32 bytes, always</text>
+<rect x="300" y="42" width="150" height="36" rx="3" class="bx"/>
+<text x="375" y="65" text-anchor="middle" class="mono sm">ba7816bf…20015ad</text>
+<path d="M110 60H147" class="ln" marker-end="url(#ah-oneway)"/>
+<path d="M260 60H297" class="ln" marker-end="url(#ah-oneway)"/>
+<path d="M375 78C375 128 60 128 60 81" class="ln dash" marker-end="url(#ah-oneway)"/>
+<text x="218" y="140" text-anchor="middle" class="mut sm">no way back, only guessing</text>
+</svg><figcaption>Any input goes in and 32 bytes come out; the only way from the hash back to the input is guessing.</figcaption></figure>
+
+<h2>The avalanche effect</h2>
+<p>Change one character and about <strong>half of the output bits flip</strong>. This is the <g-t k="avalanche">avalanche effect</g-t>. Similar inputs give hashes that look completely unrelated, so the hash leaks nothing about the input.</p>
+
+<div data-widget="hash-playground" data-opts='{"mode":"avalanche","a":"Bitcoin","b":"bitcoin"}'></div>
+
+<p>Highlighted squares are bits that differ. Change any single letter and the count stays near 128 out of 256.</p>
+
+<h2>Where Bitcoin uses hashes</h2>
+<table>
+  <thead><tr><th>Name</th><th>What it is</th><th>Used for</th></tr></thead>
+  <tbody>
+    <tr><td><g-t k="hash256">HASH256</g-t></td><td>SHA-256 twice</td><td>Block hashes, <g-t k="txid">TXIDs</g-t>, checksums</td></tr>
+    <tr><td><g-t k="hash160">HASH160</g-t></td><td><g-t k="ripemd-160">RIPEMD-160</g-t> of SHA-256 (20 bytes)</td><td>Addresses</td></tr>
+    <tr><td>SHA-256</td><td>One pass</td><td>Taproot, SegWit script hashes</td></tr>
+  </tbody>
+</table>
+<p>Switch the algorithm buttons in the first widget to try each one.</p>
+
+<div class="key">
+  <ul>
+    <li>A hash is a fixed-size fingerprint of any data. SHA-256 gives 32 bytes.</li>
+    <li>Deterministic, one-way, collision-resistant.</li>
+    <li>One tiny change flips about half the output bits.</li>
+    <li>Bitcoin uses HASH256 (double SHA-256) and HASH160 (RIPEMD-160 of SHA-256).</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"How many hex characters does the hash playground show for a HASH160 output?","input":["40"],"hint":"HASH160 outputs 160 bits.","why":"160 bits = 20 bytes, and each byte is 2 hex characters, so 40. Answering 160 confuses bits with characters."},
+  {"q":"Avalanche mode compares two SHA-256 hashes, and the bar’s middle line marks 50%, which is 128 of 256 bits. You switch the algorithm to HASH160. How many differing bits does the 50% line now stand for?","input":["80"],"hint":"HASH160 outputs fewer bits than SHA-256.","why":"HASH160 outputs 160 bits, and half of 160 is 80. It is not still 128, because the bar is measured against the 160-bit output."},
+  {"q":"You hash the 15-byte text <code>Hello, Bitcoin!</code> with SHA-256, then a 3 MB e-book. How do the two outputs compare in size?","a":["Both are 32 bytes","The e-book’s hash is much longer","The e-book’s hash is 3 MB too","Both are 15 bytes"],"why":"SHA-256 always outputs 32 bytes (64 hex characters), whatever the input size. A hash is a fixed-size fingerprint, not a compressed copy."},
+  {"q":"<code>Bitcoin</code> and <code>bitcoin</code> differ in just one input bit (B = 0x42, b = 0x62), yet the avalanche widget shows 138/256 bits different. What does this mean?","a":["Normal avalanche: about half the bits flip","The two inputs are 54% similar","SHA-256 treats capital letters as special","Only the first byte of the hash changed"],"why":"Any change, even one bit, flips roughly half of the output bits; 138 is close to 128. The count says nothing about how similar the inputs are."},
+  {"q":"An attacker steals the SHA-256 hash of a password. How can they find the password?","a":["Hash guesses until one matches","Run SHA-256 backwards on it","Read the input from matching hex digits","Decrypt the hash with a public key"],"why":"Hashing is one-way: the only method is guessing inputs and hashing each one. The avalanche effect means hex digits that match leak nothing, and a hash is not encryption."},
+  {"q":"Alice and Bob hash “the same” file on different computers and get different SHA-256 hashes. What is the most likely cause?","a":["The files differ in at least one bit","SHA-256 adds randomness each run","The hash depends on the computer’s clock","Different CPUs compute SHA-256 differently"],"why":"SHA-256 is deterministic: identical bytes give an identical hash on every computer. So the inputs were not really identical."},
+  {"q":"In the playground you type <code>00</code> in Text mode, then switch to Hex mode. Why does the hash change?","a":["Text hashes 2 bytes (30 30), Hex hashes 1 byte (00)","Hex mode switches to a different algorithm","Text mode adds an invisible newline","It doesn’t: only the display format changes"],"why":"In Text mode each character “0” is UTF-8 byte 0x30; in Hex mode “00” is the single byte 0x00. Different input bytes give a completely different hash."},
+  {"q":"You need a 20-byte fingerprint of a public key for an address. Which hash does Bitcoin use?","a":["RIPEMD-160 of SHA-256 (HASH160)","SHA-256 twice (HASH256)","SHA-256 cut to its first 20 bytes","RIPEMD-160 applied twice"],"why":"Addresses use HASH160 = RIPEMD-160(SHA-256(x)), which is 20 bytes. HASH256 is 32 bytes and is used for block hashes and TXIDs."},
+  {"q":"You compute SHA-256(x) and HASH256(x) for the same input x. Which is true?","a":["HASH256(x) is SHA-256 of SHA-256(x); they look unrelated","HASH256(x) is 64 bytes: two hashes glued together","They are equal, since hashing twice changes nothing","HASH256(x) is SHA-256(x) with its bytes reversed"],"why":"HASH256 hashes the 32-byte SHA-256 output again, giving a new 32-byte value that looks unrelated. Hashing again is a fresh input to SHA-256, so the avalanche effect applies."},
+  {"q":"Why would finding two different transactions with the same TXID be a serious problem?","a":["A TXID would no longer identify one exact transaction","It would reveal the sender’s private key","Both transactions would pay double fees","The TXID would grow from 32 to 64 bytes"],"why":"A TXID is a hash used as a unique fingerprint; collision resistance is what makes it point to exactly one transaction. A collision breaks that link but has nothing to do with keys or sizes."}
+]</script></div>

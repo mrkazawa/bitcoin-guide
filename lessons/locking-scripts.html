@@ -1,0 +1,68 @@
+<p class="tldr">A handful of standard locking scripts cover almost every coin; each newer one hides more and costs less to spend.</p>
+
+<h2>Nine ways to lock a coin</h2>
+<p>Any valid script could lock an output, but nodes only relay a few <em>standard</em> patterns. Most have an address format, so a sender only needs a short string.</p>
+
+<div data-widget="script-types"></div>
+
+<h2>At a glance</h2>
+<table>
+  <thead><tr><th>Type</th><th>Locking script</th><th>Unlocked by</th><th>Address</th><th>Since</th></tr></thead>
+  <tbody>
+    <tr><td><g-t>P2PK</g-t></td><td><code>&lt;pubkey&gt; CHECKSIG</code></td><td>sig</td><td>none</td><td>2009</td></tr>
+    <tr><td><g-t>P2PKH</g-t></td><td><code>DUP HASH160 &lt;h20&gt; EQUALVERIFY CHECKSIG</code></td><td>sig, pubkey</td><td><code>1…</code></td><td>2009</td></tr>
+    <tr><td><g-t>P2MS</g-t></td><td><code>m &lt;pk&gt;… n CHECKMULTISIG</code></td><td>0, sigs</td><td>none</td><td>2012</td></tr>
+    <tr><td><g-t>P2SH</g-t></td><td><code>HASH160 &lt;h20&gt; EQUAL</code></td><td>…, redeem script</td><td><code>3…</code></td><td>2012</td></tr>
+    <tr><td><g-t>P2WPKH</g-t></td><td><code>0 &lt;h20&gt;</code></td><td>witness: sig, pubkey</td><td><code>bc1q…</code> (42)</td><td>2017</td></tr>
+    <tr><td><g-t>P2WSH</g-t></td><td><code>0 &lt;h32&gt;</code></td><td>witness: …, script</td><td><code>bc1q…</code> (62)</td><td>2017</td></tr>
+    <tr><td><g-t>P2TR</g-t></td><td><code>1 &lt;x-only key&gt;</code></td><td>witness: Schnorr sig (or script path)</td><td><code>bc1p…</code></td><td>2021</td></tr>
+    <tr><td><g-t k="op_return">OP_RETURN</g-t></td><td><code>RETURN &lt;data&gt;</code></td><td>unspendable</td><td>none</td><td>2014</td></tr>
+    <tr><td><g-t>P2A</g-t></td><td><code>1 &lt;4e73&gt;</code></td><td>nothing (anyone)</td><td><code>bc1pfeessrawgf</code></td><td>2024</td></tr>
+  </tbody>
+</table>
+<figure class="fig"><svg viewBox="0 0 480 226" role="img" aria-label="Locking script sizes with compressed keys: P2PK 35 bytes, P2PKH 25, P2MS 2-of-3 105, P2SH 23, P2WPKH 22, P2WSH 34, P2TR 34, P2A 4">
+<text x="0" y="22">P2PK</text><rect class="bx2" x="112" y="8" width="98" height="18" rx="2"/><text class="mono sm" x="218" y="22">35 B</text>
+<text x="0" y="50">P2PKH</text><rect class="bx2" x="112" y="36" width="70" height="18" rx="2"/><text class="mono sm" x="190" y="50">25 B</text>
+<text x="0" y="78">P2MS (2-of-3)</text><rect class="bx2" x="112" y="64" width="294" height="18" rx="2"/><text class="mono sm" x="414" y="78">105 B</text>
+<text class="b" x="0" y="106">P2SH</text><rect class="acs ac" x="112" y="92" width="64.4" height="18" rx="2" stroke-width="1.4"/><text class="mono sm" x="184.4" y="106">23 B</text>
+<text x="0" y="134">P2WPKH</text><rect class="bx2" x="112" y="120" width="61.6" height="18" rx="2"/><text class="mono sm" x="181.6" y="134">22 B</text>
+<text x="0" y="162">P2WSH</text><rect class="bx2" x="112" y="148" width="95.2" height="18" rx="2"/><text class="mono sm" x="215.2" y="162">34 B</text>
+<text x="0" y="190">P2TR</text><rect class="bx2" x="112" y="176" width="95.2" height="18" rx="2"/><text class="mono sm" x="215.2" y="190">34 B</text>
+<text x="0" y="218">P2A</text><rect class="bx2" x="112" y="204" width="11.2" height="18" rx="2"/><text class="mono sm" x="131.2" y="218">4 B</text>
+</svg><figcaption>Locking-script sizes with compressed keys. A 2-of-3 multisig takes 105 bytes written out, but only 23 as a P2SH hash.</figcaption></figure>
+
+<h2>Hash instead of key</h2>
+<p>P2PK put the full public key in the output. <strong>P2PKH</strong> stores only its 20-byte <g-t>hash160</g-t>, which is shorter and keeps the key hidden until the coin is spent.</p>
+<div data-widget="script-debugger" data-opts='{"presets":"p2pk,p2pkh","preset":"p2pk"}'></div>
+
+<h2>Hash instead of script</h2>
+<p>A 2-of-3 <g-t>multisig</g-t> written out in full (P2MS) is long, and the sender pays for it. <strong>P2SH</strong> flips that: the output holds just a hash of the script, and the spender reveals the script later. Nodes first check the hash, then run the revealed script as a second phase.</p>
+<div data-widget="script-debugger" data-opts='{"presets":"multisig,p2sh","preset":"p2sh"}'></div>
+
+<h2>SegWit and Taproot</h2>
+<p>The SegWit types look strange as scripts: just a version number and a hash. Nodes recognise the pattern and look for the signature in the <g-t>witness</g-t> instead, where bytes are cheaper. Taproot (version 1) goes further: one key that can also commit to hidden scripts. See <a data-l="segwit"></a> and <a data-l="taproot"></a>.</p>
+<p>The newest type, <strong>P2A</strong> (pay-to-anchor, 2024), is the smallest: version 1 and a fixed 2-byte program, with no key. Anyone can spend it, which is the point: either side can attach a child transaction to bump the fee (<a data-l="fees">CPFP</a>).</p>
+
+<div class="key">
+  <ul>
+    <li>Standard types: P2PK, P2PKH, P2MS, P2SH, P2WPKH, P2WSH, P2TR, OP_RETURN, P2A.</li>
+    <li>Hashing the key (P2PKH) or the script (P2SH) makes outputs short and private until spent.</li>
+    <li>P2SH runs in two phases: check the script’s hash, then run the script.</li>
+    <li>SegWit outputs are <code>version + program</code>; the proof lives in the witness.</li>
+    <li>Prefixes: <code>1</code> P2PKH, <code>3</code> P2SH, <code>bc1q</code> SegWit v0, <code>bc1p</code> Taproot.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"A merchant gives you an address that starts with <code>3</code>. What will your payment’s locking script be?","a":["<code>OP_HASH160 &lt;20-byte hash&gt; OP_EQUAL</code>","<code>OP_DUP OP_HASH160 &lt;20-byte hash&gt; OP_EQUALVERIFY OP_CHECKSIG</code>","<code>OP_0 &lt;20-byte hash&gt;</code>","<code>OP_1 &lt;32-byte key&gt;</code>"],"why":"Addresses starting with 3 are P2SH: just the hash of a script. The long DUP…CHECKSIG pattern belongs to 1… (P2PKH) addresses."},
+  {"q":"Count the bytes of a P2PKH locking script: OP_DUP, OP_HASH160, a push of a 20-byte hash (1 length byte + 20), OP_EQUALVERIFY, OP_CHECKSIG. What is the total?","input":["25","25 bytes"],"hint":"Each opcode is 1 byte.","why":"1 + 1 + (1 + 20) + 1 + 1 = 25 bytes, as the widget shows. Forgetting the push-length byte gives 24."},
+  {"q":"A P2TR locking script is OP_1 followed by a push of a 32-byte x-only key. How many bytes is it?","input":["34","34 bytes"],"hint":"OP_1 + length byte + key","why":"1 (OP_1) + 1 (push length) + 32 = 34 bytes. A P2WSH script (OP_0 + 32-byte hash) is also 34 bytes."},
+  {"q":"Before SegWit, a company wants its coins to need 2 of 3 signatures, but payers should only see a short address and a short output. Which type fits?","a":["P2SH","P2MS","P2PKH","P2PK"],"why":"P2SH puts only a 20-byte hash of the multisig script in the output; the script is revealed when spending. Bare P2MS would put all three keys in the output, with no address."},
+  {"q":"In the P2SH preset, phase 1 succeeds: the revealed script hashes to the value in the lock. What happens next?","a":["The redeem script now runs and checks the signatures","The coins are spendable: a matching hash is enough","The node looks up the full script on the chain by its hash","The redeem script is hashed again and compared with the address"],"why":"P2SH has two phases: check the hash, then run the revealed script. Without phase 2, anyone who learned the script could spend without signatures."},
+  {"q":"A P2SH spender sends <code>OP_0 &lt;sig A&gt; &lt;sig B&gt;</code> but forgets the redeem script. What happens?","a":["HASH160 of sig B doesn’t match the lock, so it fails","The node fetches the redeem script from the output","Phase 2 runs an empty script and the spend passes","The two signatures alone satisfy the hash check"],"why":"The lock hashes whatever is on top, here sig B, and OP_EQUAL pushes 0. The output only holds a hash, so the script must come from the spender."},
+  {"q":"You delete the leading <code>OP_0</code> from the 2-of-3 multisig unlock but keep both valid signatures. What happens?","a":["It fails: OP_CHECKMULTISIG pops one extra item","It stays valid: the OP_0 was only optional padding","It is valid only if the signatures are reordered","It fails because 2-of-3 needs all three signatures"],"why":"An old off-by-one bug makes OP_CHECKMULTISIG pop one item more than it uses, so a dummy OP_0 must be supplied. 2-of-3 needs only 2 signatures."},
+  {"q":"A P2WPKH output’s script is only <code>OP_0 &lt;20 bytes&gt;</code>. When it is spent, where are the signature and public key?","a":["In the witness, while the scriptSig stays empty","In the scriptSig, just like in P2PKH","Nowhere: the 20 bytes already act as the signature","Inside the output, added after it confirms"],"why":"Nodes recognise <code>version + program</code> and look for the proof in the witness, where bytes are cheaper. The 20 bytes are a key hash, not a signature."},
+  {"q":"You see two <code>bc1q</code> addresses: one is 42 characters, the other 62. What is the difference?","a":["42: P2WPKH (20-byte hash); 62: P2WSH (32-byte hash)","42 is a mainnet address and 62 is a testnet address","The 62-character one is Taproot, with a longer key","The 62-character one adds a checksum the shorter one lacks"],"why":"Both are SegWit v0; the length follows the program size, 20 vs 32 bytes. Taproot addresses start with bc1p, not bc1q."},
+  {"q":"A P2A output is just <code>OP_1 &lt;4e73&gt;</code>, with no key. Who can spend it?","a":["Anyone; that lets either side bump the fee","Only the miner who includes it, as a tip","Nobody: like OP_RETURN, it can never be spent","Only the sender, with 4e73 as a password"],"why":"P2A (pay-to-anchor) needs an empty witness, so anyone can spend it. A child transaction that spends it can pay a high fee and pull the parent into a block (CPFP)."},
+  {"q":"Two unspent outputs belong to the same key: one locked with P2PK, one with P2PKH. What can anyone reading the chain see before they are spent?","a":["P2PK shows the full key; P2PKH only its 20-byte hash","Both show only a hash of the public key","Both show the full public key in the output","P2PKH shows the key; P2PK shows only its hash"],"why":"P2PK writes the 33- or 65-byte key into the output. P2PKH stores HASH160(key), so the key appears only when the coin is spent."}
+]</script></div>

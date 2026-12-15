@@ -1,0 +1,76 @@
+<p class="tldr">SHA-256 pads your message into 512-bit blocks, stretches each block into 64 words, then mixes them into eight registers over 64 rounds of simple bit operations.</p>
+
+<div class="note">
+  <p>Optional deep dive. It shows there is no magic inside a hash: just additions, rotations and XORs, repeated many times.</p>
+</div>
+
+<h2>The building blocks</h2>
+<p>Everything works on 32-bit words. Only a few operations are used:</p>
+<table>
+  <thead><tr><th>Symbol</th><th>Operation</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td><code>⊕</code></td><td>XOR: 1 if the bits differ</td><td>1100 ⊕ 1010 = 0110</td></tr>
+    <tr><td><code>∧</code></td><td>AND: 1 if both bits are 1</td><td>1100 ∧ 1010 = 1000</td></tr>
+    <tr><td><code>¬</code></td><td>NOT: flip every bit</td><td>¬1100 = 0011</td></tr>
+    <tr><td><code>⋙ n</code></td><td>Rotate right: bits falling off the end come back at the front</td><td>0000 0011 ⋙ 1 = 1000 0001</td></tr>
+    <tr><td><code>≫ n</code></td><td>Shift right: bits fall off, zeros come in</td><td>0000 0011 ≫ 1 = 0000 0001</td></tr>
+    <tr><td><code>+</code></td><td>Addition mod 2³² (overflow wraps around)</td><td></td></tr>
+  </tbody>
+</table>
+
+<h2>Watch it run</h2>
+<p>The widget runs the real SHA-256 on your input and records every intermediate value. Go through the four steps in order.</p>
+
+<div data-widget="sha256-stepper" data-opts='{"input":"abc"}'></div>
+
+<ol class="steps">
+  <li><strong>Padding.</strong> Add a 1 bit, zeros, and the message length so the total is a multiple of 512 bits.</li>
+  <li><strong>Message schedule.</strong> The 16 words of a block are stretched into 64, each built from four earlier words.</li>
+  <li><strong>Compression.</strong> 64 rounds. Each round computes two temporary values, T1 and T2, and only registers <code>a</code> and <code>e</code> get new values. The rest shift down one place.</li>
+  <li><strong>Final addition.</strong> Add the result to the starting values. For a long message, this becomes the start for the next block.</li>
+</ol>
+
+<figure class="fig"><svg viewBox="0 0 460 122" role="img" aria-label="The padded block for abc: bytes 61 62 63, then 80, then zeros, then the length 24 as a 64-bit number">
+<text x="230" y="20" text-anchor="middle" class="t2 sm">512 bits = 64 bytes = one block</text>
+<path d="M10 34V28H450V34" class="ln"/>
+<rect x="10" y="40" width="90" height="36" rx="3" class="bx acs"/>
+<text x="55" y="63" text-anchor="middle" class="mono sm">61 62 63</text>
+<rect x="100" y="40" width="44" height="36" rx="3" class="bx"/>
+<text x="122" y="63" text-anchor="middle" class="mono sm">80</text>
+<rect x="144" y="40" width="176" height="36" rx="3" class="bx"/>
+<text x="232" y="63" text-anchor="middle" class="mono sm mut">00 00 … 00</text>
+<rect x="320" y="40" width="130" height="36" rx="3" class="bx"/>
+<text x="385" y="63" text-anchor="middle" class="mono sm">00 … 00 18</text>
+<text x="55" y="98" text-anchor="middle" class="sm">message</text>
+<text x="55" y="114" text-anchor="middle" class="mut sm">24 bits</text>
+<text x="210" y="98" text-anchor="middle" class="sm">a 1 bit, then 423 zeros</text>
+<text x="210" y="114" text-anchor="middle" class="mut sm">80 = 1000 0000</text>
+<text x="385" y="98" text-anchor="middle" class="sm">length = 24</text>
+<text x="385" y="114" text-anchor="middle" class="mut sm">64 bits</text>
+</svg><figcaption>Padded “abc”: 24 message bits, a 1 bit, 423 zeros and the length as a 64-bit number fill exactly 512 bits.</figcaption></figure>
+<p>Try a message longer than 55 characters: it no longer fits in one block, and a block selector appears.</p>
+
+<h2>Why it’s one-way</h2>
+<p>Each step is easy to compute forward, but the additions throw away carries and every word affects every later round. After 64 rounds every output bit depends on every input bit. Going backwards would mean solving all of that at once, and no one knows how.</p>
+
+<div class="key">
+  <ul>
+    <li>SHA-256 works on 512-bit blocks of 16 words of 32 bits.</li>
+    <li>Padding = 1 bit + zeros + 64-bit length.</li>
+    <li>Each block is expanded to 64 words, then mixed into registers a-h over 64 rounds.</li>
+    <li>Only XOR, AND, NOT, rotations, shifts and additions are used.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"How many 512-bit blocks does SHA-256 process for a 120-byte message?","input":["3"],"hint":"Message + 1 byte (0x80) + 8-byte length, rounded up to a multiple of 64 bytes.","why":"120 + 1 + 8 = 129 bytes, which needs 192 bytes = 3 blocks. Forgetting the 0x80 byte and the length gives the wrong answer 2."},
+  {"q":"In the widget’s padding view for <code>abc</code>, the last 8 bytes hold the message length in bits. What is that length in decimal?","input":["24"],"hint":"abc is 3 bytes.","why":"3 bytes × 8 = 24 bits, which the widget shows as hex 18. The length is counted in bits, not bytes (3)."},
+  {"q":"Rotate the 8-bit value <code>0000 0101</code> right by 1 (⋙ 1). Write the 8-bit result.","input":["10000010","1000 0010"],"hint":"In a rotation, the bit that falls off the right end comes back at the left.","why":"The last 1 wraps around to the front: 1000 0010. A shift (≫ 1) would drop it and give 0000 0010."},
+  {"q":"SHA-256 adds 32-bit words mod 2³². What is <code>ffffffff + 00000002</code>? Answer in hex.","input":["00000001","1"],"hint":"ffffffff is the largest 32-bit value.","why":"The true sum is 1 00000001, which needs 33 bits; the carry is dropped, leaving 00000001. That lost carry is one reason the steps can’t be undone."},
+  {"q":"You type a 55-character ASCII message into the stepper, then add one more character. What happens?","a":["A second block appears, since 56 + 1 + 8 bytes exceed 64","Nothing: one block holds up to 64 message bytes","The final hash becomes one byte longer","The 1 bit is dropped to make room"],"why":"Each block must fit the message, the 0x80 byte and the 8-byte length: 55 + 9 = 64 fits, 56 + 9 = 65 does not. The hash itself stays 32 bytes."},
+  {"q":"In the 64-rounds view you step from round 10 to round 11. What happens to the value in register c?","a":["It moves unchanged into d","It is replaced by T1 + T2","It is XORed with W[11]","It moves unchanged into b"],"why":"Registers shift one place right (a → b, b → c, c → d, …); only a and e get freshly computed values. Values never move left, so not into b."},
+  {"q":"In the message-schedule step you click W16. How was it made?","a":["From W0, W1, W9 and W14, mixed with rotations, shifts, XOR and addition","Copied straight from word 16 of the padded block","By hashing words W0 to W15 with SHA-256","By XORing the round constant K[16] into W15"],"why":"Each new word Wt uses W(t−16), W(t−15), W(t−7) and W(t−2). The block only has words W0-W15, so W16 onward must be computed."},
+  {"q":"A message needs two blocks. What do registers a-h start with for block 2?","a":["The hash result after block 1","The same fixed constants as block 1","The last 8 words of block 1’s schedule","All zeros"],"why":"After the final addition, block 1’s result becomes the starting value for block 2, chaining the blocks. Only block 1 starts from the fixed constants (from square roots of primes)."},
+  {"q":"Every operation in SHA-256 is simple. Why can’t you run it backwards from a hash?","a":["Carries are thrown away and every word affects all later rounds","The exact steps of the algorithm are kept secret","Each round mixes in fresh random numbers","The output is encrypted with a hidden key"],"why":"Additions drop carries and after 64 rounds every output bit depends on every input bit, so undoing it means solving everything at once. The algorithm is public and fully deterministic."},
+  {"q":"<code>1100 ⊕ 1010 = 0110</code>. What is <code>0110 ⊕ 1010</code>?","a":["1100","0010","1110","1001"],"why":"XOR gives 1 where bits differ, and XORing with the same value twice gets you back where you started: 1100. 0010 is the AND and 1110 is the OR."}
+]</script></div>

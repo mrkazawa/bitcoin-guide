@@ -1,0 +1,57 @@
+<p class="tldr">Your public key is your private key multiplied by a fixed point G on the curve. Easy to compute, impossible to undo.</p>
+
+<h2>Private key × G</h2>
+<p>Bitcoin uses the <g-t>elliptic curve</g-t> <g-t>secp256k1</g-t>. It has a fixed starting point, the <g-t k="generator point">generator point G</g-t>. Your <g-t>public key</g-t> is G “added to itself” private-key times:</p>
+<pre>P = k × G</pre>
+<p>The result is a point with two coordinates, <code>x</code> and <code>y</code>, each 32 bytes. Computers don’t add G a trillion trillion times. They use <strong>double-and-add</strong>: about 256 doublings plus one addition per 1-bit in the key.</p>
+
+<div data-widget="pubkey-lab"></div>
+
+<div class="tip"><p>Try key <strong>1</strong>: its public key is G itself. Then press <strong>Try to reverse it</strong> on a small key like 500, and again on a random key.</p></div>
+
+<h2>One-way</h2>
+<p>Going forward takes a few hundred steps. Going back (finding <code>k</code> from <code>P</code>) is the discrete logarithm problem. The best known method needs about 2<sup>128</sup> steps for a random key. That is why you can share your public key safely.</p>
+
+<h2>Compressed vs uncompressed</h2>
+<p>The curve is symmetric: for each <code>x</code> there are exactly two points, one with an even <code>y</code> and one with an odd <code>y</code>. So you don’t need to store all of <code>y</code>, just which one it is.</p>
+<figure class="fig"><svg viewBox="0 0 440 240" role="img" aria-label="The curve y squared equals x cubed plus 7, symmetric about the x-axis: the points (x, y) and (x, p minus y) share the same x; one y is even (prefix 02), the other odd (03)">
+<path class="ln" d="M0 120H296M120 12V228" stroke-width="1"/>
+<path class="ln" d="M276.0 219.1L253.9 205.1L232.8 193.9L212.5 185.3L193.3 179.4L174.9 175.7L157.5 173.8L141.1 173.1L125.6 172.9L111.0 172.9L97.4 172.7L84.7 172.1L72.9 171.1L62.1 169.4L52.2 167.2L43.3 164.3L35.3 160.9L28.3 157.0L22.1 152.6L17.0 147.8L12.7 142.7L9.5 137.3L7.1 131.6L5.7 125.9L5.2 120.0L5.7 114.1L7.1 108.4L9.5 102.7L12.7 97.3L17.0 92.2L22.1 87.4L28.3 83.0L35.3 79.1L43.3 75.7L52.2 72.8L62.1 70.6L72.9 68.9L84.7 67.9L97.4 67.3L111.0 67.1L125.6 67.1L141.1 66.9L157.5 66.2L174.9 64.3L193.3 60.6L212.5 54.7L232.8 46.1L253.9 34.9L276.0 20.9"/>
+<path class="ln dash" d="M192 26V214"/>
+<text class="mut sm" x="192" y="16" text-anchor="middle">same x</text>
+<circle class="acf" cx="192" cy="60.9" r="4.5"/><circle class="acf" cx="192" cy="179.1" r="4.5"/>
+<text class="mono sm" x="184" y="46" text-anchor="end">(x, y)</text>
+<text class="mono sm" x="184" y="200" text-anchor="end">(x, p − y)</text>
+<text class="t2" x="312" y="96">p is odd, so</text><text class="t2" x="312" y="116">of y and p − y,</text><text class="t2" x="312" y="136">one is even (<tspan class="mono">02</tspan>)</text><text class="t2" x="312" y="156">and one odd (<tspan class="mono">03</tspan>).</text>
+</svg><figcaption>Bitcoin’s curve drawn over ordinary numbers: each x has two mirror points, so x plus one parity bit pins down the point.</figcaption></figure>
+<table>
+  <thead><tr><th>Format</th><th>Bytes</th><th>Layout</th></tr></thead>
+  <tbody>
+    <tr><td>Uncompressed</td><td>65</td><td><code>04</code> + x + y</td></tr>
+    <tr><td>Compressed</td><td>33</td><td><code>02</code> (y even) or <code>03</code> (y odd) + x</td></tr>
+  </tbody>
+</table>
+<p>Early wallets (2009-2012) used uncompressed keys. Today wallets use compressed keys, and SegWit requires them. Taproot goes further and keeps only x (32 bytes). Smaller keys mean smaller transactions and lower fees.</p>
+<div class="note"><p>Compressed and uncompressed versions of the same key give <strong>different addresses</strong>, because the address is a hash of the exact bytes.</p></div>
+
+<div class="key">
+  <ul>
+    <li>Public key = private key × G on secp256k1: a point (x, y).</li>
+    <li>Fast to compute (double-and-add), infeasible to reverse.</li>
+    <li>Compressed = <code>02</code>/<code>03</code> + x (33 bytes). Uncompressed = <code>04</code> + x + y (65 bytes).</li>
+    <li>The prefix 02/03 encodes whether y is even or odd.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"Enter private key 1 in the widget. What is the public key?","a":["The generator point G itself","The point (1, 1)","The SHA-256 hash of the number 1","The point at infinity"],"why":"1 × G = G, so the x and y shown are G’s coordinates. The public key comes from curve multiplication, not hashing."},
+  {"q":"Which private key does the widget compute in the fewest double-and-add steps?","a":["256","255","254","200"],"why":"256 is 1 followed by eight 0s: 8 doublings and no additions. 255 is eight 1s: 7 doublings plus 7 additions = 14 steps, so a smaller number can cost more."},
+  {"q":"Key 500 is <code>111110100</code> in binary. How many double-and-add steps does it take (doublings + additions)?","input":["13"],"hint":"One doubling per bit after the first; one addition per 1-bit after the first","why":"9 bits give 8 doublings, and the five 1-bits after the leading one give 5 additions: 13 steps. Counting the leading 1 as an addition (14) is the usual slip."},
+  {"q":"A random 256-bit private key starts with a 1 bit. How many doublings does double-and-add need?","input":["255"],"hint":"One doubling per bit after the leading 1","why":"The leading 1 starts at G; each of the remaining 255 bits costs one doubling (plus an addition if it is 1). That is why the lesson says about 256 doublings."},
+  {"q":"The y coordinate of your public key ends in hex digit <code>b</code>. Which prefix does the compressed key get?","a":["03, because y is odd","02, because y is even","04, because y must be stored in full","0b, copied from the last digit of y"],"why":"b = 11 is odd, so the prefix is 03. 02 is for even y, and 04 marks the uncompressed format."},
+  {"q":"How many bytes do you save on each public key by using the compressed format instead of the uncompressed one?","input":["32","32 bytes"],"hint":"Compare 65 and 33","why":"65 − 33 = 32: the whole y coordinate is replaced by the parity information already carried in the prefix byte."},
+  {"q":"Why does <strong>Try to reverse it</strong> find key 500 almost at once but give up on a random key?","a":["It adds G one step at a time, so only small keys are reachable","Small keys use a weaker curve than large keys","Random keys are encrypted before being multiplied by G, so they can’t be undone","The widget can only reverse keys whose y is even"],"why":"Brute force walks 1G, 2G, 3G… so it reaches 500 quickly but never a random 256-bit key. Every key uses the same curve; size alone makes the difference."},
+  {"q":"Why is it safe to publish your public key?","a":["Finding k from k × G takes about 2<sup>128</sup> steps","The public key is encrypted with your private key","Only miners are able to read public keys","Public keys are replaced after every block"],"why":"Going backward is the discrete logarithm problem, about 2<sup>128</sup> steps with the best known method. The public key is not encrypted; it is simply one-way."},
+  {"q":"A wallet from 2011 used uncompressed keys. You import the same private key into a modern wallet that uses compressed keys. What do you see?","a":["A different address, because the address hashes different bytes","The same address, because the private key is the same","An error, because old keys are not valid on secp256k1","The same address with a 03 prefix added in front"],"why":"Compressed (33 bytes) and uncompressed (65 bytes) are different byte strings, so their hashes and addresses differ. The private key is the same, but the address is built from the public key bytes."},
+  {"q":"Why can the compressed format drop y and keep only whether it is even or odd?","a":["For each x on the curve there are only two y values, one even and one odd","Anyone can recompute y from the private key","On secp256k1, y is always equal to x, so storing x alone already gives you y","Signature checks only ever use the x coordinate"],"why":"The curve is symmetric, so x fixes y up to two choices, and one parity bit picks the right one. The verifier doesn’t have the private key, so y must be recoverable from x alone."}
+]</script></div>

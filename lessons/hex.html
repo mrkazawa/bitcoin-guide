@@ -1,0 +1,94 @@
+<p class="tldr">Bitcoin is made of bytes, and we write bytes in hexadecimal: two characters per byte, from <code>00</code> to <code>ff</code>.</p>
+
+<h2>Bits and bytes</h2>
+<p>A computer stores everything as bits: 0 or 1. Eight bits make a <g-t>byte</g-t>, which can hold a number from 0 to 255.</p>
+<p>Keys, hashes and transactions are just strings of bytes. A private key is 32 bytes. A hash is 32 bytes. A whole transaction is a few hundred bytes.</p>
+
+<h2>Hexadecimal: base 16</h2>
+<p>Writing bytes in binary is long. Decimal doesn’t line up with bytes. <g-t k="hex">Hexadecimal</g-t> fits perfectly: it uses 16 digits, <code>0-9</code> then <code>a-f</code>, and <strong>one hex digit = 4 bits</strong>, so <strong>two hex digits = one byte</strong>.</p>
+
+<figure class="fig"><svg viewBox="0 0 360 164" role="img" aria-label="The byte 1010 0111 split into two groups of 4 bits, written as the hex digits a and 7">
+<defs><marker id="ah-nib" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<text x="30" y="51" text-anchor="end" class="mut sm">bits</text>
+<text x="30" y="124" text-anchor="end" class="mut sm">hex</text>
+<text x="56" y="22" text-anchor="middle" class="mut sm">8</text>
+<rect x="40" y="30" width="32" height="32" rx="3" class="bx"/>
+<text x="56" y="51" text-anchor="middle" class="mono">1</text>
+<text x="92" y="22" text-anchor="middle" class="mut sm">4</text>
+<rect x="76" y="30" width="32" height="32" rx="3" class="bx"/>
+<text x="92" y="51" text-anchor="middle" class="mono">0</text>
+<text x="128" y="22" text-anchor="middle" class="mut sm">2</text>
+<rect x="112" y="30" width="32" height="32" rx="3" class="bx"/>
+<text x="128" y="51" text-anchor="middle" class="mono">1</text>
+<text x="164" y="22" text-anchor="middle" class="mut sm">1</text>
+<rect x="148" y="30" width="32" height="32" rx="3" class="bx"/>
+<text x="164" y="51" text-anchor="middle" class="mono">0</text>
+<text x="212" y="22" text-anchor="middle" class="mut sm">8</text>
+<rect x="196" y="30" width="32" height="32" rx="3" class="bx"/>
+<text x="212" y="51" text-anchor="middle" class="mono">0</text>
+<text x="248" y="22" text-anchor="middle" class="mut sm">4</text>
+<rect x="232" y="30" width="32" height="32" rx="3" class="bx"/>
+<text x="248" y="51" text-anchor="middle" class="mono">1</text>
+<text x="284" y="22" text-anchor="middle" class="mut sm">2</text>
+<rect x="268" y="30" width="32" height="32" rx="3" class="bx"/>
+<text x="284" y="51" text-anchor="middle" class="mono">1</text>
+<text x="320" y="22" text-anchor="middle" class="mut sm">1</text>
+<rect x="304" y="30" width="32" height="32" rx="3" class="bx"/>
+<text x="320" y="51" text-anchor="middle" class="mono">1</text>
+<path d="M40 70V76H180V70" class="ln"/>
+<path d="M196 70V76H336V70" class="ln"/>
+<path d="M110 76V97" class="ln" marker-end="url(#ah-nib)"/>
+<path d="M266 76V97" class="ln" marker-end="url(#ah-nib)"/>
+<rect x="85" y="100" width="50" height="36" rx="3" class="bx acs"/>
+<text x="110" y="124" text-anchor="middle" class="mono b">a</text>
+<rect x="241" y="100" width="50" height="36" rx="3" class="bx acs"/>
+<text x="266" y="124" text-anchor="middle" class="mono b">7</text>
+<text x="110" y="156" text-anchor="middle" class="mut sm">8 + 2 = 10</text>
+<text x="266" y="156" text-anchor="middle" class="mut sm">4 + 2 + 1 = 7</text>
+</svg><figcaption>Each group of 4 bits is one hex digit, so the byte 1010 0111 is written <code>a7</code> (167 in decimal).</figcaption></figure>
+<table>
+  <thead><tr><th>Decimal</th><th>Binary</th><th>Hex</th></tr></thead>
+  <tbody>
+    <tr><td>10</td><td>0000 1010</td><td><code>0a</code></td></tr>
+    <tr><td>15</td><td>0000 1111</td><td><code>0f</code></td></tr>
+    <tr><td>16</td><td>0001 0000</td><td><code>10</code></td></tr>
+    <tr><td>255</td><td>1111 1111</td><td><code>ff</code></td></tr>
+  </tbody>
+</table>
+
+<div data-widget="hex-converter"></div>
+
+<p>Try <code>255</code>, then <code>256</code>: one more and you need a second byte. Type a 64-character hex string to see a full 32-byte number.</p>
+
+<h2>Byte order: big- vs little-endian</h2>
+<p>A number that needs several bytes can be stored biggest byte first (<strong>big-endian</strong>, how we write numbers) or smallest byte first (<strong><g-t>little-endian</g-t></strong>).</p>
+<p>Bitcoin stores most integers little-endian: version numbers, amounts, timestamps. In the widget above, switch to <strong>Little-endian</strong> and watch the bytes swap places. The value is the same; only the order on disk changes.</p>
+
+<div class="note">
+  <p>Hashes like a <g-t>txid</g-t> or block hash are also stored “backwards” inside raw data, but block explorers show them reversed. That’s why a block hash shown as <code>000000…26f</code> appears as <code>6fe2…0000</code> in the raw bytes. You’ll meet this again in <a data-l="tx-anatomy"></a>.</p>
+</div>
+
+<h2>Text is bytes too</h2>
+<p>Text becomes bytes through an encoding. Bitcoin software uses UTF-8: plain letters take 1 byte, symbols like <code>₿</code> take 3. The genesis block hides a newspaper headline written exactly this way.</p>
+
+<div class="key">
+  <ul>
+    <li>1 byte = 8 bits = a number from 0 to 255.</li>
+    <li>Hex uses 0-9 and a-f. Two hex characters = one byte.</li>
+    <li>Little-endian = least significant byte first. Bitcoin uses it for most integers.</li>
+    <li>Hashes are shown reversed compared to how they sit in raw data.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"Convert the hex byte <code>2a</code> to decimal.","input":["42"],"hint":"Left digit × 16 + right digit; a = 10.","why":"2 × 16 + 10 = 42. Reading it as “2 and a” or as decimal 2a does not work: each hex digit is worth 16 times the one to its right."},
+  {"q":"The widget starts at 2009, which is <code>07d9</code> in hex. Write 2009 as a 4-byte little-endian integer in hex.","input":["d9070000","d9 07 00 00"],"hint":"Pad to 4 bytes big-endian first, then reverse the byte order.","why":"Big-endian it is 00 00 07 d9; little-endian reverses whole bytes: d9 07 00 00. Reversing single characters (9d 70 00 00) is the classic mistake."},
+  {"q":"How many bytes does the UTF-8 text <code>Bitcoin ₿</code> take? (It is 9 characters, counting the space.)","input":["11"],"hint":"Plain letters and the space are 1 byte each; ₿ is a symbol.","why":"7 letters + 1 space + 3 bytes for ₿ (e2 82 bf) = 11 bytes. Counting characters (9) ignores that symbols need more than one byte."},
+  {"q":"In the converter you type 255, then 256. What happens to the byte tiles?","a":["A second tile appears: <code>01 00</code>","One tile now shows <code>100</code>","The tile wraps around to <code>00</code>","Two tiles appear: <code>ff 01</code>"],"why":"256 does not fit in one byte (max ff = 255), so it needs two: 01 00. A byte holds exactly two hex digits, so a three-digit tile is impossible, and the value does not wrap or get added up."},
+  {"q":"A friend sends you a “private key” that is 40 hex characters long. What can you tell?","a":["It is 20 bytes, too short for a 32-byte key","It is 40 bytes, too long for a 32-byte key","It is 32 bytes, the right size for a key","Hex length tells you nothing about bytes"],"why":"Two hex characters make one byte, so 40 characters = 20 bytes; a private key is 32 bytes = 64 characters. Treating each character as a byte gives the wrong 40."},
+  {"q":"Raw transaction data contains the 4-byte version field <code>02000000</code>. Bitcoin stores it little-endian. What is the version?","a":["2","33,554,432","512","20,000,000"],"why":"Little-endian puts the smallest byte first: 02 00 00 00 means 2. Reading it big-endian as 0x02000000 gives 33,554,432."},
+  {"q":"You switch the converter from Big-endian to Little-endian. What changes?","a":["Only the order of the bytes","The decimal value of the number","The two digits inside each byte swap","Every bit flips from 1 to 0"],"why":"The tiles move to reversed positions but each byte stays intact and the decimal value is the same. Swapping the digits inside a byte would change the number."},
+  {"q":"A block explorer shows the genesis block hash as <code>000000000019d6…0a8ce26f</code>. How do those 32 bytes begin in raw data?","a":["<code>6fe28c0a…</code>","<code>00000000…</code>","<code>f62ec8a0…</code>","<code>8ce26f0a…</code>"],"why":"Raw data stores hashes byte-reversed, so the last byte 6f comes first, then e2, 8c, 0a. Reversing single characters gives f62ec8a0, which splits bytes apart."},
+  {"q":"Why does Bitcoin write bytes in hex rather than decimal?","a":["Each byte is exactly two hex digits","Hex numbers have smaller values","Computers store data in base 16","Decimal cannot show values above 255"],"why":"One hex digit is 4 bits, so a byte is always two digits from 00 to ff. Computers store bits, not base-16 digits; hex is just a tidy way for humans to read them."},
+  {"q":"What is the largest number a 2-byte field can hold?","a":["65,535","65,536","510","512"],"why":"16 bits all set is ffff = 65,535. 65,536 (10000) already needs a third byte, and adding two bytes’ maxima (255 + 255 = 510) ignores place value."}
+]</script></div>

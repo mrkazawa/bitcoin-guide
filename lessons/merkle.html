@@ -1,0 +1,50 @@
+<p class="tldr">A Merkle tree hashes transactions in pairs, again and again, until one hash is left: the Merkle root, which goes into the block header.</p>
+
+<h2>Hash in pairs until one is left</h2>
+<ol class="steps">
+  <li>Take the <g-t k="txid">txid</g-t> of every transaction in the block. These are the leaves.</li>
+  <li>Join each pair of hashes and compute <g-t>hash256</g-t>(left + right). That gives the next level up.</li>
+  <li>If a level has an odd number of hashes, pair the last one with a copy of itself.</li>
+  <li>Repeat until one hash remains: the <g-t>merkle root</g-t>.</li>
+</ol>
+
+<div data-widget="merkle-tree"></div>
+
+<div class="tip"><p>Change one letter in any transaction. Its leaf changes, then every hash on the way up, then the root. Now add a sixth transaction: the leaves pair up evenly, but the level above has 3 hashes, so a dashed copy appears there.</p></div>
+
+<h2>Why a tree, not one big hash?</h2>
+<p>Hashing all txids together would also give one fingerprint. The tree adds something useful: you can prove that a single transaction is in the block by showing only a few hashes.</p>
+<p>That proof is a <g-t>merkle proof</g-t>. Click a leaf above. The highlighted boxes are all you need: hash your transaction with the first sibling, then the result with the next, and so on. If you end up at the root in the header, the transaction is in the block.</p>
+
+<table>
+  <thead><tr><th>Transactions in block</th><th>Hashes in a proof</th><th>Proof size</th></tr></thead>
+  <tbody>
+    <tr><td>8</td><td>3</td><td>96 bytes</td></tr>
+    <tr><td>1,000</td><td>10</td><td>320 bytes</td></tr>
+    <tr><td>4,000</td><td>12</td><td>384 bytes</td></tr>
+  </tbody>
+</table>
+<p>The proof grows with log₂ of the number of transactions. Doubling the block adds just one hash. This is what makes <a data-l="spv">light wallets</a> possible.</p>
+
+<div class="note"><p>Bitcoin hashes in internal byte order (txids are displayed reversed). The tool above does this correctly, so its root matches what a real node would compute for the same txids.</p><p>The copy-the-last rule has a flaw (CVE-2012-2459): a list that repeats its last txids gives the same root as the original. Nodes reject such duplicate lists.</p></div>
+
+<div class="key">
+  <ul>
+    <li>Leaves are txids. Each parent is HASH256(left child + right child).</li>
+    <li>An odd hash at any level is paired with itself.</li>
+    <li>The Merkle root in the header commits to every transaction. Changing any one changes the root.</li>
+    <li>A Merkle proof needs only about log₂(n) hashes, not the whole block.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"One level of the tree has 5 hashes. How is the next level built?","a":["The 5th hash is paired with a copy of itself, giving 3 parents","The 5th hash is dropped, giving 2 parents","The 5th hash moves up a level unchanged, giving 3 hashes on the next level","The block is invalid until a 6th transaction is added"],"why":"Bitcoin duplicates the last hash at any level with an odd count, so 5 hashes become 3 pairs. Nothing is dropped or passed up unhashed."},
+  {"q":"A block has 2,000 transactions. How many sibling hashes are in a Merkle proof for one of them?","input":["11"],"hint":"Count how many times you halve 2,000 (rounding up) to reach 1.","why":"2¹⁰ = 1,024 is too small and 2¹¹ = 2,048 is enough, so the tree has 11 levels above the leaves and the proof needs one sibling per level."},
+  {"q":"A block has 16 transactions. How many bytes of sibling hashes does a Merkle proof need?","input":["128","128bytes","128b"],"hint":"Each sibling hash is 32 bytes.","why":"16 = 2⁴, so the proof has 4 sibling hashes: 4 × 32 = 128 bytes, instead of all 16 transactions."},
+  {"q":"A block grows from 1,000 to 2,000 transactions. What happens to the size of a Merkle proof?","a":["It grows by one hash, from 10 to 11","It doubles, from 10 to 20 hashes","It stays at 10 hashes","It grows by about 32 hashes"],"why":"The proof size grows with log₂(n), so doubling n adds one level and one sibling hash. It does not grow in proportion to the number of transactions."},
+  {"q":"In the tree builder with 5 transactions, you change one letter in tx 3. Which hashes change?","a":["Tx 3’s leaf, each parent on its path, and the root","Every hash in the tree, leaves included","Only tx 3’s leaf and the root","Only tx 3’s leaf; the root changes later when the block is mined"],"why":"Each parent is HASH256 of its two children, so only the hashes above tx 3 change. The other leaves and their own branches stay the same."},
+  {"q":"After mining a block, why can’t a miner replace one of its transactions and keep the proof of work?","a":["The Merkle root would change, so the header hash and its proof of work would change too","Transactions are encrypted, so a replaced one could not be read by other nodes","Other miners only check the coinbase transaction, so a swapped transaction would always go unnoticed","The nonce stores a copy of every transaction, so it would no longer match"],"why":"The root is in the header, so the work is bound to exactly this set of transactions. A different transaction means a new root, a new header hash and work that must be redone."},
+  {"q":"A block has 4 transactions. You hold h0 (the txid of tx 0), and the proof gives you h1 (the txid of tx 1) and h23 (the parent of tx 2 and tx 3). How do you compute the root?","a":["HASH256(HASH256(h0 + h1) + h23)","HASH256(h0 + h1 + h23)","HASH256(h23 + HASH256(h1 + h0))","HASH256(h0) + HASH256(h1) + HASH256(h23)"],"why":"You climb one level at a time, always hashing the left child before the right. Tx 0 is on the left at every level, so its sibling goes on the right each time. Hashing everything at once or in the wrong order gives a different root."},
+  {"q":"Hashing all txids together in one go would also give a fingerprint of the block. What does the tree add?","a":["You can prove one transaction is in the block with only a few hashes","The root is computed much faster than one big hash would be","The root is shorter than 32 bytes, which saves header space","The tree hides the transactions from miners until the block is found"],"why":"A Merkle proof needs only about log₂(n) sibling hashes. With one big hash you would need every txid to check it. The root is still a normal 32-byte hash."},
+  {"q":"You add a sixth transaction in the tree builder. Where does a dashed copy appear now?","a":["One level above the leaves, which has 3 hashes","Among the leaves, next to tx 5","Nowhere, because 6 is even and every level pairs up evenly","At the top, next to the root"],"why":"6 leaves pair up into 3 parents, and 3 is odd, so the last parent is copied at that level. The odd-count rule applies at every level, not just the leaves."}
+]</script></div>

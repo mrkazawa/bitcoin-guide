@@ -1,0 +1,64 @@
+<p class="tldr">The fee is whatever you don’t send to an output, and miners fill each block with the transactions that pay the most per byte.</p>
+
+<h2>The fee is implicit</h2>
+<p>No transaction has a “fee” field. The fee is simply what’s left over:</p>
+<p style="text-align:center;font-family:var(--mono);color:var(--text);font-size:1.05rem">fee = sum(inputs) − sum(outputs)</p>
+<p>Spend a 1 BTC coin, send 0.7 to a friend and 0.2999 back to yourself as <g-t>change</g-t>, and the remaining 0.0001 BTC (10,000 sats) goes to the miner.</p>
+<figure class="fig"><svg viewBox="0 0 480 146" role="img" aria-label="Bars to scale: input 1 BTC; outputs 0.7 BTC to a friend and 0.2999 BTC change; the 0.0001 BTC gap at the end is the fee, 10,000 sats">
+<text class="t2" x="0" y="41">inputs</text><text class="t2" x="0" y="101">outputs</text>
+<rect class="bx2" x="70" y="20" width="400" height="32" rx="2"/><text x="82" y="41">1 BTC coin</text>
+<rect class="bx" x="70" y="80" width="280" height="32" rx="2"/><text x="82" y="101">0.7 to friend</text>
+<rect class="bx" x="350" y="80" width="119.96" height="32" rx="2"/><text class="sm" x="360" y="101">0.2999 change</text>
+<path class="ln dash" d="M470 52V80" stroke-width="1"/>
+<path class="ln ac" d="M470 76V118" stroke-width="2"/>
+<text class="sm" x="470" y="138" text-anchor="end"><tspan class="tac b">fee</tspan> = the gap: 0.0001 BTC (10,000 sats)</text>
+</svg><figcaption>Drawn to scale: the fee is the 0.0001 BTC that no output claims, too thin to see next to the coin.</figcaption></figure>
+
+<h2>The mempool</h2>
+<p>A new transaction first lands in each node’s <g-t>mempool</g-t>, a waiting room of valid but unconfirmed transactions. A block has limited space, so when the mempool holds more than one block’s worth, miners must choose.</p>
+<p>They pick by <g-t>fee rate</g-t>, not by total fee: sats per virtual byte (sat/vB). A big transaction must pay more to get the same priority.</p>
+<p>Nodes relay a transaction only if it pays at least 0.1 sat/vB, the default minimum since Bitcoin Core 29.1 (2025).</p>
+
+<div data-widget="mempool-sim"></div>
+
+<div class="tip"><p>Broadcast a tx at 2 sat/vB, then switch traffic to <strong>Frenzy</strong>. Watch the cut-off rise past you, then use <strong>Bump fee</strong> to get in.</p></div>
+
+<h2>Stuck? Two fixes</h2>
+<ul>
+  <li><strong><g-t>RBF</g-t> (Replace-By-Fee):</strong> send a new version of the same transaction with a higher fee. Nodes swap it in. That’s the bump button above.</li>
+  <li><strong><g-t>CPFP</g-t> (Child-Pays-For-Parent):</strong> spend your unconfirmed output in a new transaction with a big fee. To collect it, a miner must include both.</li>
+</ul>
+
+<h2>Sizes you will see</h2>
+<table>
+  <thead><tr><th>Transaction (1 input, 2 outputs)</th><th>Approx. size</th><th>Fee at 10 sat/vB</th></tr></thead>
+  <tbody>
+    <tr><td>Legacy P2PKH</td><td>226 vB</td><td>2,260 sats</td></tr>
+    <tr><td>Native SegWit P2WPKH</td><td>141 vB</td><td>1,410 sats</td></tr>
+    <tr><td>Taproot P2TR</td><td>154 vB</td><td>1,540 sats</td></tr>
+  </tbody>
+</table>
+<p>Why SegWit is cheaper: <a data-l="segwit"></a>.</p>
+
+<div class="key">
+  <ul>
+    <li>Fee = inputs − outputs. There is no fee field.</li>
+    <li>Unconfirmed transactions wait in each node’s mempool.</li>
+    <li>Miners sort by fee rate (sat/vB) and fill the block from the top.</li>
+    <li>When traffic spikes, the minimum fee rate to get in rises.</li>
+    <li>RBF replaces a stuck transaction; CPFP pulls it in with a child.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"Inputs total 50,000 sats. The outputs are 30,000 and 19,000 sats. What is the fee in sats?","input":["1000","1000 sats","1000 sat"],"why":"fee = inputs − outputs = 50,000 − 49,000 = 1,000 sats. There’s no fee field: whatever isn’t assigned to an output goes to the miner."},
+  {"q":"A 250 vB transaction pays a 5,000-sat fee. What is its fee rate in sat/vB?","input":["20","20 sat/vb","20sat/vb","20 sats/vb"],"why":"Fee rate = fee ÷ size = 5,000 ÷ 250 = 20 sat/vB. Miners compare this number, not the 5,000-sat total."},
+  {"q":"Block space is scarce. Which transaction does a miner include first?","a":["150 vB paying 3,000 sats","600 vB paying 6,000 sats","Whichever was broadcast first","Neither: both pay the same fee rate"],"why":"3,000/150 = 20 sat/vB beats 6,000/600 = 10 sat/vB. The bigger total fee loses because it uses four times the space."},
+  {"q":"You spend a 1 BTC coin to pay 0.1 BTC and forget the change output. What happens?","a":["0.9 BTC goes to the miner as the fee","The network returns the 0.9 BTC to you","The transaction is rejected as invalid","Your wallet gets the 0.9 BTC back later"],"why":"Everything not assigned to an output is fee, and the transaction is perfectly valid. That’s why wallets always add a change output."},
+  {"q":"Someone paid you with a transaction stuck at 1 sat/vB. You are the receiver. Which fix can you apply yourself?","a":["CPFP: spend your incoming output in a child with a high fee","RBF: broadcast a replacement of the payment with a higher fee","Edit the fee field of the stuck transaction","Rebroadcast the same transaction to more nodes"],"why":"RBF needs a new version signed by the sender, who owns the inputs. As receiver you control the new output, so you can spend it with a big fee and a miner must take both to collect it."},
+  {"q":"In the simulator your tx waits at 8 sat/vB. You leave the slider at 8 and press <strong>Bump fee (RBF)</strong>. What happens?","a":["It is refused: a replacement must pay a higher fee rate","Your tx jumps ahead because the new copy is newer","A second copy joins the mempool, doubling your chances","Your old fee is refunded and the tx is removed"],"why":"A replacement is only accepted if it pays more than the one it replaces. Newer doesn’t mean higher priority: only the fee rate counts."},
+  {"q":"A block has 200 vB of space left. Next in line: a 300 vB tx at 30 sat/vB, then a 141 vB tx at 20 sat/vB. What does the simulator’s miner do?","a":["Skip the 300 vB tx and add the 141 vB one","Stop filling: the next-best tx doesn’t fit","Add the 300 vB tx and slightly exceed the limit","Add neither, since only the best rate may go next"],"why":"Miners walk down the list by fee rate and take every tx that still fits. Stopping at the first misfit would leave paying space empty; going over the limit makes the block invalid."},
+  {"q":"You broadcast at 2 sat/vB in calm traffic, then traffic switches to <strong>Frenzy</strong> and lots of 40+ sat/vB transactions arrive. If you do nothing, what happens?","a":["Still valid, but below the cut-off, so it waits","It becomes invalid because its fee is too low","It is mined first because it arrived earlier","Its fee rate rises automatically to match the market"],"why":"Miners take the highest fee rates first, so the minimum rate to get in rises past yours. Arriving first gives no priority, and nothing changes your fee except RBF or CPFP."},
+  {"q":"The simulator’s transaction is 141 vB. What fee in sats does it pay at 30 sat/vB?","input":["4230","4230 sats","4230 sat"],"hint":"fee = rate × size","why":"30 × 141 = 4,230 sats. The fee rate is per vbyte, so you multiply by the size rather than paying 30 sats flat."},
+  {"q":"The same payment can be built as legacy P2PKH (226 vB) or native SegWit P2WPKH (141 vB). Both pay 10 sat/vB. What is the difference?","a":["The SegWit one costs 850 sats less, with equal priority","The SegWit one confirms sooner because it is smaller","Both pay 2,260 sats: the fee depends on the amount sent","The legacy one is cheaper because it has no witness"],"why":"226 × 10 = 2,260 vs 141 × 10 = 1,410 sats, a saving of 850. Priority depends only on the fee rate, and both are 10 sat/vB."}
+]</script></div>

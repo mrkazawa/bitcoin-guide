@@ -1,0 +1,74 @@
+<p class="tldr">A transaction is a short string of bytes: a version, a list of inputs (coins being spent), a list of outputs (new coins) and a locktime.</p>
+
+<h2>The real thing</h2>
+<p>Below is the very first payment from one person to another: Satoshi sending 10 BTC to Hal Finney in block 170, January 2009. Every node that keeps the full chain stores these exact 275 bytes.</p>
+
+<div data-widget="tx-decoder" data-preset="tx170"></div>
+
+<p>Hover the bytes, then press <strong>Animate parse</strong> to read it the way a node does: left to right, one field at a time.</p>
+
+<h2>The fields</h2>
+<table>
+  <thead><tr><th>Field</th><th>Size</th><th>What it says</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Version</strong></td><td>4 bytes</td><td>Which rules apply. <code>01000000</code> = 1. Most transactions today use 2.</td></tr>
+    <tr><td><strong>Input count</strong></td><td><g-t>varint</g-t></td><td>How many coins are being spent.</td></tr>
+    <tr><td><strong><g-t>input</g-t></strong></td><td>41+ bytes</td><td>Which coin (<g-t>txid</g-t> + <g-t>vout</g-t>), the unlocking script, and a <g-t>sequence</g-t>.</td></tr>
+    <tr><td><strong>Output count</strong></td><td>varint</td><td>How many new coins are created.</td></tr>
+    <tr><td><strong><g-t>output</g-t></strong></td><td>9+ bytes</td><td>An amount in sats (8 bytes) and a locking script.</td></tr>
+    <tr><td><strong><g-t>locktime</g-t></strong></td><td>4 bytes</td><td>Block height or time after which it may be mined. 0 = no lock.</td></tr>
+  </tbody>
+</table>
+
+<div class="note"><p>Numbers are stored <g-t>little-endian</g-t>: the amount <code>00ca9a3b00000000</code> reads backwards as <code>3b9aca00</code> = 1,000,000,000 sats = 10 BTC.</p></div>
+
+<h2>Inputs point to old outputs</h2>
+<p>An input doesn’t contain money. It points to an existing <g-t>UTXO</g-t> by its <g-t>outpoint</g-t>: the transaction ID that created it and the output number. Block 170’s input points to output 0 of a coinbase from block 9, which Satoshi mined.</p>
+<figure class="fig"><svg viewBox="0 0 480 180" role="img" aria-label="Block 170's input 0 points to transaction 0437cd7f…, vout 0: the 50 BTC output of the block 9 coinbase. Block 170 creates output 0, 10 BTC to Hal, and output 1, 40 BTC to Satoshi">
+<defs><marker id="ah-tx" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 1L10 5L0 9z"/></marker></defs>
+<text class="t2 sm" x="0" y="14">block 9 coinbase</text>
+<rect class="bx" x="0" y="22" width="190" height="90" rx="4"/>
+<text class="sm" x="10" y="44"><tspan class="mut">txid</tspan> <tspan class="mono">0437cd7f…</tspan></text>
+<rect class="bx2" x="10" y="56" width="170" height="44" rx="3"/>
+<text class="sm b" x="20" y="74">output 0</text><text class="mono sm" x="20" y="91">50 BTC</text>
+<text class="t2 sm" x="250" y="14">block 170 · Satoshi → Hal</text>
+<rect class="bx" x="250" y="22" width="230" height="156" rx="4"/>
+<text class="sm" x="260" y="44"><tspan class="mut">txid</tspan> <tspan class="mono">f4184fc5…</tspan></text>
+<rect class="acs ac" x="260" y="56" width="210" height="44" rx="3" stroke-width="1.4"/>
+<text class="sm b" x="270" y="74">input 0</text><text class="mono sm" x="270" y="91">0437cd7f… · vout 0</text>
+<rect class="bx2" x="260" y="108" width="210" height="28" rx="3"/><text class="sm" x="270" y="127"><tspan class="b">output 0</tspan> · 10 BTC to Hal</text>
+<rect class="bx2" x="260" y="142" width="210" height="28" rx="3"/><text class="sm" x="270" y="161"><tspan class="b">output 1</tspan> · 40 BTC to Satoshi</text>
+<path class="ln" d="M258 78H183" marker-end="url(#ah-tx)"/>
+<text class="mut sm" x="220" y="70" text-anchor="middle">points to</text>
+</svg><figcaption>The input holds no coins, only an outpoint: txid <code>0437cd7f…</code>, output 0. That old 50 BTC output is spent and two new outputs take its place.</figcaption></figure>
+<p>The <g-t>scriptsig</g-t> next to it proves the right to spend: here, just a <g-t>signature</g-t>. You will verify that exact signature in <a data-l="signing"></a>.</p>
+
+<h2>The TXID</h2>
+<p>A transaction’s ID is its fingerprint: <code>HASH256(bytes)</code>, written in reverse byte order (for SegWit, the bytes without the witness). Change one byte and the ID changes, so you can’t edit a transaction once others refer to it.</p>
+
+<h2>Coinbase and SegWit</h2>
+<p>Switch the decoder to <strong>Genesis coinbase</strong>. A <g-t>coinbase</g-t> input points to nothing (all zeros). Its scriptSig can hold any data: Satoshi put a newspaper headline there.</p>
+<p>Then try <strong>SegWit</strong>. Two extra bytes (marker <code>00</code>, flag <code>01</code>) appear after the version, and the signature moves out of the input into a <g-t>witness</g-t> section near the end. More in <a data-l="segwit"></a>.</p>
+
+<div class="key">
+  <ul>
+    <li>Transaction = version · inputs · outputs · locktime (+ witness for SegWit).</li>
+    <li>Inputs reference earlier outputs by TXID + VOUT and carry the unlocking proof.</li>
+    <li>Outputs hold an amount in satoshis and a locking script.</li>
+    <li>Integers are little-endian; counts and lengths are varints.</li>
+    <li>TXID = HASH256 of the transaction (minus any witness), shown byte-reversed.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"An output’s 8-byte amount field is <code>40420f0000000000</code>. How many satoshis is that?","input":["1000000","1000000 sats","1000000 sat"],"hint":"Read the bytes in reverse order, then convert the hex to decimal.","why":"Little-endian: reversed it is <code>00000000000f4240</code> = 1,000,000 sats (0.01 BTC). Reading it left to right as <code>40420f…</code> gives a huge, wrong number."},
+  {"q":"Block 170’s second output has the amount field <code>00286bee00000000</code>. How many BTC does it hold?","input":["40","40 btc","40btc"],"hint":"Reverse the bytes, convert to sats, then divide by 100,000,000.","why":"Reversed: <code>ee6b2800</code> = 4,000,000,000 sats = 40 BTC, the change Satoshi sent back to himself. Forgetting to reverse the bytes gives nonsense."},
+  {"q":"In block 170’s raw bytes, the input’s previous-TXID field begins <code>c997a5e5…</code>, but the decoder shows it as <code>0437cd7f…a597c9</code>. Why?","a":["TXIDs are shown byte-reversed; it is the same 32-byte hash","The decoder hashes the field again before showing it","The first bytes are a length prefix that the decoder strips","The input points to a different transaction than the bytes say"],"why":"Hashes sit in raw data “backwards” and are shown byte-reversed by convention, so both strings are the same hash. Nothing is re-hashed or stripped."},
+  {"q":"Where in a transaction’s input is the amount of the coin being spent?","a":["Nowhere: it sits in the earlier output the input points to","In an 8-byte amount field right after the vout","Inside the scriptSig, right next to the signature","In the 4-byte sequence field at the end of the input"],"why":"An input is just TXID + VOUT, an unlocking script and a sequence. Nodes look up the amount in the UTXO it points to; only outputs carry amounts."},
+  {"q":"An input has VOUT <code>01000000</code>. Which output of the earlier transaction does it spend?","a":["The second one (index 1, counting from 0)","The first one (outputs are numbered from 1)","The output whose amount is exactly 1 BTC","Output number 16,777,216 of that transaction"],"why":"VOUT is a little-endian 4-byte index starting at 0, so <code>01000000</code> = 1 = the second output. Reading it big-endian gives 16,777,216."},
+  {"q":"After broadcasting, someone changes the amount of one output by 1 sat and re-signs nothing else. What happens to the TXID?","a":["It changes completely: the amount is hashed into it","It stays the same: the TXID is fixed when first broadcast","Only the last byte of the TXID changes","It stays the same: amounts are not part of the TXID"],"why":"The TXID is a hash of the serialized transaction, so any one-byte edit gives an unrelated ID. Hashes don’t change “a little”."},
+  {"q":"You decode a transaction whose only input has a previous TXID of 32 zero bytes. What is it?","a":["A coinbase: it creates new coins and spends no earlier output","An invalid transaction spending a coin that does not exist","A SegWit transaction whose signature moved to the witness","A transaction that burns the coins of its input"],"why":"All-zero outpoints mark a coinbase, the miner’s reward transaction; its scriptSig can hold arbitrary data like the Genesis headline. It isn’t invalid, because it spends nothing."},
+  {"q":"A transaction starts <code>02000000 00 01 …</code>: the 4-byte version is followed by <code>00 01</code>. What does that tell you?","a":["It is SegWit: marker 00, flag 01, and a witness later","It has zero inputs and exactly one output","Its version is 0x0001, a newer format","It is a coinbase, since 00 means no earlier output"],"why":"A real transaction can’t have 0 inputs, so <code>00 01</code> after the version is the SegWit marker and flag. The signatures then live in the witness."},
+  {"q":"A non-SegWit transaction ends with the 4 bytes <code>10270000</code>. What locktime value do they encode?","input":["10000","10,000"],"hint":"Locktime is a 4-byte little-endian integer.","why":"Reversed: <code>00002710</code> = 10,000, so it can’t be mined before block 10,000. Reading it big-endian (270,991,360) is the classic mistake."},
+  {"q":"An output’s locking script is 25 bytes long. How many bytes does the whole output take, counting the amount and the script-length varint?","input":["34","34 bytes"],"hint":"amount + length byte + script","why":"8 bytes of amount + 1-byte varint (25 < 253) + 25 bytes of script = 34 bytes. Forgetting the length byte gives 33."}
+]</script></div>

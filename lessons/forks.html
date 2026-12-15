@@ -1,0 +1,70 @@
+<p class="tldr">When two valid blocks appear at the same height the chain briefly splits, and every node switches to whichever branch gets the next block, because nodes always follow the chain with the most work.</p>
+
+<h2>Two winners at once</h2>
+<p>Blocks take a few seconds to travel across the network. Now and then, two miners find a valid block at the same height before hearing about each other’s. Each <g-t>node</g-t> keeps the first one it receives, so for a moment the network disagrees. This temporary split is a <g-t>fork</g-t>.</p>
+
+<h2>The tie-breaker: most work wins</h2>
+<p>Nodes follow the valid chain with the <g-t k="most work">most total proof of work</g-t>. During a tie both branches have equal work, so nobody switches. As soon as one branch gets another block, it has more work and every node moves to it. Switching branches like this is called a <g-t>reorg</g-t>.</p>
+
+<div data-widget="fork-sim"></div>
+
+<div class="tip"><p>Run it twice: once with “A wins” and once with “B wins”. Watch which transaction goes back to the mempool each time.</p></div>
+
+<h2>What a reorg undoes</h2>
+<ul>
+  <li>The losing block becomes a <g-t>stale block</g-t>. Its miner loses the reward.</li>
+  <li>Transactions that were only in the stale block return to the <g-t>mempool</g-t> and usually get mined again soon.</li>
+  <li>A <g-t>confirmation</g-t> can disappear. That is why large payments wait for several blocks.</li>
+</ul>
+<p>One-block reorgs happen naturally a few times a year. Two blocks deep is very rare. Deeper ones on Bitcoin would almost certainly mean an attack (next lesson).</p>
+
+<h2>Rule changes are also called forks</h2>
+<p>The word “fork” is also used for changing the rules. That is a different thing from a temporary split:</p>
+<table>
+  <thead><tr><th></th><th><g-t>Soft fork</g-t></th><th><g-t>Hard fork</g-t></th></tr></thead>
+  <tbody>
+    <tr><td>Change</td><td>Makes rules stricter</td><td>Loosens or changes rules</td></tr>
+    <tr><td>Old nodes</td><td>Still accept new blocks</td><td>Reject new blocks</td></tr>
+    <tr><td>Risk</td><td>Low, if most miners enforce it</td><td>Permanent chain split</td></tr>
+    <tr><td>Examples</td><td>P2SH (2012), <g-t>segwit</g-t> (2017), <g-t>taproot</g-t> (2021)</td><td>Bitcoin Cash split off in 2017</td></tr>
+  </tbody>
+</table>
+<figure class="fig"><svg viewBox="0 0 480 186" role="img" aria-label="Soft fork: the set of blocks valid under the new rules lies inside the old set, so old nodes accept a new block. Hard fork: the new set reaches outside the old one, and old nodes reject a block there.">
+  <text class="b" x="20" y="20">Soft fork: stricter</text>
+  <text class="b" x="260" y="20">Hard fork: looser</text>
+  <rect class="bx2" x="20" y="34" width="200" height="112" rx="4"/>
+  <text class="sm t2" x="30" y="54">old rules</text>
+  <rect class="ln ac" x="62" y="68" width="140" height="64" rx="4"/>
+  <text class="sm" x="72" y="88">new rules</text>
+  <rect class="t" x="74" y="106" width="14" height="12"/>
+  <text class="sm" x="96" y="117">new block</text>
+  <text class="sm good b" x="20" y="172">old nodes accept it</text>
+  <rect class="bx2" x="260" y="34" width="140" height="112" rx="4"/>
+  <text class="sm t2" x="270" y="54">old rules</text>
+  <rect class="ln ac" x="330" y="68" width="140" height="64" rx="4"/>
+  <text class="sm" x="340" y="88">new rules</text>
+  <rect class="t" x="428" y="94" width="14" height="12"/>
+  <text class="sm" x="435" y="123" text-anchor="middle">new block</text>
+  <text class="sm bad b" x="260" y="172">old nodes reject it</text>
+</svg><figcaption>A soft fork's valid blocks are a subset of the old ones; a hard fork's reach outside, so old nodes split off.</figcaption></figure>
+
+<div class="key">
+  <ul>
+    <li>Two blocks at the same height cause a temporary split. Nodes keep the first one they see.</li>
+    <li>Nodes follow the valid chain with the most work. The next block breaks the tie.</li>
+    <li>In a reorg, the losing block goes stale and its transactions return to the mempool.</li>
+    <li>Soft forks tighten the rules (old nodes keep working). Hard forks loosen them (old nodes split off).</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"Your node follows block #101 A. A few seconds later, a valid block #101 B arrives for the same height. What does your node do?","a":["Keeps following A, since both branches have equal work","Switches to B, because the newest block always wins","Rejects B as invalid, because height #101 is taken","Switches to whichever block has the lower hash"],"why":"Nodes follow the valid chain with the most work. During a tie the work is equal, so each node keeps the block it saw first; B is not invalid, just not preferred yet."},
+  {"q":"Your node follows #101 A. Then block #102 arrives, built on top of #101 B. What does your node do?","a":["Reorgs to B, because that branch now has more work","Stays on A, because it saw A first","Rejects #102, because its parent is not the node’s tip","Waits for #103 before choosing a branch"],"why":"Now B’s branch has more total work, so every node switches to it: a reorg. “First seen” only decides ties."},
+  {"q":"In the fork simulator, block #101 A holds tx1, tx2, tx3 and #101 B holds tx1, tx2, tx4. B’s side wins. Which transaction goes back to the mempool?","input":["tx3"],"hint":"Which transaction was only in the losing block?","why":"tx3 was only in the stale block #101 A. tx1 and tx2 are also in #101 B, so they stay confirmed."},
+  {"q":"Your payment was in a block that became stale in a reorg, and it is not in any block of the winning chain. How many confirmations does it have now?","input":["0","zero","none"],"hint":"Is it in the chain the nodes now follow?","why":"Its only block is no longer part of the main chain, so it has no confirmations. It returns to the mempool and will usually be mined again soon."},
+  {"q":"What happens to the miner of the losing block in a reorg?","a":["They lose the block reward, because the block is stale","They keep the reward, because their block was valid","They get half the reward, since it was a tie","Their reward goes back to the mempool for the next block"],"why":"Only blocks in the main chain pay their coinbase. A stale block was valid but is not in the chain, so its reward does not exist there."},
+  {"q":"In the same tie, tx1 was in both #101 A and #101 B. What happens to tx1 after the reorg?","a":["It stays confirmed, since it is in the winning block too","It returns to the mempool, like every tx from that height","It becomes invalid, because it was mined twice","It needs to be signed again before it can be mined"],"why":"Only transactions that were in the stale block alone go back to the mempool. tx1 is in the winning block, so nothing changes for it."},
+  {"q":"Chain X has 10 blocks mined at low difficulty. Chain Y has 9 blocks with far more total proof of work. Which do nodes follow?","a":["Chain Y, because it has the most total work","Chain X, because it has more blocks","Whichever chain they received first","Neither, until the two chains have equal length"],"why":"The rule is most total proof of work, not most blocks. Usually they agree, but a long chain of easy blocks does not beat a shorter chain with more work."},
+  {"q":"An upgrade makes a type of transaction that used to be valid invalid (stricter rules). Most miners enforce it. What do old, non-upgraded nodes do?","a":["Keep accepting the new blocks, because those blocks follow the old rules too","Reject the new blocks and split off onto their own chain","Stop working until they are upgraded","Accept the new blocks only after a reorg"],"why":"This is a soft fork: blocks that follow stricter rules are also valid under the old rules, so old nodes keep up. A permanent split is the risk of a hard fork."},
+  {"q":"An upgrade raises the block size limit (looser rules), and a miner produces a block above the old limit. What do non-upgraded nodes do?","a":["Reject it, so if both sides keep mining the chain splits for good","Accept it, because it follows the new rules","Accept it after six confirmations","Switch to it once it has the most work"],"why":"This is a hard fork: old nodes see an invalid block and never follow that chain, however much work it has. That is how Bitcoin Cash split off in 2017."}
+]</script></div>

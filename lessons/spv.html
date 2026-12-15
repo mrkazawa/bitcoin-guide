@@ -1,0 +1,89 @@
+<p class="tldr">A light wallet stores only the 80-byte block headers and checks that a payment is in a block with a Merkle proof of a few hundred bytes.</p>
+
+<h2>Full nodes vs light clients</h2>
+<p>A <g-t>full node</g-t> downloads every block and checks every rule: hundreds of gigabytes. A phone can’t do that. The whitepaper describes a lighter way: <g-t>spv</g-t> (Simplified Payment Verification).</p>
+<table>
+  <thead><tr><th></th><th>Full node</th><th>SPV client</th></tr></thead>
+  <tbody>
+    <tr><td>Downloads</td><td>Every block</td><td>Only headers (under 100 MB)</td></tr>
+    <tr><td>Checks</td><td>Every transaction and rule</td><td>Proof of work, and that a tx is in a block</td></tr>
+    <tr><td>Trusts</td><td>Nobody</td><td>That the most-work chain is valid</td></tr>
+  </tbody>
+</table>
+
+<h2>How the check works</h2>
+<ol class="steps">
+  <li>Download all <g-t k="block header">block headers</g-t> and check their proof of work and links. This finds the chain with the <g-t k="most work">most work</g-t>.</li>
+  <li>Ask a full node for your transaction plus its <g-t>merkle proof</g-t>: the sibling hashes on the path to the root.</li>
+  <li>Hash your way up the tree. If you end at the <g-t>merkle root</g-t> stored in the header, the transaction is in that block.</li>
+  <li>Count confirmations: the block with the transaction is 1, plus 1 for every block built on top.</li>
+</ol>
+<figure class="fig"><svg viewBox="0 0 480 240" role="img" aria-label="A chain of four 80-byte headers, each pointing to the previous one. Below header 880,003, your transaction is hashed with three sibling hashes from a full node, level by level, ending at that header's Merkle root. Headers 880,003 to 880,005 give 3 confirmations.">
+  <defs><marker id="ah-spv" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah" d="M0 0L8 4L0 8z"/></marker></defs>
+  <text class="sm mut" x="12" y="18">confirmations</text>
+  <g class="sm b" text-anchor="middle"><text x="178" y="18">1</text><text x="294" y="18">2</text><text x="410" y="18">3</text></g>
+  <rect class="bx" x="12" y="28" width="100" height="56" rx="3"/>
+  <rect class="bx" x="128" y="28" width="100" height="56" rx="3"/>
+  <rect class="bx" x="244" y="28" width="100" height="56" rx="3"/>
+  <rect class="bx" x="360" y="28" width="100" height="56" rx="3"/>
+  <g class="mono sm" text-anchor="middle"><text x="62" y="46">#880,002</text><text x="178" y="46">#880,003</text><text x="294" y="46">#880,004</text><text x="410" y="46">#880,005</text></g>
+  <rect class="bx2" x="22" y="55" width="80" height="20" rx="2"/>
+  <rect class="acs ac" x="138" y="55" width="80" height="20" rx="2" stroke-width="1.4"/>
+  <rect class="bx2" x="254" y="55" width="80" height="20" rx="2"/>
+  <rect class="bx2" x="370" y="55" width="80" height="20" rx="2"/>
+  <g class="sm" text-anchor="middle"><text class="mut" x="62" y="70">merkle root</text><text x="178" y="70">merkle root</text><text class="mut" x="294" y="70">merkle root</text><text class="mut" x="410" y="70">merkle root</text></g>
+  <path class="ln" d="M128 42H114" marker-end="url(#ah-spv)"/>
+  <path class="ln" d="M244 42H230" marker-end="url(#ah-spv)"/>
+  <path class="ln" d="M360 42H346" marker-end="url(#ah-spv)"/>
+  <text class="sm mut" x="352" y="102" text-anchor="middle">prev hash</text>
+  <rect class="bx" x="134" y="110" width="88" height="24" rx="3"/>
+  <rect class="bx" x="134" y="158" width="88" height="24" rx="3"/>
+  <rect class="bx" x="134" y="206" width="88" height="24" rx="3"/>
+  <rect class="bx2" x="250" y="110" width="90" height="24" rx="3"/>
+  <rect class="bx2" x="250" y="158" width="90" height="24" rx="3"/>
+  <rect class="bx2" x="250" y="206" width="90" height="24" rx="3"/>
+  <g class="sm" text-anchor="middle">
+    <text x="178" y="127">hash</text><text x="178" y="175">hash</text><text class="b" x="178" y="223">your tx</text>
+    <text x="295" y="127">sibling 3</text><text x="295" y="175">sibling 2</text><text x="295" y="223">sibling 1</text>
+  </g>
+  <path class="ln" d="M178 206V184" marker-end="url(#ah-spv)"/>
+  <path class="ln" d="M178 158V136" marker-end="url(#ah-spv)"/>
+  <path class="ln" d="M178 110V78" marker-end="url(#ah-spv)"/>
+  <path class="ln" d="M262 206L214 184" marker-end="url(#ah-spv)"/>
+  <path class="ln" d="M262 158L214 136" marker-end="url(#ah-spv)"/>
+  <path class="ln" d="M262 110L214 78" marker-end="url(#ah-spv)"/>
+  <text class="sm mut" x="350" y="222">from a full node</text>
+</svg><figcaption>Hash your tx up with the siblings; landing on the root in a header you already checked proves it is in that block.</figcaption></figure>
+
+<div data-widget="spv-proof"></div>
+
+<div class="tip"><p>Switch to <strong>Lying node</strong> and verify again. The node cannot fake a proof, because it would have to find a hash collision that matches the root in a header you already trust.</p></div>
+
+<h2>What SPV can’t tell you</h2>
+<ul>
+  <li><strong>Validity.</strong> An SPV client assumes the most-work chain follows the rules. If miners broke the rules, only full nodes would notice.</li>
+  <li><strong>Absence.</strong> A node can hide a transaction from you by not sending it. Connecting to several nodes helps.</li>
+  <li><strong>Privacy.</strong> Asking about your own transactions tells the node which ones are yours. Newer methods (compact block filters, BIP 157/158) let the wallet download filters and check locally instead.</li>
+</ul>
+<p>Running your own full node removes all three problems.</p>
+
+<div class="key">
+  <ul>
+    <li>SPV clients store only block headers: 80 bytes per block.</li>
+    <li>A Merkle proof (tx + about log₂(n) hashes) shows a transaction is in a block.</li>
+    <li>A fake proof would need a hash collision, so nodes can’t lie about inclusion.</li>
+    <li>SPV trusts that the most-work chain is valid. Only full nodes check every rule.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"A light client stores every header of an 880,000-block chain. About how many megabytes is that (1 MB = 1,000,000 bytes)?","input":["70.4","70.4mb","70","70mb","70400000","70400000bytes"],"hint":"Each header is 80 bytes.","why":"880,000 × 80 bytes = 70,400,000 bytes ≈ 70 MB, compared with hundreds of gigabytes for the whole blockchain."},
+  {"q":"Your payment is in a block with 3,000 transactions. How many sibling hashes does the full node send in the Merkle proof?","input":["12"],"hint":"Find the smallest power of 2 that is at least 3,000.","why":"2¹¹ = 2,048 is too small and 2¹² = 4,096 is enough, so the tree has 12 levels above the leaves and the proof has 12 sibling hashes (384 bytes)."},
+  {"q":"A lying node wants your wallet to believe a fake payment is in block #880,003. Why does its proof fail?","a":["The hashes won’t end at the Merkle root in the header you already have, unless it finds a hash collision","It must sign the proof, and the wallet checks the node’s signature","The wallet re-downloads the whole block and compares","Merkle proofs are encrypted, so a fake one cannot be decrypted"],"why":"Hashing the fake transaction with any siblings gives a different root, and the real root sits in a header backed by proof of work. Matching it would need a hash collision."},
+  {"q":"Why does an SPV client check the proof of work of every header, not just collect them?","a":["Otherwise a node could feed it made-up headers with any Merkle root it likes","Headers without proof of work are much larger and would not fit in a phone’s storage","The proof of work also proves that every transaction is valid","The client needs it to decrypt the transactions in each block"],"why":"Proof of work is what makes a header costly to fake and lets the client find the most-work chain. It says nothing about transaction validity, which SPV assumes."},
+  {"q":"Miners build a most-work chain that contains a transaction spending coins that do not exist. What does an SPV wallet do?","a":["Accepts it, because it only checks proof of work and inclusion","Rejects it, because the Merkle proof fails","Rejects it, because the header’s bits field would no longer match the target","Asks the full node to vote on whether the block is valid"],"why":"The Merkle proof still works: the transaction really is in the block. Only full nodes check every rule, so only they would reject this chain."},
+  {"q":"Someone sent you a payment and it is in a block, but the one node your wallet talks to says nothing about it. What can SPV tell you?","a":["Nothing: SPV can prove a tx is in a block but can’t prove it is missing","That the payment failed, since no proof arrived","That the node is lying, since every header it sent lists all the block’s transactions","That the payment is still waiting in the mempool"],"why":"A node can hide a transaction simply by not sending it, and headers only contain the Merkle root. Connecting to several nodes helps."},
+  {"q":"Why is asking a full node for proofs of your own transactions a privacy problem, and what helps?","a":["The node learns which transactions are yours; compact block filters let the wallet check locally","The node can steal the coins it proves; a hardware wallet fixes it","The proof contains your private key; encrypting the proof fixes it","Other wallets can see your proofs on the public blockchain; waiting for more confirmations fixes it"],"why":"Asking about specific transactions reveals them. With BIP 157/158 filters the wallet downloads filters and finds its own transactions itself. A proof never contains keys."},
+  {"q":"Which header field does an SPV client compare its computed hash with to confirm a payment is in a block?","a":["Merkle root","Previous block hash","Bits","Nonce"],"why":"Climbing the tree with the sibling hashes must end exactly at the Merkle root stored in that block’s header. The previous hash links headers, and bits sets the target."},
+  {"q":"What does an SPV client trust that a full node does not?","a":["That the most-work chain follows every rule","That the full node sending proofs is honest about inclusion","That its own copy of the headers is correct","That hash functions are collision-resistant"],"why":"SPV checks inclusion itself, so it need not trust the node there, but it does not check rule validity. Full nodes also rely on hash functions; what they don’t need to trust is the miners."}
+]</script></div>

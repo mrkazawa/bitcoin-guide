@@ -1,0 +1,71 @@
+<p class="tldr">Every output is locked by a tiny program; you spend it by supplying data that makes the program finish with “true” on top of the stack.</p>
+
+<h2>Lock and key</h2>
+<p>An output’s <g-t>scriptpubkey</g-t> is the lock. The spender’s <g-t>scriptsig</g-t> (or <g-t>witness</g-t>) is the key. To validate, a node runs the unlocking script, then the locking script, sharing one <g-t>stack</g-t>.</p>
+<p>If no step fails and the top item at the end is non-zero, the coins can be spent.</p>
+
+<h2>A stack machine</h2>
+<p>Script is read left to right. Data is pushed onto the stack. Each <g-t>opcode</g-t> pops some items, works on them, and may push a result. No loops, no variables: that keeps every script quick and predictable to check.</p>
+
+<div data-widget="script-debugger" data-opts='{"presets":"math,hash,p2pkh,ifelse,timelock,multisig"}'></div>
+
+<div class="tip"><p>Start with <strong>Math puzzle</strong> and press Step. Then change <code>5</code> to <code>6</code> in the lock and replay. Finally open <strong>P2PKH</strong> and alter one character of the signature.</p></div>
+
+<h2>Reading P2PKH</h2>
+<p>The most common lock for a decade. Unlock: <code>&lt;sig&gt; &lt;pubkey&gt;</code>. Lock:</p>
+<pre>OP_DUP OP_HASH160 &lt;pubkey hash&gt; OP_EQUALVERIFY OP_CHECKSIG</pre>
+<ol class="steps">
+  <li>Push the signature and the public key.</li>
+  <li><code>OP_DUP</code> copies the key; <code>OP_HASH160</code> hashes the copy.</li>
+  <li><code>OP_EQUALVERIFY</code> checks it equals the hash in the lock. Wrong key? Stop here.</li>
+  <li><code>OP_CHECKSIG</code> checks the signature against the key and this transaction. Valid → push 1.</li>
+</ol>
+<figure class="fig"><svg viewBox="0 0 480 176" role="img" aria-label="Stack after each P2PKH step, bottom to top: unlock: sig, pubkey. DUP: sig, pubkey, pubkey. HASH160: sig, pubkey, hash. Push hash: sig, pubkey, hash, hash. EQUALVERIFY: sig, pubkey. CHECKSIG: 1">
+<g text-anchor="middle">
+<rect class="bx" x="8" y="122" width="64" height="24" rx="2"/><text class="mono sm" x="40" y="139">sig</text><rect class="bx" x="8" y="94" width="64" height="24" rx="2"/><text class="mono sm" x="40" y="111">pubkey</text><path class="ln" d="M4 150H76"/><text class="t2 sm" x="40" y="170">unlock</text>
+<rect class="bx" x="88" y="122" width="64" height="24" rx="2"/><text class="mono sm" x="120" y="139">sig</text><rect class="bx" x="88" y="94" width="64" height="24" rx="2"/><text class="mono sm" x="120" y="111">pubkey</text><rect class="bx" x="88" y="66" width="64" height="24" rx="2"/><text class="mono sm" x="120" y="83">pubkey</text><path class="ln" d="M84 150H156"/><text class="mono sm t2" x="120" y="170">DUP</text>
+<rect class="bx" x="168" y="122" width="64" height="24" rx="2"/><text class="mono sm" x="200" y="139">sig</text><rect class="bx" x="168" y="94" width="64" height="24" rx="2"/><text class="mono sm" x="200" y="111">pubkey</text><rect class="bx" x="168" y="66" width="64" height="24" rx="2"/><text class="mono sm" x="200" y="83">hash</text><path class="ln" d="M164 150H236"/><text class="mono sm t2" x="200" y="170">HASH160</text>
+<rect class="bx" x="248" y="122" width="64" height="24" rx="2"/><text class="mono sm" x="280" y="139">sig</text><rect class="bx" x="248" y="94" width="64" height="24" rx="2"/><text class="mono sm" x="280" y="111">pubkey</text><rect class="acs ac" x="248" y="66" width="64" height="24" rx="2" stroke-width="1.2"/><text class="mono sm" x="280" y="83">hash</text><rect class="acs ac" x="248" y="38" width="64" height="24" rx="2" stroke-width="1.2"/><text class="mono sm" x="280" y="55">hash</text><path class="ln" d="M244 150H316"/><text class="t2 sm" x="280" y="170">push hash</text>
+<rect class="bx" x="328" y="122" width="64" height="24" rx="2"/><text class="mono sm" x="360" y="139">sig</text><rect class="bx" x="328" y="94" width="64" height="24" rx="2"/><text class="mono sm" x="360" y="111">pubkey</text><path class="ln" d="M324 150H396"/><text class="mono sm t2" x="360" y="170">EQUALVERIFY</text>
+<rect class="goods sgood" x="408" y="122" width="64" height="24" rx="2" stroke-width="1.2"/><text class="mono sm" x="440" y="139">1</text><path class="ln" d="M404 150H476"/><text class="mono sm t2" x="440" y="170">CHECKSIG</text>
+</g>
+</svg><figcaption>The stack after each step, top of the stack at the top. <code>EQUALVERIFY</code> consumes the two matching hashes; <code>CHECKSIG</code> turns sig + pubkey into 1.</figcaption></figure>
+
+<h2>Opcodes worth knowing</h2>
+<table>
+  <thead><tr><th>Opcode</th><th>Does</th></tr></thead>
+  <tbody>
+    <tr><td><code>OP_DUP</code>, <code>OP_DROP</code>, <code>OP_SWAP</code></td><td>Move stack items around</td></tr>
+    <tr><td><code>OP_ADD</code>, <code>OP_EQUAL</code></td><td>Small-number maths and comparisons</td></tr>
+    <tr><td><code>OP_HASH160</code>, <code>OP_SHA256</code></td><td>Hash the top item</td></tr>
+    <tr><td><code>OP_CHECKSIG</code>, <code>OP_CHECKMULTISIG</code></td><td>Verify signatures</td></tr>
+    <tr><td><code>OP_IF</code> … <code>OP_ELSE</code> … <code>OP_ENDIF</code></td><td>Choose a spending path</td></tr>
+    <tr><td><code>OP_CHECKLOCKTIMEVERIFY</code></td><td><g-t>timelock</g-t>: not before a block height or time</td></tr>
+    <tr><td><code>OP_RETURN</code></td><td>Fail immediately: marks data outputs</td></tr>
+  </tbody>
+</table>
+
+<div class="note"><p>Real nodes run the two scripts separately (since 2010) and only pass the stack across. The debugger shows them back to back, which gives the same result for these examples.</p></div>
+
+<div class="key">
+  <ul>
+    <li>Locking script (scriptPubKey) + unlocking data (scriptSig/witness) must evaluate to true.</li>
+    <li>Script is a stack language: push data, opcodes pop and push.</li>
+    <li>No loops, so every script finishes quickly.</li>
+    <li><code>OP_CHECKSIG</code> ties the script to this exact transaction.</li>
+    <li>*VERIFY opcodes stop the script immediately on failure.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"Unlock: <code>3</code>. Lock: <code>OP_DUP OP_DUP OP_ADD OP_ADD</code>. What number is on top of the stack at the end?","input":["9"],"hint":"Write the stack down after each opcode.","why":"3 → 3 3 → 3 3 3 → 3 6 → 9. Each OP_ADD pops two items and pushes their sum; stopping after one OP_ADD gives 6."},
+  {"q":"Unlock: <code>2 3 4</code>. Lock: <code>OP_DROP OP_ADD</code>. What number is on top at the end?","input":["5"],"hint":"OP_DROP removes the top item.","why":"Stack 2 3 4 (4 on top). OP_DROP removes 4, OP_ADD adds 2 + 3 = 5. Adding 3 + 4 = 7 forgets that the top item was dropped."},
+  {"q":"In the Math puzzle you change the lock to <code>OP_ADD 6 OP_EQUAL</code> and keep the unlock <code>2 3</code>. What happens?","a":["It runs to the end, but the top item is 0: invalid","It aborts with an error when OP_EQUAL runs","It is valid, because no opcode failed on the way","It is valid, because the stack is not empty"],"why":"OP_EQUAL compares 5 with 6 and pushes 0 (false) without aborting. A script must both run without failing AND end with a non-zero top item."},
+  {"q":"A script runs without errors and ends with the stack (bottom to top) <code>1 1 0</code>. Is it valid?","a":["No: only the top item counts, and it is 0","Yes: most of the items on the stack are true","Yes: at least one item on the stack is true","Yes: no opcode failed along the way"],"why":"Validity is decided by the top item alone. Having true items lower down doesn’t help."},
+  {"q":"Mallory tries to spend a P2PKH output locked to Alice’s key hash, using her own valid signature and her own public key. Where does it fail?","a":["At OP_EQUALVERIFY: her key’s hash doesn’t match","At OP_CHECKSIG: her signature is checked first","At OP_DUP, which only accepts Alice’s key","Nowhere: her signature is valid, so it passes"],"why":"OP_DUP and OP_HASH160 hash her key, and OP_EQUALVERIFY aborts because it isn’t Alice’s hash. OP_CHECKSIG is never reached."},
+  {"q":"In the P2PKH preset you change one character of the signature and replay. What happens?","a":["OP_EQUALVERIFY passes, then OP_CHECKSIG rejects it","OP_EQUALVERIFY fails, because the hash no longer matches","OP_HASH160 fails, because it hashes the signature","It stays valid, because the key hash still matches"],"why":"Only the public key is hashed and compared, so the hash check still passes. The altered signature no longer verifies against the key and this transaction, so OP_CHECKSIG fails it."},
+  {"q":"In the IF / ELSE preset you change the final <code>0</code> of the unlock to <code>1</code>, keeping Bob’s signature. What happens?","a":["Alice’s key is chosen, so OP_CHECKSIG rejects Bob’s signature","Bob’s key is still used, because the signature is Bob’s","It fails at OP_IF, because only 0 is allowed as a selector","It is valid, because either branch accepts any valid signature"],"why":"1 is true, so OP_IF runs the first branch and pushes Alice’s key. Bob’s signature doesn’t verify against Alice’s key, so the spend is invalid."},
+  {"q":"Lock: <code>900000 OP_CHECKLOCKTIMEVERIFY OP_DROP &lt;Bob’s key&gt; OP_CHECKSIG</code>. The spending transaction has locktime 850,000 and a valid signature from Bob. What happens?","a":["It fails at OP_CHECKLOCKTIMEVERIFY: locktime too early","It is valid, since Bob’s signature checks out against his key","The script pauses until block 900,000, then continues","OP_DROP removes 900000 first, so the check is skipped"],"why":"CHECKLOCKTIMEVERIFY fails unless the transaction’s locktime is at least 900,000. Scripts never wait, and OP_DROP only runs after the check."},
+  {"q":"An output is locked with <code>OP_RETURN 'hello'</code>. Who can spend it?","a":["Nobody: OP_RETURN always fails the script","Anyone, since the lock asks for no signature","Only the person who created the output","Anyone who puts the word 'hello' in the unlock"],"why":"OP_RETURN aborts as soon as it runs, so no unlock can ever succeed. That’s why it marks data outputs."},
+  {"q":"Why is a hash puzzle like <code>OP_SHA256 &lt;hash&gt; OP_EQUAL</code> a poor way to lock real coins?","a":["Once the secret is revealed, anyone can reuse it to spend","SHA-256 can be reversed to recover the secret word","Script cannot hash text, only small numbers","OP_EQUAL cannot compare two 32-byte values"],"why":"The lock needs no signature, so the revealed secret works for whoever gets a transaction mined first. OP_CHECKSIG prevents this by tying the unlock to one transaction and one key."}
+]</script></div>

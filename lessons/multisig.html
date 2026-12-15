@@ -1,0 +1,82 @@
+<p class="tldr">A multisig wallet needs several keys to spend. A descriptor records which keys and script it uses, and a PSBT carries a transaction from device to device until enough of them have signed.</p>
+
+<h2>One key is one point of failure</h2>
+<p>With a single <g-t>seed phrase</g-t>, one mistake is final. A 2-of-3 <g-t>multisig</g-t> wallet spreads three keys over three devices, and any two can sign.</p>
+<table>
+  <thead><tr><th></th><th>One key</th><th>2-of-3 multisig</th></tr></thead>
+  <tbody>
+    <tr><td><strong>One key is lost</strong></td><td>Coins are gone</td><td>The other two still spend</td></tr>
+    <tr><td><strong>One key is stolen</strong></td><td>Coins are gone</td><td>The thief cannot spend</td></tr>
+  </tbody>
+</table>
+
+<h2>Keys that stay offline</h2>
+<p>Modern wallets split the work between two kinds of device:</p>
+<ul>
+  <li>A <g-t>watch-only</g-t> wallet on a computer or phone holds only public keys (<g-t>xpub</g-t>s). It makes addresses, shows the balance and builds transactions. It cannot sign.</li>
+  <li>A <g-t>hardware wallet</g-t> holds the private keys and stays offline. It shows the amount and address on its own screen, then signs.</li>
+</ul>
+<p>The screen matters: a hacked computer can swap the address, but it cannot change what the device displays and signs.</p>
+
+<h2>A descriptor says what the wallet is</h2>
+<p>A seed phrase gives keys, not scripts. A <g-t>descriptor</g-t> is one line of text that names the script and the keys in it.</p>
+<table>
+  <thead><tr><th>Descriptor</th><th>Script</th><th>Address</th></tr></thead>
+  <tbody>
+    <tr><td><code>pkh(KEY)</code></td><td>P2PKH</td><td><code>1…</code></td></tr>
+    <tr><td><code>wpkh(KEY)</code></td><td>P2WPKH</td><td><code>bc1q…</code></td></tr>
+    <tr><td><code>wsh(sortedmulti(2,A,B,C))</code></td><td>P2WSH, 2-of-3</td><td><code>bc1q…</code></td></tr>
+    <tr><td><code>tr(KEY)</code></td><td>P2TR</td><td><code>bc1p…</code></td></tr>
+  </tbody>
+</table>
+<p>Each key is usually an xpub with a path ending in <code>/0/*</code>, so one descriptor covers every address of the wallet. <code>sortedmulti</code> sorts the keys, so every device builds the same script.</p>
+<div class="note"><p>Back up the descriptor. A 2-of-3 script contains all three public keys, so two seed phrases without the third public key cannot rebuild it, and the coins are stuck.</p></div>
+
+<h2>PSBT: a transaction that collects signatures</h2>
+<p>A <g-t>PSBT</g-t> (Partially Signed Bitcoin Transaction, BIP 174) is a file that holds an unsigned transaction plus everything a signer needs.</p>
+<figure class="fig"><svg viewBox="0 0 480 132" role="img" aria-label="A watch-only wallet creates the PSBT with 0 of 2 signatures. Device A signs: 1 of 2. Device B signs: 2 of 2. The wallet then finalizes it into a normal transaction and broadcasts it.">
+  <defs><marker id="ah-ps" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path class="ah" d="M0 0L8 4L0 8z"/></marker></defs>
+  <rect class="bx" x="4" y="30" width="100" height="50" rx="3"/><rect class="bx" x="128" y="30" width="100" height="50" rx="3"/><rect class="bx" x="252" y="30" width="100" height="50" rx="3"/><rect class="bx ac" x="376" y="30" width="100" height="50" rx="3"/>
+  <path class="ln" marker-end="url(#ah-ps)" d="M104 55H126M228 55H250M352 55H374"/>
+  <g class="sm mut" text-anchor="middle"><text x="54" y="20">1 Create</text><text x="178" y="20">2 Sign</text><text x="302" y="20">2 Sign</text><text x="426" y="20">3 Finalize</text></g>
+  <g class="b" text-anchor="middle"><text x="54" y="51">Watch-only</text><text x="178" y="51">Device A</text><text x="302" y="51">Device B</text><text x="426" y="51">Wallet</text></g>
+  <g class="sm t2" text-anchor="middle"><text x="54" y="69">no keys</text><text x="178" y="69">key A</text><text x="302" y="69">key B</text><text x="426" y="69">no keys</text></g>
+  <g class="mono sm" text-anchor="middle"><text x="54" y="104">0 of 2</text><text x="178" y="104">1 of 2</text><text x="302" y="104">2 of 2</text><text x="426" y="104">broadcast</text></g>
+  <g class="sm mut" text-anchor="middle"><text x="54" y="124">signatures</text><text x="178" y="124">signatures</text><text x="302" y="124">signatures</text><text x="426" y="124">normal tx</text></g>
+</svg><figcaption>The same file moves between devices by USB, SD card or QR code. Signers can sign in any order.</figcaption></figure>
+<ol class="steps">
+  <li><strong>Create.</strong> The watch-only wallet builds the transaction and attaches, for each coin spent, its amount and script.</li>
+  <li><strong>Sign.</strong> Each device checks the PSBT, shows the payment and adds one signature.</li>
+  <li><strong>Finalize.</strong> With enough signatures, any wallet builds the <g-t>witness</g-t> and broadcasts. This step needs no private key.</li>
+</ol>
+
+<div data-widget="psbt-lab"></div>
+
+<div class="tip"><p>Sign on two devices and press <strong>Finalize and broadcast</strong>. Then press <strong>Start over</strong>, sign on one device, change the amount, sign on another and finalize again.</p></div>
+<p>The second run fails because a signature covers the exact outputs and amounts. Change anything and every signer must sign again.</p>
+
+<h2>What the chain sees</h2>
+<p>The address hides the setup. Spending from P2WSH reveals the script and all three public keys in the witness. With <g-t>Taproot</g-t>, a group that signs together can combine its keys (MuSig2), and the spend looks like one ordinary signature.</p>
+
+<div class="key">
+  <ul>
+    <li>2-of-3 multisig survives one lost key and one stolen key.</li>
+    <li>A watch-only wallet builds transactions; offline devices sign them.</li>
+    <li>A descriptor names the script and keys. Back it up with the seed phrases.</li>
+    <li>A PSBT collects signatures in any order, then becomes a normal transaction.</li>
+    <li>A signature covers the outputs and amounts; any change voids it.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"In a 2-of-3 multisig wallet, how many of the three keys can be lost before the coins are stuck?","input":["1","one"],"hint":"Two signatures are always needed.","why":"With one key lost, two remain and can still sign. Lose a second and only one signature is possible, which is not enough."},
+  {"q":"Finalize a transaction in the widget. How many items does the witness hold?","input":["4","four"],"hint":"Count the rows under “Witness”.","why":"An empty item (required by OP_CHECKMULTISIG), two signatures, and the witness script that holds the three public keys."},
+  {"q":"A thief steals the phone that holds one key of a 2-of-3 wallet. What can the thief do with the coins?","a":["Nothing: one key cannot sign alone","Spend them, since any key can sign","Spend a third of them","Lock them so the owner cannot spend"],"why":"The script demands two signatures. The owner still holds two keys and should move the coins to a new wallet."},
+  {"q":"What does a watch-only wallet hold?","a":["Public keys only","The seed phrase, encrypted","One private key out of three","Nothing; it asks a server for everything"],"why":"With the xpubs it can derive every address and build transactions, but it has no private key, so it cannot sign."},
+  {"q":"You have two of the three seed phrases of a 2-of-3 P2WSH wallet, and nothing else. Why can’t you spend?","a":["The script needs the third public key too","Two signatures are one too few","Seed phrases expire after a year","The third device must approve it by QR code"],"why":"The witness script lists all three public keys. Without the third one you cannot rebuild the script that hashes to the address. The descriptor would have had it."},
+  {"q":"Which wallet does the descriptor <code>wpkh(KEY)</code> describe?","a":["Single-key P2WPKH, bc1q addresses","Single-key P2PKH, addresses starting with 1","A 2-of-3 multisig in P2WSH","A Taproot wallet, bc1p addresses"],"why":"<code>wpkh</code> is “witness public key hash”: native SegWit with one key. <code>pkh</code> is the legacy form, <code>wsh</code> wraps a script, and <code>tr</code> is Taproot."},
+  {"q":"In the widget you sign on one device, change the amount, sign on a second device, then finalize. What happens?","a":["Rejected: one signature covers the old amount","Valid: two devices signed","Valid, but the fee doubles","Rejected: the devices signed in the wrong key order"],"why":"A signature commits to the exact outputs. After the change, the first signature no longer matches the transaction, so only one of the two is valid."},
+  {"q":"Why does <code>sortedmulti</code> sort the public keys?","a":["So every device builds the same script","So the oldest key signs first","To make the script smaller","To hide which keys signed"],"why":"Key order changes the script bytes, and so the address. Sorting removes that choice, so every cosigner derives the same addresses."},
+  {"q":"The PSBT has two of two signatures. Who can finalize and broadcast it?","a":["Anyone holding the file; no key is needed","Only the device that signed last","Only the device that created it","All three devices together"],"why":"Finalizing just arranges the signatures and script into the witness. It needs no secret, so the watch-only wallet can do it."},
+  {"q":"Malware on your computer swaps the destination address in a PSBT. What stops the theft?","a":["The hardware wallet’s screen shows the real address","The PSBT file is encrypted","Miners reject addresses that were swapped","The watch-only wallet signs a warning"],"why":"The signing device shows what it is about to sign on a screen the computer cannot change. That only helps if you read it before approving."}
+]</script></div>

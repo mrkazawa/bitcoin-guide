@@ -1,0 +1,70 @@
+<p class="tldr">Each block contains the hash of the block before it, so changing any old block breaks every block after it.</p>
+
+<h2>Blocks bundle transactions</h2>
+<p>Nodes collect waiting transactions. About every 10 minutes, a miner packs a batch of them into a <g-t>block</g-t> and publishes it. Once a transaction is in a block, it has one <g-t>confirmation</g-t>.</p>
+
+<h2>A fingerprint for each block</h2>
+<p>A <g-t>hash</g-t> is a short fingerprint of data. Feed in the same data and you always get the same hash; change one letter and you get a completely different one. You’ll see how this works in <a data-l="hashing"></a>.</p>
+<p>Every block stores the hash of the <strong>previous</strong> block. That link is what makes a <g-t>blockchain</g-t>.</p>
+
+<figure class="fig"><svg viewBox="0 0 468 136" role="img" aria-label="Bitcoin blocks 0, 1 and 2; each block stores the hash of the block before it">
+<defs><marker id="ah-prev" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<text x="72" y="22" text-anchor="middle" class="t2 sm b">Block 0 (genesis)</text>
+<rect x="4" y="32" width="136" height="96" rx="3" class="bx"/>
+<text x="16" y="52" text-anchor="start" class="mut sm">previous hash</text>
+<rect x="10" y="62" width="124" height="26" rx="3" class="bx acs"/>
+<text x="72" y="80" text-anchor="middle" class="mono sm">0000…0000</text>
+<text x="16" y="114" text-anchor="start" class="t2 sm">transactions</text>
+<text x="234" y="22" text-anchor="middle" class="t2 sm b">Block 1</text>
+<rect x="166" y="32" width="136" height="96" rx="3" class="bx"/>
+<text x="178" y="52" text-anchor="start" class="mut sm">previous hash</text>
+<rect x="172" y="62" width="124" height="26" rx="3" class="bx acs"/>
+<text x="234" y="80" text-anchor="middle" class="mono sm">000000000019d6…</text>
+<text x="178" y="114" text-anchor="start" class="t2 sm">transactions</text>
+<text x="396" y="22" text-anchor="middle" class="t2 sm b">Block 2</text>
+<rect x="328" y="32" width="136" height="96" rx="3" class="bx"/>
+<text x="340" y="52" text-anchor="start" class="mut sm">previous hash</text>
+<rect x="334" y="62" width="124" height="26" rx="3" class="bx acs"/>
+<text x="396" y="80" text-anchor="middle" class="mono sm">00000000839a8e…</text>
+<text x="340" y="114" text-anchor="start" class="t2 sm">transactions</text>
+<path d="M171 75H143" class="ln" marker-end="url(#ah-prev)"/>
+<path d="M333 75H305" class="ln" marker-end="url(#ah-prev)"/>
+</svg><figcaption>Block 1 stores the hash of block 0 (the real genesis hash), and block 2 stores the hash of block 1.</figcaption></figure>
+
+<h2>Try to rewrite history</h2>
+<p>In this toy chain a block is valid only if its hash starts with <code>000</code>. Finding such a hash takes thousands of guesses; that guessing is called mining, and it’s the next lesson.</p>
+
+<div data-widget="chain-tamper"></div>
+
+<div class="tip"><p>Change “Alice pays Bob 2” to “Alice pays Bob 20”. Block 1 breaks. Every block after it breaks too: each one stores the previous block’s hash, so its own hash changes and no longer starts with 000. Re-mine block 1, then look at block 2.</p></div>
+
+<h2>Why this protects the past</h2>
+<ol class="steps">
+  <li>Changing a block changes its hash.</li>
+  <li>The next block stores the old hash, so the link breaks.</li>
+  <li>To repair it, a cheater must re-mine that block <strong>and every block after it</strong>.</li>
+  <li>Meanwhile honest miners keep adding new blocks on the real chain.</li>
+</ol>
+<p>The older a block is, the more work it would take to rewrite it. That’s why people wait for several confirmations before treating a large payment as final.</p>
+
+<div class="key">
+  <ul>
+    <li>A block is a batch of transactions. Being in one is a confirmation.</li>
+    <li>Each block stores the hash of the previous block, forming a chain.</li>
+    <li>Editing an old block invalidates every block after it.</li>
+    <li>Rewriting history means redoing all the work since that block.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"In the widget’s 5-block chain (#0 to #4), you change the data in block #1. How many blocks does the red summary say you must re-mine?","input":["4","four"],"hint":"Count block #1 and everything after it.","why":"Blocks #1, #2, #3 and #4 all break, so 4 blocks need re-mining. Block #0 comes before the edit, so it stays valid."},
+  {"q":"The chain tip is block 110. An attacker edits a transaction in block 100. Counting block 100 itself, how many blocks must they re-mine just to reach the current tip?","input":["11","eleven"],"hint":"From 100 to 110 inclusive.","why":"Blocks 100 through 110 are 11 blocks, because block 100 counts too. Answering 10 forgets the edited block."},
+  {"q":"Your transaction is in block 850,000. The newest block is 850,005. How many confirmations does it have?","input":["6","six"],"hint":"Being in a block already counts as one confirmation.","why":"Its own block gives 1 confirmation, plus 5 blocks on top = 6. Answering 5 counts only the blocks on top."},
+  {"q":"In the widget you edit block #1, then re-mine block #1 only. What is the state of block #2?","a":["Still invalid: the previous hash it stores changed, so its own hash changed","Valid again, because re-mining block #1 repairs every block that comes after it","Valid, but now block #3 has become invalid","Invalid only because block #1’s nonce is new"],"why":"Block #2 contains block #1’s hash. Block #1’s hash is new now, so block #2’s hash changes too and no longer starts with 000. Fixing one block doesn’t fix the ones after it."},
+  {"q":"In the widget you edit only block #4, the newest block. Which blocks become invalid?","a":["Only block #4","Blocks #0 through #4","Blocks #3 and #4","None: the newest block isn’t checked"],"why":"A change only breaks blocks that come after it (directly or indirectly) by storing its hash. Nothing comes after #4, and earlier blocks don’t depend on later ones."},
+  {"q":"What does each block store that turns a pile of blocks into a chain?","a":["The hash of the previous block","The hash of the next block","A signature from the previous miner","A full copy of the previous block"],"why":"Each block points backward with the previous block’s hash. It can’t store the next block’s hash, since that block doesn’t exist yet."},
+  {"q":"You change “Alice pays Bob 2” to “Alice pays Bob 20”. How does block #1’s hash change?","a":["It becomes a completely different hash","Only its last few characters change","It changes by one digit, like the data","It stays the same, since one number changed"],"why":"A tiny change in the input gives a completely different hash. That is why any edit is easy to spot."},
+  {"q":"A cheater edits block 2 and then pastes block 2’s old hash back in, so block 3 still seems to link to it. Why doesn’t that fool anyone?","a":["Nodes compute the hash from the data themselves, and it won’t match","It works until someone also edits block 3","It works, because block 3 still points to that hash and nodes only compare the links","Hashes are encrypted, so they can’t be pasted"],"why":"A hash is computed from the block’s contents, so any node can recompute it and see the edited block doesn’t produce that value. Nothing is encrypted; it simply doesn’t match."},
+  {"q":"A cheater re-mines an old block and every block after it on their own computer. Why do they usually still fail?","a":["Honest miners keep extending the real chain while the cheater catches up","Re-mined blocks lack the original miners’ signatures, so nodes reject them at once","A hash function won’t hash the same block number twice","Nodes accept blocks only from miners they already know"],"why":"While the cheater redoes old work, honest miners keep adding blocks to the real chain, so the cheater falls further behind. Re-mined blocks themselves can be perfectly valid."},
+  {"q":"A shop receives a large payment that has 1 confirmation. Why might it wait for several more?","a":["Each new block on top adds work a cheater would have to redo","Each confirmation means another bank has approved it","Payments are encrypted only after six blocks","One confirmation can be reversed for free by the sender"],"why":"The more blocks stacked on top, the more work it takes to rewrite that block, so the payment gets harder to undo. No banks are involved, and reversing it is never free."}
+]</script></div>

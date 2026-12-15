@@ -1,0 +1,72 @@
+<p class="tldr">A <g-t>mining pool</g-t> lets thousands of miners search for the same block and split the reward by the work each one proves. A rare jackpot becomes small, steady payments.</p>
+
+<h2>Mining alone is a lottery</h2>
+<p>Your chance of finding a block equals your share of the network’s <g-t>hashrate</g-t>. In late 2026 that is about 975 EH/s. One 200 TH/s machine is 0.00002% of it: one block every 93 years on average, and nothing until then.</p>
+
+<div data-widget="pool-sim"></div>
+
+<div class="tip"><p>Pick <strong>One machine</strong> and run a few years. Then pick <strong>1%</strong> and compare the two lines.</p></div>
+<p>A pool does not raise the average. It removes the luck, and takes a fee for it.</p>
+
+<h2>How a pool works</h2>
+<ol class="steps">
+  <li><strong>Template.</strong> The pool picks the transactions and writes a <g-t>coinbase</g-t> transaction that pays the pool.</li>
+  <li><strong>Split the search.</strong> Each miner gets a different <g-t>extranonce</g-t>, a few bytes inside the coinbase. Different coinbase, different <g-t>Merkle root</g-t>, different headers to try.</li>
+  <li><strong>Shares.</strong> A miner sends in every hash at or below the <em>share target</em> (a <g-t>share</g-t>), a much easier target set by the pool.</li>
+  <li><strong>Block.</strong> A share that also meets the network <g-t>target</g-t> is a valid block. The pool broadcasts it.</li>
+  <li><strong>Payout.</strong> The pool splits the reward by shares sent.</li>
+</ol>
+<figure class="fig"><svg viewBox="0 0 480 122" role="img" aria-label="A bar of all possible hashes from smallest to largest. A small zone on the left is at or below the share target: those hashes are shares. A much smaller zone at the far left is at or below the network target: those are blocks.">
+  <rect class="bx" x="10" y="44" width="460" height="26" rx="3"/>
+  <rect class="bx acs" x="10" y="44" width="120" height="26" rx="3"/>
+  <rect class="acf" x="10" y="44" width="14" height="26" rx="3"/>
+  <path class="ln" d="M17 44V30M70 70V84"/>
+  <text class="sm b" x="10" y="24">Block: at or below the network target</text>
+  <text class="sm b" x="36" y="100">Share: at or below the share target</text>
+  <text class="sm mut" x="470" y="100" text-anchor="end">every other hash: discarded</text>
+  <g class="sm mut"><text x="10" y="118">smallest hash</text><text x="470" y="118" text-anchor="end">largest hash</text></g>
+</svg><figcaption>Not to scale. If the share target is 1,000,000 times easier, about one share in 1,000,000 is a block.</figcaption></figure>
+<p>The extranonce exists because the header’s <g-t>nonce</g-t> has only 4 bytes: 4.3 billion values, which one modern machine tries in 0.00002 seconds.</p>
+
+<h2>Why nobody can cheat</h2>
+<ul>
+  <li><strong>Shares can’t be faked.</strong> A share is real <g-t>proof of work</g-t> at a lower difficulty. The only way to get one is to hash, and the pool checks it with one hash.</li>
+  <li><strong>Blocks can’t be stolen.</strong> The header commits to a coinbase that pays the pool. Change the coinbase and the hash changes, so the winning hash is lost.</li>
+</ul>
+
+<h2>Two ways to get paid</h2>
+<table>
+  <thead><tr><th></th><th>PPLNS</th><th>FPPS</th></tr></thead>
+  <tbody>
+    <tr><td><strong>You are paid</strong></td><td>When the pool finds a block</td><td>For every share, block or not</td></tr>
+    <tr><td><strong>Bad luck falls on</strong></td><td>The miners</td><td>The pool</td></tr>
+    <tr><td><strong>Pool fee</strong></td><td>Lower</td><td>Higher</td></tr>
+  </tbody>
+</table>
+
+<h2>The cost: fewer hands on the template</h2>
+<p>The pool, not the miner, chooses which transactions go in the block. In late 2026 the two largest pools found almost half of all blocks.</p>
+<p>The check on that power: miners own the machines and can point them at another pool in minutes. Stratum V2, a newer pool protocol, also lets a miner build its own template and use the pool only for payouts.</p>
+
+<div class="key">
+  <ul>
+    <li>A pool changes how often you are paid, not how much on average.</li>
+    <li>A share is a hash that meets the pool’s easier target. It proves work done.</li>
+    <li>The coinbase pays the pool, so a miner cannot keep a block it finds.</li>
+    <li>The extranonce gives every miner different headers to try.</li>
+    <li>Pools choose the transactions; miners can switch pools.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"A miner has 0.01% of all hashrate. On average, how many blocks does the network find for each block this miner finds?","input":["10000","10,000","10 000"],"hint":"0.01% is 1 in how many?","why":"0.01% = 1 in 10,000. At 144 blocks a day that is one block every 69 days on average, with no guarantee."},
+  {"q":"A pool has 25% of all hashrate. Of the 144 blocks found each day, how many does it find on average?","input":["36","thirty-six","thirty six"],"hint":"Take 25% of 144.","why":"144 × 0.25 = 36 blocks a day. With that many, its income barely varies from day to day."},
+  {"q":"A pool’s share target is 1,000 times easier than the network target. On average, how many shares does the pool receive per block found?","input":["1000","1,000","1 000"],"hint":"How many times more likely is a share than a block?","why":"A hash is 1,000 times more likely to meet the share target, so about 1 share in 1,000 is also a block."},
+  {"q":"In the widget, pick <strong>One machine</strong> and run a year. What does mining alone most likely earn?","a":["Nothing","About 0.03 BTC","One block, 3.125 BTC","The same as in the pool"],"why":"One machine expects a block every 93 years. In a single year it almost always finds none, while the pool pays it about 0.03 BTC."},
+  {"q":"How does joining a pool change a miner’s average income?","a":["Slightly lower, by the pool fee","Much higher, since pools find more blocks","Unchanged in every way, pools are free","Higher, because shares earn extra coins"],"why":"The pool finds blocks in proportion to its total hashrate and splits them the same way, so the average is unchanged before the fee. What changes is how steady it is."},
+  {"q":"What is a share?","a":["A hash at or below the pool’s easier target","A fraction of a bitcoin paid each day","A copy of the pool’s block template","A vote on which transactions to include"],"why":"It is proof of work at a lower difficulty. Counting shares tells the pool how much hashing each miner really did."},
+  {"q":"A pool miner finds a valid block. Why can’t the miner keep the whole reward?","a":["The block’s coinbase pays the pool","The pool holds the miner’s private key","Nodes reject blocks sent by pool members","The pool must sign every block first"],"why":"The header commits to the coinbase through the Merkle root. Rewriting the coinbase changes the header hash, and the new hash almost certainly misses the target."},
+  {"q":"Why does a pool give each miner a different extranonce?","a":["So no two miners try the same headers","So shares are harder to fake","So each miner pays a different fee","So the pool’s name stays hidden"],"why":"A different extranonce changes the coinbase, the Merkle root and so the header. Every miner searches its own space instead of repeating someone else’s work."},
+  {"q":"With plain Stratum, who chooses the transactions in a pool’s block?","a":["The pool","The miner who finds the block","All miners, by vote","The full nodes that relay it"],"why":"The pool builds the template and miners only hash it. Stratum V2 can move that choice back to the miner."},
+  {"q":"A pool starts refusing certain valid transactions. What can its miners do about it?","a":["Point their machines at another pool","Nothing; the pool owns the machines","Vote the pool operator out","Ask nodes to lower the pool’s difficulty"],"why":"A pool has no hashrate of its own. Miners can leave in minutes, and the pool’s share of blocks falls with them."}
+]</script></div>

@@ -1,0 +1,81 @@
+<p class="tldr">A digital signature proves that the owner of a private key approved one exact message, and anyone with the public key can check it without learning the private key.</p>
+
+<h2>What a signature proves</h2>
+<p>When you spend bitcoin, your transaction must carry a <g-t>signature</g-t>. It proves two things:</p>
+<ul>
+  <li><strong>Ownership.</strong> Only someone with the <g-t>private key</g-t> could make it.</li>
+  <li><strong>Integrity.</strong> It fits this message only. Change one character and it breaks.</li>
+</ul>
+<p>The private key never leaves your wallet. Nodes check the signature with your <g-t>public key</g-t>.</p>
+
+<figure class="fig"><svg viewBox="0 0 460 214" role="img" aria-label="Signing uses the private key and the message to make a signature; verifying uses the public key, the message and the signature to answer valid or invalid">
+<defs><marker id="ah-sig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<text x="10" y="18" text-anchor="start" class="mut sm">in your wallet</text>
+<rect x="10" y="28" width="120" height="30" rx="3" class="bx"/>
+<text x="70" y="48" text-anchor="middle" class="sm">private key d</text>
+<rect x="10" y="66" width="120" height="30" rx="3" class="bx"/>
+<text x="70" y="86" text-anchor="middle" class="sm">message</text>
+<rect x="180" y="40" width="80" height="44" rx="3" class="bx2"/>
+<text x="220" y="67" text-anchor="middle" class="b">sign</text>
+<path d="M130 43L177 55" class="ln" marker-end="url(#ah-sig)"/>
+<path d="M130 81L177 69" class="ln" marker-end="url(#ah-sig)"/>
+<path d="M260 62H307" class="ln" marker-end="url(#ah-sig)"/>
+<rect x="310" y="45" width="140" height="34" rx="3" class="bx acs"/>
+<text x="380" y="67" text-anchor="middle" class="sm">signature (r, s)</text>
+<text x="10" y="128" text-anchor="start" class="mut sm">at any node</text>
+<rect x="10" y="138" width="120" height="30" rx="3" class="bx"/>
+<text x="70" y="158" text-anchor="middle" class="sm">public key Q</text>
+<rect x="10" y="176" width="120" height="30" rx="3" class="bx"/>
+<text x="70" y="196" text-anchor="middle" class="sm">message</text>
+<rect x="180" y="150" width="80" height="44" rx="3" class="bx2"/>
+<text x="220" y="177" text-anchor="middle" class="b">verify</text>
+<path d="M130 153L177 165" class="ln" marker-end="url(#ah-sig)"/>
+<path d="M130 191L177 179" class="ln" marker-end="url(#ah-sig)"/>
+<path d="M260 172H307" class="ln" marker-end="url(#ah-sig)"/>
+<path d="M380 79V118H220V147" class="ln" marker-end="url(#ah-sig)"/>
+<rect x="310" y="155" width="140" height="34" rx="3" class="bx"/>
+<text x="380" y="177" text-anchor="middle" class="sm"><tspan class="good b">valid</tspan> or <tspan class="bad b">invalid</tspan></text>
+</svg><figcaption>The private key is used only to sign; checking needs just the public key, the message and the signature.</figcaption></figure>
+
+<h2>ECDSA in three moves</h2>
+<p>Bitcoin’s original scheme is <g-t>ECDSA</g-t>, built on the curve from <a data-l="elliptic-curves"></a>. Here <strong>d</strong> is the private key, <strong>Q = d·G</strong> the public key, <strong>n</strong> the number of curve points.</p>
+<ol class="steps">
+  <li><strong>Hash</strong> the message: z = SHA-256(message). (Bitcoin hashes the transaction data twice; see <a data-l="signing"></a>.)</li>
+  <li><strong>Pick a secret one-time number</strong> k and compute the point R = k·G. Let r = R.x mod n.</li>
+  <li><strong>Mix it all together:</strong> s = k⁻¹ (z + r·d) mod n. The signature is the pair <strong>(r, s)</strong>.</li>
+</ol>
+<p>To verify, compute u1 = z·s⁻¹ and u2 = r·s⁻¹, then X = u1·G + u2·Q. If X.x (mod n) equals r, the signature is valid. The algebra only works out if s was made with the right d.</p>
+
+<div data-widget="ecdsa-lab"></div>
+
+<p>Sign a message, then use the tamper buttons on Bob’s side. Any change to the message, the signature or the key makes verification fail.</p>
+
+<h2>The nonce k must stay secret and unique</h2>
+<div class="warn">
+  <p>If k is ever reused for two different messages, anyone can solve the two equations and compute your private key. This has happened in real wallets. Modern wallets make k from the key and the message hash (RFC 6979), so it is unique without needing a random number generator.</p>
+</div>
+
+<h2>How it looks in Bitcoin</h2>
+<p>Inside transactions, (r, s) is written in <g-t>DER</g-t> format, usually 70-71 bytes: <code>30</code> (sequence), lengths, <code>02</code> + r, <code>02</code> + s. A sighash byte is added at the end (71-72 bytes in total); see <a data-l="signing"></a>. Since 2021, Taproot also allows shorter <g-t k="schnorr">Schnorr signatures</g-t> (64 bytes).</p>
+
+<div class="key">
+  <ul>
+    <li>A signature proves ownership of the private key and locks in one exact message.</li>
+    <li>ECDSA signature = (r, s). r comes from k·G; s mixes k, the message hash and the private key.</li>
+    <li>Verification uses only the public key, the message and (r, s).</li>
+    <li>Never reuse k: it reveals the private key.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"Toy ECDSA with n = 11: k = 3, z = 5, r = 4, d = 2, and k⁻¹ mod 11 = 4 (because 3 × 4 = 12 ≡ 1). Compute s = k⁻¹ (z + r·d) mod 11.","input":["8"],"hint":"First z + r·d, then multiply by 4, then take the remainder mod 11.","why":"z + r·d = 5 + 8 = 13; 4 × 13 = 52; 52 mod 11 = 8. Dividing 13 by 3 instead of multiplying by the inverse 4 does not work with whole numbers mod n."},
+  {"q":"A DER signature begins <code>30 45 02 21 00 …</code>. The byte after each <code>02</code> is the length of that integer in bytes. How many bytes long is r here?","input":["33"],"hint":"The length byte is hex.","why":"0x21 = 2 × 16 + 1 = 33 bytes: a 32-byte r plus a leading 00 byte. Reading 21 as decimal is the trap."},
+  {"q":"In the lab, with “k from RFC 6979”, Alice signs the same message with the same key twice. What do the two signatures look like?","a":["Identical, since k is made from d and z","Different r and s every time, since each signature is fresh","Same r but a different s","The second one fails verification"],"why":"RFC 6979 derives k from the private key and the message hash, so the same inputs give the same k and the same (r, s). Different messages still get different k."},
+  {"q":"Alice switches to “random k” and signs the same message twice. Bob verifies both. What happens?","a":["Both are valid, though their r and s differ","Only the first signature is valid","Both fail: signatures must be deterministic","Both are valid and byte-for-byte identical"],"why":"Many signatures exist for one message and key; any fresh k gives a different but valid (r, s). What matters is that k never repeats across messages."},
+  {"q":"You notice two signatures from the same public key, on different messages, with the same r value. What does that tell you?","a":["The nonce k was reused, so the private key can be computed","The two messages must have had the same hash z, since r comes from z","Nothing: r values often repeat","The public key was reused, which is harmless"],"why":"r comes from R = k·G, so a repeated r means k was repeated (or negated, which works just as well for an attacker), and then the two s equations can be solved for d. Different messages have different hashes, so z is not the cause."},
+  {"q":"Bob clicks “Change the message” (1 BTC becomes 10 BTC). Which value does he now compute differently?","a":["z, the hash of the message he received","r, taken from Alice’s point R","Alice’s public key Q","The nonce k"],"why":"Bob hashes the message himself, so a changed message gives a different z and X.x no longer matches r. He never knows k, and r and Q come unchanged from Alice."},
+  {"q":"Bob clicks “Wrong public key” but keeps the message and (r, s). Why does verification fail?","a":["X = u1·G + u2·Q lands on a different point, so X.x ≠ r","The new key’s hash no longer matches z","The new public key has the wrong length","r must equal the public key’s x coordinate, and the new key’s x is different"],"why":"Verification only works out if Q = d·G for the d used in s; with another Q the point X is different. r is the x of R = k·G, not of the public key."},
+  {"q":"What does a valid ECDSA signature on a transaction prove to a node?","a":["The holder of private key d approved this exact message","The private key d is attached and correct","The transaction is encrypted and private","The signer chose a random nonce k"],"why":"A signature proves ownership of d and integrity of the exact message, without revealing d. It does not encrypt anything, and RFC 6979 signatures use no random k at all."},
+  {"q":"A website asks for your private key “to verify your signature”. Why is that request wrong?","a":["Verification needs only the message, (r, s) and the public key","Verification needs the secret nonce k instead, so asking for d is the wrong secret","Only miners can verify, with their own keys","Verification needs both d and k together"],"why":"Anyone can verify using public information: u1·G + u2·Q uses Q, not d. Revealing k would be just as bad, since k and s together give d."},
+  {"q":"Which part of an ECDSA signature depends on the private key d?","a":["s, through s = k⁻¹ (z + r·d)","r, through r = (d·G).x mod n","Both r and s, through R = d·G","Neither: d only makes the public key"],"why":"r comes only from the nonce (R = k·G); d enters through s. R = d·G would be the public key, not part of the signature."}
+]</script></div>

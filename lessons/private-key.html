@@ -1,0 +1,64 @@
+<p class="tldr">A private key is a random number between 1 and about 2<sup>256</sup>. Whoever knows it controls the coins locked to it.</p>
+
+<h2>Just a number</h2>
+<p>A <g-t>private key</g-t> is not a file, a password or a signature. It is a single 256-bit number: 32 <g-t k="byte">bytes</g-t>, usually written as 64 <g-t>hex</g-t> characters.</p>
+<p>The only requirement is that it is <strong>random</strong> and nobody else knows it. Flip a coin 256 times and you have one.</p>
+
+<div data-widget="privkey-gen"></div>
+
+<div class="tip"><p>Flip all 256 coins, then press <strong>Computer</strong> and generate again. Both are equally valid keys. The computer just does the coin flips faster.</p></div>
+
+<h2>The valid range</h2>
+<p>The key must be at least 1 and less than <code>n</code>, the number of points on Bitcoin’s curve (you meet it in <a data-l="elliptic-curves"></a>):</p>
+<pre>n = fffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141</pre>
+<p><code>n</code> is so close to 2<sup>256</sup> that a random 256-bit number is almost never too big.</p>
+
+<h2>Why guessing is hopeless</h2>
+<p>There are about 10<sup>77</sup> possible keys. For scale, the observable universe has about 10<sup>80</sup> atoms. If every computer on Earth guessed for billions of years, the chance of hitting a key that is in use would still be effectively zero.</p>
+<p>The weak point is never the math. It is <g-t>entropy</g-t>: a key made from a guessable source (your birthday, a phrase from a book, a broken random generator) can be found and emptied in seconds.</p>
+
+<h2>Writing it down: WIF</h2>
+<p>Raw hex is easy to mistype. <g-t>WIF</g-t> (Wallet Import Format) adds a version byte <code>80</code>, an optional <code>01</code> flag meaning “use the compressed public key”, and a checksum, then writes it in <g-t>Base58</g-t>.</p>
+<figure class="fig"><svg viewBox="0 0 480 160" role="img" aria-label="Compressed WIF of key 1: version byte 80, the 32-byte key, flag 01, checksum 4671fc3f; 38 bytes written in Base58 as KwDiBf89QgGbjEhKnhXJuH7LrciVrZi3qYjgd9M7rFU73sVHnoWn">
+<rect class="bx2" x="0" y="10" width="56" height="40" rx="3"/><text class="mono" x="28" y="35" text-anchor="middle">80</text>
+<rect class="bx" x="62" y="10" width="250" height="40" rx="3"/><text class="mono" x="187" y="35" text-anchor="middle">00 00 00 … 00 01</text>
+<rect class="acs ac" x="318" y="10" width="56" height="40" rx="3" stroke-width="1.4"/><text class="mono" x="346" y="35" text-anchor="middle">01</text>
+<rect class="bx2" x="380" y="10" width="100" height="40" rx="3"/><text class="mono" x="430" y="35" text-anchor="middle">4671fc3f</text>
+<g class="sm" text-anchor="middle"><text class="t2 sm" x="28" y="70">version</text><text class="t2 sm" x="187" y="70">private key</text><text class="t2 sm" x="346" y="70">flag</text><text class="t2 sm" x="430" y="70">checksum</text>
+<text class="mut sm" x="28" y="88">1 B</text><text class="mut sm" x="187" y="88">32 B</text><text class="mut sm" x="346" y="88">1 B</text><text class="mut sm" x="430" y="88">4 B</text></g>
+<path class="ln" d="M0 100V108H480V100"/>
+<text class="t2 sm" x="240" y="130" text-anchor="middle">38 bytes, written in Base58:</text>
+<text class="mono sm" x="240" y="152" text-anchor="middle">KwDiBf89QgGbjEhKnhXJuH7LrciVrZi3qYjgd9M7rFU73sVHnoWn</text>
+</svg><figcaption>Key 1 as a compressed WIF: the <code>01</code> flag is what makes it start with K or L instead of 5.</figcaption></figure>
+<table>
+  <thead><tr><th>Starts with</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>5</code></td><td>Mainnet key, uncompressed public key</td></tr>
+    <tr><td><code>K</code> or <code>L</code></td><td>Mainnet key, compressed public key (normal today)</td></tr>
+  </tbody>
+</table>
+<p>Modern wallets rarely show single keys. They use a seed phrase that creates many keys (see <a data-l="hd-wallets"></a>).</p>
+
+<div class="warn"><p>Never put a real private key into a website, including this one. Anyone who sees it can take the coins.</p></div>
+
+<div class="key">
+  <ul>
+    <li>A private key is a random number from 1 to n − 1 (≈ 2<sup>256</sup>).</li>
+    <li>Its security comes entirely from randomness. Never pick one yourself.</li>
+    <li>2<sup>256</sup> ≈ 10<sup>77</sup>: guessing a used key is practically impossible.</li>
+    <li>WIF = Base58Check of <code>80</code> + key (+ <code>01</code> for compressed).</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"Which of these is the most dangerous way to make a private key?","a":["SHA-256 of a line from a famous song","256 flips of a fair coin","32 bytes from the operating system’s secure random generator","99 rolls of a fair six-sided die"],"why":"A key derived from a known phrase can be found by attackers who hash millions of quotes and lyrics. The other three are all real randomness; the computer just makes it faster."},
+  {"q":"Why is 0 not a valid private key?","a":["0 × G is the point at infinity, not a usable public key","Zero cannot be written as 64 hex characters","Addresses made from it would start with the digit 0","Miners reject private keys that are even numbers"],"why":"The public key is private key × G, and 0 × G is the point at infinity. Zero can be written as 64 hex zeros; the problem is the math, not the notation."},
+  {"q":"You flip 256 fair coins. How likely is it that the number is too big (n or more)?","a":["About 1 in 2<sup>128</sup>","About 1 in 2","About 1 in 256","Never, because n is exactly 2<sup>256</sup>"],"why":"n is just below 2<sup>256</sup>; the gap is about 2<sup>128</sup> numbers, so a random 256-bit number lands in it about once in 2<sup>128</sup> tries. n is close to 2<sup>256</sup>, but not equal to it."},
+  {"q":"Press <strong>Use key = 1</strong> in the widget. The binary row shows all 256 bits. How many of them are 0?","input":["255"],"hint":"The number 1 written with 256 binary digits","why":"Key 1 is 255 zeros followed by a single 1. It is a valid key (1 ≤ key < n), just a terrible one because anyone would guess it."},
+  {"q":"A private key is 32 bytes. How many hex characters does it take to write it out?","input":["64"],"hint":"One byte = two hex digits","why":"Each byte is two hex characters, so 32 bytes = 64 characters. That is the hex field in the widget."},
+  {"q":"Before Base58, a compressed WIF holds: version byte + private key + compression flag + checksum. How many bytes is that?","input":["38","38 bytes"],"hint":"1 + 32 + 1 + 4","why":"80 (1 byte) + key (32) + 01 (1) + checksum (4) = 38 bytes. An uncompressed WIF has no 01 flag, so it is 37 bytes."},
+  {"q":"A friend shows you a WIF key that starts with 5. What can you tell?","a":["Mainnet key, used with the uncompressed public key","Mainnet key, used with the compressed public key","Testnet key, because the version byte is 05","It is an address, not a private key"],"why":"WIF keys without the 01 flag start with 5 and mean the uncompressed public key. Compressed mainnet keys start with K or L."},
+  {"q":"The widget shows one key as hex, decimal, binary, a K… WIF and a 5… WIF. How many different private keys is that?","a":["One: five ways to write the same number","Two: the K… key and the 5… key","Three: hex, decimal and binary are separate keys","Five: every format makes a new key"],"why":"All five encode the same 256-bit number. The two WIF strings differ only by the 01 flag that says which public key format to use."},
+  {"q":"The dice mode asks for 99 rolls of a six-sided die. Why 99?","a":["Each roll adds about 2.58 bits, and 99 × 2.58 ≈ 256","Each roll adds 1 bit, and extra rolls cover bad throws","Each roll adds 6 bits, and the extra bits form a checksum","With fewer rolls the key would come out bigger than n"],"why":"A die has 6 outcomes, log₂ 6 ≈ 2.58 bits, so about 99 rolls give 256 bits. A roll carries more than 1 bit but far less than 6."},
+  {"q":"An attacker can test 10<sup>12</sup> keys per second. Why will they never find your randomly generated key?","a":["2<sup>256</sup> ≈ 10<sup>77</sup> keys: trying them all takes about 10<sup>57</sup> years","The network blocks anyone who guesses too many keys","Keys expire after each transaction, so guesses go stale","Private keys are encrypted with the owner’s password"],"why":"The key space alone is the defense: 10<sup>77</sup> / 10<sup>12</sup> per second is about 10<sup>57</sup> years. Nothing in the network limits or tracks guesses; they happen offline."}
+]</script></div>

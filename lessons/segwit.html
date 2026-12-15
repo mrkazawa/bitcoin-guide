@@ -1,0 +1,60 @@
+<p class="tldr">SegWit moves signatures into a separate witness section that is left out of the txid and counts only a quarter as much toward block space.</p>
+
+<h2>Two problems with the old format</h2>
+<ul>
+  <li><strong><g-t>Malleability</g-t>.</strong> The <g-t>txid</g-t> hashed the signatures too. Anyone relaying your transaction could re-encode a signature (still valid!) and change its txid before it confirmed. Any transaction built on that txid broke.</li>
+  <li><strong>Space.</strong> Signatures are the biggest part of a transaction, and blocks were capped at 1 MB.</li>
+</ul>
+
+<h2>The fix: a separate witness</h2>
+<p><g-t>SegWit</g-t> (2017) adds a marker <code>00</code> and flag <code>01</code> after the version, and moves each input's signature and public key into a <g-t>witness</g-t> near the end. The scriptSig becomes empty.</p>
+<ul>
+  <li><strong>txid</strong> = HASH256 of the transaction <em>without</em> marker, flag and witness. Signatures can't change it.</li>
+  <li><strong><g-t>wtxid</g-t></strong> = HASH256 of everything.</li>
+</ul>
+
+<div data-widget="weight-calc" data-view="tx"></div>
+
+<div class="tip"><p>Switch to <strong>Bytes hashed for the TXID</strong> to see what gets skipped. Then press <strong>Malleate the signature</strong>: replacing <em>s</em> with <em>n − s</em> gives another valid signature. The wTXID changes, the TXID does not.</p></div>
+
+<h2>Weight and virtual bytes</h2>
+<p>Blocks are now measured in <g-t>weight</g-t>:</p>
+<p style="text-align:center"><code>weight = base bytes × 4 + witness bytes × 1</code> &nbsp;·&nbsp; <code>vbytes = weight ÷ 4</code> (rounded up)</p>
+<p>A block may hold 4,000,000 weight units. Witness bytes are 4× cheaper, so <g-t k="fee rate">fee rates</g-t> are quoted in sat/<g-t k="vbyte">vB</g-t>. Moving signatures to the witness makes the same payment cheaper.</p>
+
+<div data-widget="weight-calc"></div>
+
+<h2>Why old nodes still work</h2>
+<p>SegWit was a <g-t>soft fork</g-t>. A native SegWit output looks like <code>OP_0 &lt;20-byte hash&gt;</code> (P2WPKH) or <code>OP_0 &lt;32-byte hash&gt;</code> (P2WSH). Old nodes see a script anyone could spend and accept it. Upgraded nodes enforce the real rule: a valid signature in the witness. Old nodes are also served blocks without the witness, which still look valid to them.</p>
+<figure class="fig"><svg viewBox="0 0 480 172" role="img" aria-label="The locking script OP_0 followed by a 20-byte hash, read by two nodes. Old node: pushes 0 and 20 bytes, no check, anyone can spend. Upgraded node: witness program version 0, requires a witness signature">
+<defs><marker id="ah-sw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0 1L10 5L0 9z"/></marker></defs>
+<text class="mut sm" x="240" y="14" text-anchor="middle">locking script</text>
+<rect class="bx2" x="120" y="22" width="240" height="36" rx="3"/><text class="mono" x="240" y="45" text-anchor="middle">OP_0 &lt;20-byte hash&gt;</text>
+<g class="ln" marker-end="url(#ah-sw)"><path d="M200 60L114 94"/><path d="M280 60L366 94"/></g>
+<rect class="bx" x="0" y="96" width="224" height="74" rx="4"/>
+<text class="b" x="12" y="118">Old node</text><text class="t2 sm" x="12" y="142">Pushes 0 and 20 bytes.</text><text class="t2 sm" x="12" y="162">No check: anyone can spend.</text>
+<rect class="acs ac" x="256" y="96" width="224" height="74" rx="4" stroke-width="1.4"/>
+<text class="b" x="268" y="118">Upgraded node</text><text class="t2 sm" x="268" y="142">Witness program, version 0.</text><text class="t2 sm" x="268" y="162">Requires a witness signature.</text>
+</svg><figcaption>One output, two readings. Any spend that satisfies upgraded nodes also passes old ones: that is what makes SegWit a soft fork.</figcaption></figure>
+
+<div class="key">
+  <ul>
+    <li>SegWit moves signatures and keys into a witness section. The scriptSig is empty.</li>
+    <li>The txid ignores the witness, which fixes malleability. The wtxid includes it.</li>
+    <li>weight = base × 4 + witness × 1. Max 4,000,000 WU per block. 1 vB = 4 WU.</li>
+    <li>Native SegWit (bc1q) and Taproot (bc1p) payments are much cheaper than legacy (1…).</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"The SegWit transaction widget shows 113 base bytes and 109 witness bytes. What is its weight in WU?","input":["561","561wu"],"hint":"weight = base × 4 + witness × 1","why":"113 × 4 + 109 = 561 WU (about 141 vB). Adding the bytes (222) forgets that base bytes count 4 times."},
+  {"q":"A transaction has 120 base bytes and 108 witness bytes. What is its size in vbytes?","input":["147","147vb"],"hint":"Weight first, then divide by 4","why":"Weight = 120 × 4 + 108 = 588 WU, and 588 ÷ 4 = 147 vB. Its raw size, 228 bytes, would overstate the fee."},
+  {"q":"In the weight calculator (1 input, 2 outputs) the payment is 226 vB as P2PKH and 141 vB as P2WPKH. At 10 sat/vB, how many sats does P2WPKH save?","input":["850","850sats"],"hint":"In sats","why":"(226 − 141) × 10 = 850 sats. Fees are charged per vbyte, not per raw byte."},
+  {"q":"In the SegWit transaction widget you press <strong>Malleate the signature</strong> (s becomes n − s). What happens to the two IDs?","a":["The wTXID changes and the TXID stays the same","Both the TXID and the wTXID change","The TXID changes and the wTXID stays the same","Neither changes, because the signature is still valid"],"why":"The signature bytes changed, and they sit only in the witness. The wTXID hashes everything, but the TXID skips marker, flag and witness."},
+  {"q":"The same s → n − s trick is applied to a legacy P2PKH input before it confirms. What happens?","a":["The txid changes, because the signature sits in the hashed scriptSig","The txid stays the same, because signatures are never part of a txid","The signature becomes invalid, so the trick fails","Only the wtxid changes, just as with SegWit"],"why":"In legacy transactions the signature lives in the scriptSig, which the txid hashes. The new signature is still valid, which is exactly why this was a problem."},
+  {"q":"Bob broadcasts an unconfirmed transaction that spends an output of Alice’s legacy transaction. A relay re-encodes Alice’s signature, and the re-encoded version is mined. What happens to Bob’s transaction?","a":["It becomes invalid: it spends a txid that never confirmed","It stays valid, since the coins are exactly the same","It stays valid, because miners update the txid it references","It confirms, but only after Alice re-signs it"],"why":"Inputs point at coins by txid. The mined copy of Alice’s transaction has a different txid, so Bob’s input refers to a transaction that doesn’t exist on chain."},
+  {"q":"Transaction A has 200 base bytes and no witness. Transaction B has 150 base bytes and 200 witness bytes. Which uses more block space?","a":["Neither: both weigh 800 WU, so both are 200 vB","B, because it has 350 raw bytes against A’s 200","A, because witness bytes don’t count toward space","B, because witness bytes count twice as much"],"why":"A: 200 × 4 = 800 WU. B: 150 × 4 + 200 = 800 WU. Raw size is misleading; witness bytes count 1 WU each, not 0."},
+  {"q":"What is the largest a block can be, in bytes, if it contains no witness data at all?","a":["1,000,000 bytes, since each byte weighs 4 WU","4,000,000 bytes, the weight limit","2,000,000 bytes, half the weight limit","No limit, since weight only counts witness bytes"],"why":"Base bytes weigh 4 WU each, so 4,000,000 WU ÷ 4 = 1,000,000 bytes, the old 1 MB limit. 4,000,000 bytes would only be possible with pure witness data."},
+  {"q":"When you switch the widget to <strong>Bytes hashed for the TXID</strong>, which parts are struck out?","a":["The marker, the flag and the witness items","Only the witness items; marker and flag are hashed","The scriptSig and the witness items","The version, the marker and the flag"],"why":"The txid is HASH256 of the old-style serialization: no marker (00), no flag (01), no witness. The scriptSig is still hashed, it is just empty for SegWit inputs."},
+  {"q":"A node that never upgraded to SegWit sees an output <code>OP_0 &lt;20-byte hash&gt;</code> being spent with an empty scriptSig. What does it do?","a":["Accepts it, since that script looks spendable by anyone","Rejects the block and splits off from the network","Checks the signature it finds in the witness","Fails to parse the transaction and bans the peer"],"why":"To old rules the script needs no signature, so the spend looks valid. That is what makes SegWit a soft fork; only upgraded nodes check the witness."}
+]</script></div>

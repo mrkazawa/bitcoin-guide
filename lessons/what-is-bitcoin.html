@@ -1,0 +1,83 @@
+<p class="tldr">Bitcoin is a list of payments that thousands of computers keep identical copies of, with rules that nobody can change on their own.</p>
+
+<h2>The problem: digital money needs a ledger</h2>
+<p>A digital file can be copied. If money were just a file, you could send the same coin to two people. This is the <g-t k="double spend">double-spend</g-t> problem.</p>
+<p>Banks solve it with a <g-t>ledger</g-t>: a private list of who owns what. You trust the bank to keep it honest, to stay online, and to let you use your money.</p>
+
+<h2>The idea: everyone keeps the ledger</h2>
+<p>Bitcoin removes the bank. Instead, every <g-t>node</g-t> (a computer running Bitcoin software) keeps a full copy of the ledger and checks every new payment against the rules. A payment that breaks the rules is ignored.</p>
+
+<div data-widget="ledger-network"></div>
+
+<p>Try it: send a few payments, then click <strong>Try to cheat</strong>. The bad payment dies at the first node that checks it: every node checks for itself, so nobody has to trust anybody.</p>
+
+<h2>Who decides the order?</h2>
+<p>Payments reach nodes in different orders. Someone has to say which order is final, or a cheater could send the same coin to two people at once.</p>
+<p>That job goes to <g-t k="miner">miners</g-t>. About every 10 minutes one of them wins a lottery, bundles waiting payments into a <g-t>block</g-t>, and adds it to the chain. You will build this step by step in the next lessons.</p>
+
+<figure class="fig"><svg viewBox="0 0 400 222" role="img" aria-label="Payments waiting in any order are put in a fixed order inside a new block, which is added to the end of the chain">
+<defs><marker id="ah-order" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 0L10 5L0 10z"/></marker></defs>
+<text x="102" y="22" text-anchor="middle" class="t2 sm">Waiting payments</text>
+<text x="345" y="22" text-anchor="middle" class="t2 sm">New block</text>
+<rect x="50" y="40" width="80" height="26" rx="3" class="bx"/>
+<text x="90" y="58" text-anchor="middle" class="mono sm">tx 2</text>
+<rect x="72" y="76" width="80" height="26" rx="3" class="bx"/>
+<text x="112" y="94" text-anchor="middle" class="mono sm">tx 3</text>
+<rect x="44" y="112" width="80" height="26" rx="3" class="bx"/>
+<text x="84" y="130" text-anchor="middle" class="mono sm">tx 1</text>
+<path d="M164 92H286" class="ln" marker-end="url(#ah-order)"/>
+<text x="225" y="82" text-anchor="middle" class="mut sm">a miner wins</text>
+<rect x="300" y="32" width="90" height="116" rx="3" class="bx ac"/>
+<rect x="312" y="44" width="66" height="26" rx="3" class="bx2"/>
+<text x="345" y="62" text-anchor="middle" class="mono sm">tx 1</text>
+<rect x="312" y="76" width="66" height="26" rx="3" class="bx2"/>
+<text x="345" y="94" text-anchor="middle" class="mono sm">tx 2</text>
+<rect x="312" y="108" width="66" height="26" rx="3" class="bx2"/>
+<text x="345" y="126" text-anchor="middle" class="mono sm">tx 3</text>
+<rect x="40" y="184" width="70" height="30" rx="3" class="bx"/>
+<text x="75" y="204" text-anchor="middle" class="sm">block 1</text>
+<rect x="130" y="184" width="70" height="30" rx="3" class="bx"/>
+<text x="165" y="204" text-anchor="middle" class="sm">block 2</text>
+<rect x="220" y="184" width="70" height="30" rx="3" class="bx"/>
+<text x="255" y="204" text-anchor="middle" class="sm">block 3</text>
+<path d="M110 199H130" class="ln"/>
+<path d="M200 199H220" class="ln"/>
+<path d="M290 199H310" class="ln dash"/>
+<rect x="310" y="184" width="70" height="30" rx="3" class="bx dash"/>
+<path d="M345 148V180" class="ln" marker-end="url(#ah-order)"/>
+<text x="335" y="170" text-anchor="end" class="mut sm">added about every 10 min</text>
+</svg><figcaption>Payments wait in any order; the winning miner fixes one order inside a block and adds it to the end of the chain.</figcaption></figure>
+
+<h2>Bitcoin vs bitcoin</h2>
+<table>
+  <thead><tr><th>Word</th><th>Means</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Bitcoin</strong></td><td>The network, the rules and the software.</td></tr>
+    <tr><td><strong>bitcoin / BTC</strong></td><td>The unit of money. There will never be more than 21 million.</td></tr>
+    <tr><td><strong><g-t k="satoshi">satoshi</g-t> (sat)</strong></td><td>The smallest unit. 1 BTC = 100,000,000 sats.</td></tr>
+  </tbody>
+</table>
+
+<div data-widget="units"></div>
+
+<div class="key">
+  <ul>
+    <li>Bitcoin is a shared ledger. Every node keeps a full copy.</li>
+    <li>Nodes check every payment themselves. Invalid ones are dropped, so no trust is needed.</li>
+    <li>Miners put payments in order by adding blocks about every 10 minutes.</li>
+    <li>1 BTC = 100,000,000 satoshis. Max supply: 21 million BTC.</li>
+  </ul>
+</div>
+
+<div data-widget="quiz"><script type="application/json">[
+  {"q":"Your bank’s server goes offline for a day and nobody can see balances. In Bitcoin, what plays the role of that bank ledger?","a":["Every node, each keeping its own full copy","One master copy kept safe by the Bitcoin developers","A ledger stored by whichever miner is currently the largest","Each user’s wallet, which keeps only its own balance"],"why":"Every node holds the whole ledger, so no single machine going down matters. There is no master copy held by developers or a big miner."},
+  {"q":"In the simulation, Dan tries to send 1000 ₿ while owning only 10 ₿. His direct neighbours reject it. What do nodes two hops away see?","a":["Nothing: the neighbours dropped it, so it never reaches them","The payment, flagged as invalid by the neighbours","The payment, which they then check for themselves and reject too","A warning about Dan sent by a central server"],"why":"An honest node that rejects a payment simply doesn’t pass it on, so it dies at the first ring of checks. Nobody forwards a ‘flagged’ copy and there is no central server."},
+  {"q":"With no shared ledger, Alice emails the same digital coin file to both Bob and Carol. Which problem is this?","a":["The double-spend problem","A forged-signature problem","A lost-coin problem","A supply-cap overflow problem"],"why":"A file can be copied for free, so the same coin is spent twice. The coin itself is genuine, so it isn’t forgery."},
+  {"q":"Two payments spend the same coin and reach different nodes in different orders. What does Bitcoin rely on to settle which one counts?","a":["A miner putting one of them in a block, which fixes the order","Each node keeping whichever one it happened to see first, forever","The sender announcing which of the two is the real one","An instant majority vote among all the nodes"],"why":"Nodes see payments in different orders, so someone must fix one final order: that is the miners’ job when they add a block. ‘First seen’ differs per node, so it can’t be final."},
+  {"q":"After Alice’s valid payment finishes spreading in the simulation, you click on Eve’s node. What does Eve’s copy of the ledger show?","a":["The same list as every other node, including Alice’s payment","Only the payments that Eve herself sent or received","Nothing new, because only Alice records her own payments","Alice’s payment, but only if Eve is directly linked to Alice’s node"],"why":"Every node checked the payment and added it, so all copies are identical. Nodes keep the full ledger, not just their own payments, and messages hop through intermediate peers."},
+  {"q":"Why does every node check each payment itself instead of trusting the node that sent it?","a":["So nobody needs to be trusted: bad payments die on arrival","Because checking payments is how nodes earn the block reward","Because the sending node might go offline before the check","So that each node can charge a small fee for relaying"],"why":"Independent checking is what removes the need for trust. Nodes don’t earn rewards or fees for relaying; that’s the miners who add blocks."},
+  {"q":"A payment reaches every node within seconds. Why isn’t its place in history settled at that moment?","a":["It still has to go into a block, added about every 10 minutes","Every node first has to send the sender a signed receipt","The recipient must approve the payment before it counts","Nodes always wait exactly one hour before accepting any payment"],"why":"Spreading and ordering are different steps: the order becomes part of history when a miner includes the payment in a block, about every 10 minutes. No receipts or recipient approval are involved."},
+  {"q":"A wallet asks you to send 0.000000005 BTC. Why can’t Bitcoin record this amount?","a":["It is half a satoshi, and the satoshi is the smallest unit","It is below a minimum payment of 0.001 BTC","Amounts must be whole bitcoin, with no decimals at all","It has too many decimal digits for nodes to compare it quickly"],"why":"1 sat = 0.00000001 BTC, so 0.000000005 BTC is half a sat, which doesn’t exist. Fractions of a bitcoin are fine down to one sat."},
+  {"q":"How many satoshis are in 0.25 BTC?","input":["25000000","25,000,000","25000000sats","25000000 sat"],"hint":"1 BTC = 100,000,000 sats","why":"0.25 × 100,000,000 = 25,000,000 sats. Using 10 million or 1 billion sats per BTC gives the wrong number of zeros."},
+  {"q":"There will never be more than 21 million BTC. What is that limit in satoshis? (digits only, or scientific notation)","input":["2100000000000000","2,100,000,000,000,000","2.1e15","2.1x10^15","2.1×10^15","2.1*10^15"],"hint":"21,000,000 × 100,000,000","why":"21,000,000 × 100,000,000 = 2,100,000,000,000,000 sats (2.1 × 10<sup>15</sup>). It is a lot of zeros: 7 from the BTC count and 8 from sats per BTC."}
+]</script></div>
