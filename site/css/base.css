@@ -1,4 +1,4 @@
-/* Tokens. Design rules: CLAUDE.md §5 (white paper, black ink, Bitcoin orange for the active thing, no one-sided borders, 14 px minimum text). */
+/* Tokens. Design rules: CLAUDE.md §5 (white paper, black ink, ledger green for the active thing, no one-sided borders, 14 px minimum text). */
 @font-face { font-family: 'Atkinson Hyperlegible'; font-style: normal; font-weight: 400; font-display: swap; src: url(../fonts/atkinson-400.woff2) format('woff2'); }
 @font-face { font-family: 'Atkinson Hyperlegible'; font-style: normal; font-weight: 700; font-display: swap; src: url(../fonts/atkinson-700.woff2) format('woff2'); }
 :root {
@@ -13,12 +13,12 @@
   --text: #16191d;
   --text-2: #3e454c;
   --muted: #4f5860;           /* 7:1 on white */
-  --link: #854700;
-  --accent: #854700;          /* burnt orange: text and strokes (7:1 on white) */
-  --accent-fill: #f7931a;     /* Bitcoin orange. Fills only: primary button, active step */
-  --accent-2: #6b3900;
-  --accent-ink: #16191d;      /* text on accent fill */
-  --accent-soft: #fdf0dc;
+  --link: #0b6e4f;
+  --accent: #0b6e4f;          /* ledger green: text and strokes */
+  --accent-fill: #0b6e4f;     /* fills: primary button, active step */
+  --accent-2: #085a40;
+  --accent-ink: #ffffff;      /* text on accent fill */
+  --accent-soft: #e3f1ea;
   --good: #1f7a3a;
   --on-good: #ffffff;
   --good-soft: rgba(31, 122, 58, 0.1);
@@ -81,12 +81,12 @@
   --text: #e8eaec;
   --text-2: #bfc5ca;
   --muted: #a7afb6;
-  --link: #f7931a;
-  --accent: #f7931a;
-  --accent-fill: #f7931a;
-  --accent-2: #ffb04d;
-  --accent-ink: #1a1000;
-  --accent-soft: rgba(247, 147, 26, 0.14);
+  --link: #6fcfa4;
+  --accent: #6fcfa4;
+  --accent-fill: #3fae7f;
+  --accent-2: #8fdcb9;
+  --accent-ink: #07130d;
+  --accent-soft: rgba(111, 207, 164, 0.14);
   --good: #79c98d;
   --on-good: #0d1a12;
   --good-soft: rgba(121, 201, 141, 0.12);
