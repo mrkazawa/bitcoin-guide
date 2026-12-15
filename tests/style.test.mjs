@@ -1,4 +1,4 @@
-// Style rules from CLAUDE.md §5: no text below 14px, no one-sided component borders, no orange UI accent.
+// Style rules from CLAUDE.md §5: no text below 14px, no one-sided component borders, the orange accent only through the tokens in base.css.
 import { readFileSync, readdirSync } from 'node:fs';
 
 const files = [
@@ -22,7 +22,7 @@ for (const f of files) {
       if (/\/\/ divider|\/\* divider/.test(line)) return;
       problems.push(`${at} one-sided border: ${sel.slice(0, 80)}`);
     }
-    if (/#f7931a|#f2911b|\borange\b/i.test(line) && !/^\s*(\/\/|\/\*)/.test(line)) problems.push(`${at} orange in UI`);
+    if (f !== 'site/css/base.css' && /#f7931a|#d97a00|#854700|\borange\b/i.test(line) && !/^\s*(\/\/|\/\*)/.test(line)) problems.push(`${at} hard-coded orange: use var(--accent) or var(--accent-fill)`);
   });
 }
 for (const p of problems) console.log('  ' + p);
